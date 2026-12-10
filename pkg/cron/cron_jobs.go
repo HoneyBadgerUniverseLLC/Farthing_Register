@@ -46,7 +46,7 @@ func NewAutoBackupJob(config *settings.Config) *CronJob {
 		},
 		Run: func(c *core.CronContext) error {
 			// Create a new backup
-			backup, err := services.Backups.CreateBackup(c)
+			backup, err := services.Backups.CreateAutomaticBackup(c)
 
 			if err != nil {
 				return err
@@ -63,12 +63,19 @@ func NewAutoBackupJob(config *settings.Config) *CronJob {
 			}
 
 			maxCount := int(config.AutoBackupMaxCount)
+			if maxCount < 1 {
+				return nil
+			}
 
-			if len(backups) > maxCount {
-				// backups are sorted newest-first by ListBackups
-				toDelete := backups[maxCount:]
-
-				for _, old := range toDelete {
+			// Only explicitly marked scheduled snapshots can be pruned.
+			// Old unmarked copies may have been created manually.
+			automaticCount := 0
+			for _, old := range backups {
+				if !services.IsAutomaticBackupName(old.FileName) {
+					continue
+				}
+				automaticCount++
+				if automaticCount > maxCount {
 					if delErr := services.Backups.DeleteBackup(c, old.FileName); delErr != nil {
 						log.Warnf(c, "[cron_jobs.AutoBackup] failed to delete old backup \"%s\": %s", old.FileName, delErr.Error())
 					} else {

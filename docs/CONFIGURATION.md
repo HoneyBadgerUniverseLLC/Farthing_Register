@@ -313,7 +313,7 @@ auto_backup_max_count = 10
 | `enable_create_scheduled_transaction` | bool | `true` | Create the transactions of due scheduled templates |
 | `enable_auto_backup` | bool | `true` | Create periodic database snapshots |
 | `auto_backup_interval_hours` | int | `24` | Hours between automatic backups |
-| `auto_backup_max_count` | int | `10` | Number of automatic backups to keep, older ones are deleted |
+| `auto_backup_max_count` | int | `10` | Number of explicitly marked automatic backups to keep. Manual and legacy unmarked backups are never automatically deleted |
 
 ---
 

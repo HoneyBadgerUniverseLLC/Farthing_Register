@@ -48,7 +48,7 @@ func (a *ServerSettingsApi) ServerSettingsJavascriptHandler(c *core.WebContext) 
 	a.appendBooleanSetting(builder, "s", config.EnableScheduledTransaction)
 	a.appendBooleanSetting(builder, "e", config.EnableDataExport)
 	a.appendBooleanSetting(builder, "i", config.EnableDataImport)
-	a.appendBooleanSetting(builder, "b", config.EnableBackup)
+	a.appendBooleanSetting(builder, "b", config.EnableBackup && !config.EnableUserRegister)
 
 	if config.EnableDesktopAutoLogin {
 		a.appendBooleanSetting(builder, "dal", config.EnableDesktopAutoLogin)

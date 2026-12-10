@@ -4,14 +4,16 @@
 package storage
 
 import (
+	"crypto/rand"
+	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 
 	"github.com/James-HoneyBadger/honey-ledger/pkg/core"
 	"github.com/James-HoneyBadger/honey-ledger/pkg/settings"
-	"github.com/James-HoneyBadger/honey-ledger/pkg/utils"
 )
 
 // LocalFileSystemObjectStorage represents local file system object storage
@@ -44,59 +46,116 @@ func NewLocalFileSystemObjectStorage(config *settings.Config, pathPrefix string)
 	return storage, nil
 }
 
+// openObjectRoot keeps object operations inside their configured directory.
+func (s *LocalFileSystemObjectStorage) openObjectRoot(name string) (*os.Root, string, error) {
+	if !fs.ValidPath(name) || name == "." || strings.ContainsAny(name, "\\\\:") {
+		return nil, "", fmt.Errorf("invalid object path")
+	}
+	local, err := filepath.Localize(name)
+	if err != nil {
+		return nil, "", err
+	}
+	info, err := os.Lstat(s.rootPath)
+	if err != nil {
+		return nil, "", err
+	}
+	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+		return nil, "", fmt.Errorf("unsafe object storage root")
+	}
+	root, err := os.OpenRoot(s.rootPath)
+	return root, local, err
+}
+
+func regularObject(root *os.Root, name string) (bool, error) {
+	info, err := root.Lstat(name)
+	if os.IsNotExist(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	if !info.Mode().IsRegular() {
+		return false, fmt.Errorf("object is not a regular file")
+	}
+	return true, nil
+}
+
 // Exists returns whether the file exists
-func (s *LocalFileSystemObjectStorage) Exists(ctx core.Context, path string) (bool, error) {
-	return utils.IsExists(s.getFinalPath(path))
+func (s *LocalFileSystemObjectStorage) Exists(ctx core.Context, name string) (bool, error) {
+	root, local, err := s.openObjectRoot(name)
+	if err != nil {
+		return false, err
+	}
+	defer root.Close()
+	return regularObject(root, local)
 }
 
 // Read returns the object instance according to specified the file path
-func (s *LocalFileSystemObjectStorage) Read(ctx core.Context, path string) (ObjectInStorage, error) {
-	return os.Open(s.getFinalPath(path))
+func (s *LocalFileSystemObjectStorage) Read(ctx core.Context, name string) (ObjectInStorage, error) {
+	root, local, err := s.openObjectRoot(name)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	exists, err := regularObject(root, local)
+	if err != nil {
+		return nil, err
+	}
+	if !exists {
+		return nil, os.ErrNotExist
+	}
+	return root.Open(local)
 }
 
-// Save returns whether save the object instance successfully
-func (s *LocalFileSystemObjectStorage) Save(ctx core.Context, path string, object ObjectInStorage) error {
-	finalPath := s.getFinalPath(path)
-
-	targetDir := filepath.Dir(finalPath)
-
-	if err := os.MkdirAll(targetDir, 0750); err != nil {
-		return err
-	}
-
-	if err := os.Chmod(targetDir, 0750); err != nil {
-		return err
-	}
-
-	targetFile, err := os.OpenFile(finalPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0600)
-
+// Save publishes a complete private file only after the copy and sync succeed.
+func (s *LocalFileSystemObjectStorage) Save(ctx core.Context, name string, object ObjectInStorage) error {
+	root, local, err := s.openObjectRoot(name)
 	if err != nil {
 		return err
 	}
+	defer root.Close()
 
-	defer targetFile.Close()
-
-	if err := targetFile.Chmod(0600); err != nil {
+	targetDir := filepath.Dir(local)
+	if err := root.MkdirAll(targetDir, 0750); err != nil {
+		return err
+	}
+	if _, err := regularObject(root, local); err != nil {
 		return err
 	}
 
-	_, err = io.Copy(targetFile, object)
-
-	return err
+	tempName := filepath.Join(targetDir, ".object-"+rand.Text())
+	targetFile, err := root.OpenFile(tempName, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		return err
+	}
+	defer root.Remove(tempName)
+	if _, err := io.Copy(targetFile, object); err != nil {
+		_ = targetFile.Close()
+		return err
+	}
+	if err := targetFile.Sync(); err != nil {
+		_ = targetFile.Close()
+		return err
+	}
+	if err := targetFile.Close(); err != nil {
+		return err
+	}
+	return root.Rename(tempName, local)
 }
 
 // Delete returns whether delete the object according to specified the file path successfully
-func (s *LocalFileSystemObjectStorage) Delete(ctx core.Context, path string) error {
-	return os.Remove(s.getFinalPath(path))
-}
-
-func (s *LocalFileSystemObjectStorage) getFinalPath(path string) string {
-	finalPath := filepath.Join(s.rootPath, path)
-	cleanPath := filepath.Clean(finalPath)
-
-	if !strings.HasPrefix(cleanPath, filepath.Clean(s.rootPath)+string(filepath.Separator)) && cleanPath != filepath.Clean(s.rootPath) {
-		return s.rootPath
+func (s *LocalFileSystemObjectStorage) Delete(ctx core.Context, name string) error {
+	root, local, err := s.openObjectRoot(name)
+	if err != nil {
+		return err
 	}
-
-	return cleanPath
+	defer root.Close()
+	exists, err := regularObject(root, local)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return os.ErrNotExist
+	}
+	return root.Remove(local)
 }

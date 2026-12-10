@@ -6,6 +6,7 @@ package services
 import (
 	"archive/zip"
 	"bytes"
+	"database/sql"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -207,4 +208,98 @@ func TestAtomicReplaceFile(t *testing.T) {
 		// checked where the bits exist.
 		assert.Equal(t, os.FileMode(0600), info.Mode().Perm(), "restored files keep private permissions")
 	}
+}
+
+func TestStageBackupRestoreRejectsMalformedArchives(t *testing.T) {
+	root := t.TempDir()
+	databasePath := filepath.Join(root, "live.db")
+	storagePath := filepath.Join(root, "storage")
+	assert.NoError(t, os.Mkdir(storagePath, 0700))
+	assert.NoError(t, os.WriteFile(databasePath, []byte("live ledger"), 0600))
+	dbPath := filepath.Join(root, "snapshot.db")
+	db, err := sql.Open("sqlite3", dbPath)
+	if !assert.NoError(t, err) {
+		return
+	}
+	_, err = db.Exec("CREATE TABLE ledger (id INTEGER PRIMARY KEY)")
+	assert.NoError(t, err)
+	assert.NoError(t, db.Close())
+	valid, err := os.ReadFile(dbPath)
+	assert.NoError(t, err)
+	type member struct {
+		name string
+		data []byte
+	}
+	for _, tc := range []struct {
+		name    string
+		members []member
+	}{
+		{"header-only", []member{{"database/live.db", append(append([]byte{}, sqliteFileHeader...), []byte("junk")...)}}},
+		{"wrong-schema", []member{{"database/live.db", valid}}},
+		{"duplicate", []member{{"database/live.db", valid}, {"database/live.db", valid}}},
+		{"traversal", []member{{"database/live.db", valid}, {"storage/../outside", []byte("bad")}}},
+		{"unexpected", []member{{"database/live.db", valid}, {"other", []byte("bad")}}},
+		{"file-directory-collision", []member{{"database/live.db", valid}, {"storage/file/child", []byte("one")}, {"storage/file", []byte("two")}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var archive bytes.Buffer
+			writer := zip.NewWriter(&archive)
+			for _, m := range tc.members {
+				entry, err := writer.Create(m.name)
+				if !assert.NoError(t, err) {
+					return
+				}
+				_, err = entry.Write(m.data)
+				assert.NoError(t, err)
+			}
+			assert.NoError(t, writer.Close())
+			reader, err := zip.NewReader(bytes.NewReader(archive.Bytes()), int64(archive.Len()))
+			if !assert.NoError(t, err) {
+				return
+			}
+			required := []string{"ledger"}
+			if tc.name == "wrong-schema" {
+				required = []string{"required_table"}
+			}
+			_, err = stageBackupRestore(reader, t.TempDir(), databasePath, storagePath, required)
+			assert.Error(t, err)
+			content, err := os.ReadFile(databasePath)
+			assert.NoError(t, err)
+			assert.Equal(t, "live ledger", string(content))
+		})
+	}
+}
+
+func TestBackupRejectsStorageSymlink(t *testing.T) {
+	root := t.TempDir()
+	outside := filepath.Join(t.TempDir(), "private.txt")
+	assert.NoError(t, os.WriteFile(outside, []byte("private"), 0600))
+	if err := os.Symlink(outside, filepath.Join(root, "link")); err != nil {
+		t.Skipf("symlinks unavailable: %v", err)
+	}
+	var archive bytes.Buffer
+	writer := zip.NewWriter(&archive)
+	assert.Error(t, addDirectoryToZip(writer, root, "storage"))
+	assert.NoError(t, writer.Close())
+	assert.Error(t, checkRestoreStoragePath(root, filepath.Join(root, "link")))
+}
+
+func TestPublishBackupFileNeverOverwrites(t *testing.T) {
+	root := t.TempDir()
+	stage := filepath.Join(root, ".backup-stage-test")
+	assert.NoError(t, os.WriteFile(stage, []byte("complete"), 0600))
+	manual, first, err := publishBackupFile(root, stage, false)
+	assert.NoError(t, err)
+	assert.False(t, IsAutomaticBackupName(manual))
+	second, _, err := publishBackupFile(root, stage, false)
+	assert.NoError(t, err)
+	assert.NotEqual(t, manual, second)
+	auto, _, err := publishBackupFile(root, stage, true)
+	assert.NoError(t, err)
+	assert.True(t, IsAutomaticBackupName(auto))
+	assert.False(t, IsAutomaticBackupName("backup_20240101_000000.zip"))
+	assert.False(t, IsAutomaticBackupName("auto_backup_invalid.zip"))
+	data, err := os.ReadFile(first)
+	assert.NoError(t, err)
+	assert.Equal(t, "complete", string(data))
 }

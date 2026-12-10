@@ -6,8 +6,11 @@ package services
 import (
 	"archive/zip"
 	"bytes"
+	"database/sql"
 	"fmt"
 	"io"
+	"io/fs"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -26,7 +29,7 @@ const backupDirName = "backups"
 const backupFileExtension = ".zip"
 const backupFileNameTimeFormat = "20060102_150405"
 
-var validBackupFileNamePattern = regexp.MustCompile(`^backup_\d{8}_\d{6}\.zip$`)
+var validBackupFileNamePattern = regexp.MustCompile(`^(auto_)?backup_\d{8}_\d{6}\.zip$`)
 
 // BackupService represents backup service
 type BackupService struct {
@@ -47,6 +50,10 @@ func (s *BackupService) GetBackupDir() (string, error) {
 
 	if err := os.MkdirAll(backupDir, 0750); err != nil {
 		return "", err
+	}
+
+	if info, err := os.Lstat(backupDir); err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+		return "", fmt.Errorf("backup directory is not a real directory")
 	}
 
 	if err := os.Chmod(backupDir, 0750); err != nil {
@@ -79,7 +86,7 @@ func (s *BackupService) ListBackups(c core.Context) ([]*models.BackupListRespons
 
 		info, err := entry.Info()
 
-		if err != nil {
+		if err != nil || !info.Mode().IsRegular() {
 			continue
 		}
 
@@ -100,6 +107,15 @@ func (s *BackupService) ListBackups(c core.Context) ([]*models.BackupListRespons
 
 // CreateBackup creates a new backup archive containing the database and storage files
 func (s *BackupService) CreateBackup(c core.Context) (*models.BackupListResponse, error) {
+	return s.createBackup(c, false)
+}
+
+// CreateAutomaticBackup marks scheduled backups separately from manual copies.
+func (s *BackupService) CreateAutomaticBackup(c core.Context) (*models.BackupListResponse, error) {
+	return s.createBackup(c, true)
+}
+
+func (s *BackupService) createBackup(c core.Context, automatic bool) (*models.BackupListResponse, error) {
 	config := s.CurrentConfig()
 
 	if config.DatabaseConfig == nil || config.DatabaseConfig.DatabaseType != settings.Sqlite3DbType || config.DatabaseConfig.DatabasePath == "" {
@@ -112,22 +128,14 @@ func (s *BackupService) CreateBackup(c core.Context) (*models.BackupListResponse
 		return nil, err
 	}
 
-	fileName, backupPath, zipFile, err := createBackupFile(backupDir)
-
+	zipFile, err := os.CreateTemp(backupDir, ".backup-stage-")
 	if err != nil {
 		return nil, err
 	}
-
+	defer os.Remove(zipFile.Name())
+	defer zipFile.Close()
 	zipWriter := zip.NewWriter(zipFile)
-	completed := false
-
-	defer func() {
-		if !completed {
-			_ = zipWriter.Close()
-			_ = zipFile.Close()
-			_ = os.Remove(backupPath)
-		}
-	}()
+	defer zipWriter.Close()
 
 	// Use SQLite's online backup mechanism instead of copying a live database file.
 	snapshotPath, err := s.createDatabaseSnapshot(c, backupDir)
@@ -136,14 +144,17 @@ func (s *BackupService) CreateBackup(c core.Context) (*models.BackupListResponse
 		return nil, fmt.Errorf("failed to snapshot database: %w", err)
 	}
 
-	defer os.Remove(snapshotPath)
+	defer os.RemoveAll(filepath.Dir(snapshotPath))
+	if err := validateSQLiteSnapshot(snapshotPath, nil); err != nil {
+		return nil, fmt.Errorf("backup database failed validation: %w", err)
+	}
 
 	if err := addFileToZip(zipWriter, snapshotPath, "database/"+filepath.Base(config.DatabaseConfig.DatabasePath)); err != nil {
 		return nil, fmt.Errorf("failed to backup database: %w", err)
 	}
 
 	if config.LocalFileSystemPath != "" {
-		info, statErr := os.Stat(config.LocalFileSystemPath)
+		info, statErr := os.Lstat(config.LocalFileSystemPath)
 
 		if statErr == nil && info.IsDir() {
 			if err := addDirectoryToZip(zipWriter, config.LocalFileSystemPath, "storage"); err != nil {
@@ -151,6 +162,8 @@ func (s *BackupService) CreateBackup(c core.Context) (*models.BackupListResponse
 			}
 		} else if statErr != nil && !os.IsNotExist(statErr) {
 			return nil, fmt.Errorf("failed to access storage directory: %w", statErr)
+		} else if statErr == nil {
+			return nil, fmt.Errorf("storage root is not a real directory")
 		}
 	}
 
@@ -158,12 +171,17 @@ func (s *BackupService) CreateBackup(c core.Context) (*models.BackupListResponse
 		return nil, err
 	}
 
+	if err := zipFile.Sync(); err != nil {
+		return nil, err
+	}
 	if err := zipFile.Close(); err != nil {
 		return nil, err
 	}
 
-	completed = true
-
+	fileName, backupPath, err := publishBackupFile(backupDir, zipFile.Name(), automatic)
+	if err != nil {
+		return nil, err
+	}
 	info, err := os.Stat(backupPath)
 
 	if err != nil {
@@ -178,36 +196,48 @@ func (s *BackupService) CreateBackup(c core.Context) (*models.BackupListResponse
 }
 
 func (s *BackupService) createDatabaseSnapshot(c core.Context, backupDir string) (string, error) {
-	snapshotPath := filepath.Join(backupDir, fmt.Sprintf(".snapshot-%d.db", time.Now().UnixNano()))
-
-	if err := os.Remove(snapshotPath); err != nil && !os.IsNotExist(err) {
+	dir, err := os.MkdirTemp(backupDir, ".snapshot-")
+	if err != nil {
 		return "", err
 	}
 
+	snapshotPath := filepath.Join(dir, "database.db")
 	if err := datastore.Container.UserDataStore.Choose(0).VacuumInto(c, snapshotPath); err != nil {
+		_ = os.RemoveAll(dir)
+		return "", err
+	}
+	if err := os.Chmod(snapshotPath, 0600); err != nil {
+		_ = os.RemoveAll(dir)
 		return "", err
 	}
 
 	return snapshotPath, nil
 }
 
-func createBackupFile(backupDir string) (string, string, *os.File, error) {
+// IsAutomaticBackupName deliberately excludes legacy names, whose origin
+// cannot be determined. Retention must never guess which copies are manual.
+func IsAutomaticBackupName(name string) bool {
+	return isValidBackupFileName(name) && strings.HasPrefix(name, "auto_backup_")
+}
+
+// Publish only after the archive is closed and synced; a hard link makes the
+// final name visible atomically without replacing an existing backup.
+func publishBackupFile(backupDir, staged string, automatic bool) (string, string, error) {
+	prefix := "backup_"
+	if automatic {
+		prefix = "auto_backup_"
+	}
 	for attempt := 0; attempt < 5; attempt++ {
 		timestamp := time.Now().Add(time.Duration(attempt) * time.Second).Format(backupFileNameTimeFormat)
-		fileName := fmt.Sprintf("backup_%s%s", timestamp, backupFileExtension)
+		fileName := prefix + timestamp + backupFileExtension
 		backupPath := filepath.Join(backupDir, fileName)
-		file, err := os.OpenFile(backupPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
-
-		if err == nil {
-			return fileName, backupPath, file, nil
-		}
-
-		if !os.IsExist(err) {
-			return "", "", nil, err
+		if err := os.Link(staged, backupPath); err == nil {
+			return fileName, backupPath, nil
+		} else if !os.IsExist(err) {
+			return "", "", err
 		}
 	}
-
-	return "", "", nil, fmt.Errorf("failed to allocate a unique backup file name")
+	return "", "", fmt.Errorf("failed to allocate a unique backup file name")
 }
 
 // GetBackupFileContent reads and returns the backup file content
@@ -259,30 +289,32 @@ func (s *BackupService) RestoreBackup(c core.Context, fileName string) (err erro
 		return errs.ErrBackupNotFound
 	}
 
-	data, err := os.ReadFile(backupPath)
-
-	if err != nil {
-		return err
-	}
-
-	reader, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
-
+	reader, err := zip.OpenReader(backupPath)
 	if err != nil {
 		return fmt.Errorf("failed to read backup archive: %w", err)
 	}
+	defer reader.Close()
 
-	dbBaseName := filepath.Base(config.DatabaseConfig.DatabasePath)
-	var databaseFile *zip.File
-
-	for _, f := range reader.File {
-		if f.Name == "database/"+dbBaseName {
-			databaseFile = f
-			break
-		}
+	stage, err := os.MkdirTemp(backupDir, ".restore-stage-")
+	if err != nil {
+		return err
 	}
+	defer os.RemoveAll(stage)
 
-	if databaseFile == nil {
-		return fmt.Errorf("backup archive does not contain the database")
+	// Validate every entry and the full database before closing the live
+	// connection pool. A valid magic string or ZIP directory is not enough.
+	rows, err := datastore.Container.UserDataStore.Choose(0).NewSession(c).QueryString(
+		"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
+	if err != nil {
+		return err
+	}
+	requiredTables := make([]string, 0, len(rows))
+	for _, row := range rows {
+		requiredTables = append(requiredTables, row["name"])
+	}
+	entries, err := stageBackupRestore(&reader.Reader, stage, config.DatabaseConfig.DatabasePath, config.LocalFileSystemPath, requiredTables)
+	if err != nil {
+		return fmt.Errorf("backup validation failed: %w", err)
 	}
 
 	// The SQLite file cannot be replaced while the connection pool is open.
@@ -299,26 +331,15 @@ func (s *BackupService) RestoreBackup(c core.Context, fileName string) (err erro
 		return fmt.Errorf("failed to close database before restore: %w", closeErr)
 	}
 
-	if err := restoreDatabaseFileFromZip(databaseFile, config.DatabaseConfig.DatabasePath); err != nil {
-		return fmt.Errorf("failed to restore database: %w", err)
-	}
-
-	if config.LocalFileSystemPath != "" {
-		for _, f := range reader.File {
-			if !strings.HasPrefix(f.Name, "storage/") || f.FileInfo().IsDir() {
-				continue
-			}
-
-			relativePath := strings.TrimPrefix(f.Name, "storage/")
-			destPath := filepath.Join(config.LocalFileSystemPath, relativePath)
-
-			if !isPathWithinDirectory(config.LocalFileSystemPath, destPath) {
-				continue
-			}
-
-			if err := restoreFileFromZip(f, destPath); err != nil {
-				return fmt.Errorf("failed to restore storage file %s: %w", relativePath, err)
-			}
+	for _, entry := range entries {
+		file, err := os.Open(entry.staged)
+		if err != nil {
+			return err
+		}
+		err = atomicReplaceFile(file, entry.destination, nil)
+		_ = file.Close()
+		if err != nil {
+			return fmt.Errorf("failed to restore staged file: %w", err)
 		}
 	}
 
@@ -361,6 +382,14 @@ func resolveBackupPath(backupDir string, fileName string) (string, error) {
 		return "", errs.ErrBackupInvalidFileName
 	}
 
+	if info, err := os.Lstat(backupPath); err == nil {
+		if !info.Mode().IsRegular() {
+			return "", errs.ErrBackupInvalidFileName
+		}
+	} else if !os.IsNotExist(err) {
+		return "", err
+	}
+
 	return backupPath, nil
 }
 
@@ -391,6 +420,13 @@ func isValidBackupFileName(fileName string) bool {
 }
 
 func addFileToZip(zipWriter *zip.Writer, filePath string, nameInZip string) error {
+	info, err := os.Lstat(filePath)
+	if err != nil {
+		return err
+	}
+	if !info.Mode().IsRegular() {
+		return fmt.Errorf("backup source is not a regular file: %s", nameInZip)
+	}
 	file, err := os.Open(filePath)
 
 	if err != nil {
@@ -399,7 +435,7 @@ func addFileToZip(zipWriter *zip.Writer, filePath string, nameInZip string) erro
 
 	defer file.Close()
 
-	info, err := file.Stat()
+	info, err = file.Stat()
 
 	if err != nil {
 		return err
@@ -464,33 +500,156 @@ func restoreFileFromZip(f *zip.File, destPath string) error {
 // sqliteFileHeader is the magic every SQLite database begins with.
 var sqliteFileHeader = []byte("SQLite format 3\x00")
 
-// restoreDatabaseFileFromZip restores the database file of a backup archive.
-// The bytes are first written to a temporary file in the same directory, which
-// is only moved over the live database after it is complete and carries a
-// SQLite header, so an interrupted or corrupt restore never leaves the live
-// database truncated or unusable.
-func restoreDatabaseFileFromZip(f *zip.File, destPath string) error {
-	rc, err := f.Open()
+type stagedRestoreFile struct {
+	staged      string
+	destination string
+}
 
+// stageBackupRestore verifies every ZIP member, including CRCs, and checks the
+// SQLite database on a disposable copy. No live file is changed in this phase.
+func stageBackupRestore(reader *zip.Reader, stage, databasePath, storagePath string, requiredTables []string) ([]stagedRestoreFile, error) {
+	expectedDatabase := "database/" + filepath.Base(databasePath)
+	seen := make(map[string]bool)
+	directories := make(map[string]bool)
+	var files []stagedRestoreFile
+	var database stagedRestoreFile
+	for index, entry := range reader.File {
+		name := entry.Name
+		if !fs.ValidPath(name) || strings.ContainsAny(name, "\\\\:") || !entry.Mode().IsRegular() {
+			return nil, fmt.Errorf("invalid backup entry: %q", name)
+		}
+		key := strings.ToLower(name)
+		if seen[key] {
+			return nil, fmt.Errorf("duplicate backup entry: %q", name)
+		}
+		if directories[key] {
+			return nil, fmt.Errorf("conflicting backup entry: %q", name)
+		}
+		for parent := key; strings.Contains(parent, "/"); {
+			parent = parent[:strings.LastIndex(parent, "/")]
+			if seen[parent] {
+				return nil, fmt.Errorf("conflicting backup entry: %q", name)
+			}
+			directories[parent] = true
+		}
+		seen[key] = true
+		var destination string
+		if name == expectedDatabase {
+			destination = databasePath
+		} else if strings.HasPrefix(name, "storage/") && storagePath != "" {
+			relative := strings.TrimPrefix(name, "storage/")
+			local, err := filepath.Localize(relative)
+			if err != nil || !fs.ValidPath(relative) || relative == "." {
+				return nil, fmt.Errorf("invalid storage path: %q", name)
+			}
+			destination = filepath.Join(storagePath, local)
+			if err := checkRestoreStoragePath(storagePath, destination); err != nil {
+				return nil, err
+			}
+		} else {
+			return nil, fmt.Errorf("unexpected backup entry: %q", name)
+		}
+		staged := filepath.Join(stage, fmt.Sprintf("entry-%d", index))
+		if err := restoreFileFromZip(entry, staged); err != nil {
+			return nil, fmt.Errorf("cannot read backup entry %q: %w", name, err)
+		}
+		item := stagedRestoreFile{staged: staged, destination: destination}
+		if name == expectedDatabase {
+			if err := validateSQLiteSnapshot(staged, requiredTables); err != nil {
+				return nil, err
+			}
+			database = item
+		} else {
+			files = append(files, item)
+		}
+	}
+	if database.staged == "" {
+		return nil, fmt.Errorf("backup archive does not contain the database")
+	}
+	// The database is published last. A storage failure cannot replace the
+	// ledger itself, though multi-file publication still needs rollback.
+	return append(files, database), nil
+}
+
+func checkRestoreStoragePath(root, destination string) error {
+	if !isPathWithinDirectory(root, destination) {
+		return fmt.Errorf("storage path escapes its root")
+	}
+	for path := destination; ; path = filepath.Dir(path) {
+		info, err := os.Lstat(path)
+		if err == nil {
+			if info.Mode()&os.ModeSymlink != 0 ||
+				(path == destination && !info.Mode().IsRegular()) ||
+				(path != destination && !info.IsDir()) {
+				return fmt.Errorf("unsafe restore destination: %s", path)
+			}
+		} else if !os.IsNotExist(err) {
+			return err
+		}
+		if filepath.Clean(path) == filepath.Clean(root) {
+			return nil
+		}
+	}
+}
+
+func validateSQLiteSnapshot(path string, requiredTables []string) error {
+	file, err := os.Open(path)
 	if err != nil {
 		return err
 	}
+	header := make([]byte, len(sqliteFileHeader))
+	_, err = io.ReadFull(file, header)
+	_ = file.Close()
+	if err != nil || !bytes.Equal(header, sqliteFileHeader) {
+		return fmt.Errorf("backup database has an invalid SQLite header")
+	}
 
-	defer rc.Close()
-
-	return atomicReplaceFile(rc, destPath, func(file *os.File) error {
-		header := make([]byte, len(sqliteFileHeader))
-
-		if _, err := file.ReadAt(header, 0); err != nil {
-			return fmt.Errorf("cannot read restored database header: %w", err)
+	absolute, err := filepath.Abs(path)
+	if err != nil {
+		return err
+	}
+	absolute = filepath.ToSlash(absolute)
+	if filepath.VolumeName(path) != "" && !strings.HasPrefix(absolute, "/") {
+		absolute = "/" + absolute
+	}
+	uri := url.URL{Scheme: "file", Path: absolute, RawQuery: "mode=ro&immutable=1"}
+	db, err := sql.Open("sqlite3", uri.String())
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	rows, err := db.Query("PRAGMA integrity_check")
+	if err != nil {
+		return fmt.Errorf("SQLite integrity check failed: %w", err)
+	}
+	defer rows.Close()
+	count := 0
+	for rows.Next() {
+		var result string
+		if err := rows.Scan(&result); err != nil {
+			return err
 		}
-
-		if !bytes.Equal(header, sqliteFileHeader) {
-			return fmt.Errorf("restored database does not begin with a SQLite header")
+		if result != "ok" {
+			return fmt.Errorf("SQLite integrity check failed")
 		}
-
-		return nil
-	})
+		count++
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	if count != 1 {
+		return fmt.Errorf("SQLite integrity check returned no result")
+	}
+	for _, name := range requiredTables {
+		var present int
+		if err := db.QueryRow("SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?", name).Scan(&present); err != nil {
+			return err
+		}
+		if present != 1 {
+			return fmt.Errorf("backup database is missing required table %q", name)
+		}
+	}
+	return nil
 }
 
 // atomicReplaceFile writes src to a temporary file next to destPath and then

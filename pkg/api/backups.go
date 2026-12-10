@@ -30,8 +30,30 @@ var (
 	}
 )
 
+// authorizeFullBackup is deliberately stricter than ordinary account access:
+// these archives contain the entire database, not just the caller's records.
+func (a *BackupsApi) authorizeFullBackup(c *core.WebContext) *errs.Error {
+	config := a.CurrentConfig()
+	if config == nil || !config.EnableBackup || config.EnableUserRegister || c.GetCurrentUid() <= 0 {
+		return errs.ErrBackupNotAllowed
+	}
+	count, err := a.users.GetTotalUserCount(c)
+	if err != nil || count != 1 {
+		return errs.ErrBackupNotAllowed
+	}
+	user, err := a.users.GetUserById(c, c.GetCurrentUid())
+	if err != nil || user == nil || user.Disabled {
+		return errs.ErrBackupNotAllowed
+	}
+	return nil
+}
+
 // BackupListHandler returns all backup files
 func (a *BackupsApi) BackupListHandler(c *core.WebContext) (any, *errs.Error) {
+	if err := a.authorizeFullBackup(c); err != nil {
+		return nil, err
+	}
+
 	backups, err := a.backups.ListBackups(c)
 
 	if err != nil {
@@ -48,6 +70,10 @@ func (a *BackupsApi) BackupListHandler(c *core.WebContext) (any, *errs.Error) {
 
 // BackupCreateHandler creates a new backup
 func (a *BackupsApi) BackupCreateHandler(c *core.WebContext) (any, *errs.Error) {
+	if err := a.authorizeFullBackup(c); err != nil {
+		return nil, err
+	}
+
 	var backupReq models.BackupRequest
 	err := c.ShouldBindJSON(&backupReq)
 
@@ -88,6 +114,10 @@ func (a *BackupsApi) BackupCreateHandler(c *core.WebContext) (any, *errs.Error) 
 
 // BackupDownloadHandler downloads a backup file
 func (a *BackupsApi) BackupDownloadHandler(c *core.WebContext) ([]byte, string, *errs.Error) {
+	if err := a.authorizeFullBackup(c); err != nil {
+		return nil, "", err
+	}
+
 	var downloadReq models.BackupDownloadRequest
 	err := c.ShouldBindQuery(&downloadReq)
 
@@ -115,6 +145,10 @@ func (a *BackupsApi) BackupDownloadHandler(c *core.WebContext) ([]byte, string, 
 
 // BackupRestoreHandler restores from a backup
 func (a *BackupsApi) BackupRestoreHandler(c *core.WebContext) (any, *errs.Error) {
+	if err := a.authorizeFullBackup(c); err != nil {
+		return nil, err
+	}
+
 	var restoreReq models.BackupRestoreRequest
 	err := c.ShouldBindJSON(&restoreReq)
 
@@ -155,6 +189,10 @@ func (a *BackupsApi) BackupRestoreHandler(c *core.WebContext) (any, *errs.Error)
 
 // BackupDeleteHandler deletes a backup file
 func (a *BackupsApi) BackupDeleteHandler(c *core.WebContext) (any, *errs.Error) {
+	if err := a.authorizeFullBackup(c); err != nil {
+		return nil, err
+	}
+
 	var deleteReq models.BackupDeleteRequest
 	err := c.ShouldBindJSON(&deleteReq)
 

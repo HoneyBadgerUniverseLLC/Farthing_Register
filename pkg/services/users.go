@@ -148,6 +148,11 @@ func (s *UserService) GetTotalUndeletedUserCount(c core.Context) (int64, error) 
 	return s.UserDB().NewSession(c).Where("deleted=?", false).Count(&models.User{})
 }
 
+// GetTotalUserCount includes deleted users, whose records can remain in full backups.
+func (s *UserService) GetTotalUserCount(c core.Context) (int64, error) {
+	return s.UserDB().NewSession(c).Count(&models.User{})
+}
+
 // GetUserByUsername returns the user model according to user name
 func (s *UserService) GetUserByUsername(c core.Context, username string) (*models.User, error) {
 	if username == "" {

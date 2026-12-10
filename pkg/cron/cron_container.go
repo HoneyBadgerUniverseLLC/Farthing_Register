@@ -97,7 +97,7 @@ func (c *CronJobSchedulerContainer) registerAllJobs(ctx core.Context, config *se
 		Container.registerIntervalJob(ctx, CreateScheduledTransactionJob)
 	}
 
-	if config.EnableAutoBackup {
+	if config.EnableAutoBackup && config.EnableBackup {
 		if config.DatabaseConfig != nil && config.DatabaseConfig.DatabaseType == settings.Sqlite3DbType {
 			Container.registerIntervalJob(ctx, NewAutoBackupJob(config))
 		} else {
