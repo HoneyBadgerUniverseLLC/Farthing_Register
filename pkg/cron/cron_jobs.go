@@ -39,8 +39,9 @@ var CreateScheduledTransactionJob = &CronJob{
 // NewAutoBackupJob creates a new auto-backup cron job with the given config
 func NewAutoBackupJob(config *settings.Config) *CronJob {
 	return &CronJob{
-		Name:        "AutoBackup",
-		Description: "Periodically create backups and prune old ones.",
+		Name:                  "AutoBackup",
+		ExclusiveLedgerAccess: true,
+		Description:           "Periodically create backups and prune old ones.",
 		Period: CronJobIntervalPeriod{
 			Interval: time.Duration(config.AutoBackupIntervalHours) * time.Hour,
 		},
