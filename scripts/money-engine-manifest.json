@@ -3,7 +3,7 @@
   "currencies.go": "f748e0cd5667e8ed02e42ba9fac866ec6ce38ce9e8daaec7e4255ffb95babcd5",
   "errors.go": "e07f3fe4e1c3ae6cc65d1e669d90fac336c8fb13609319585cccb07655cbb277",
   "log.go": "73282da891cbf86c4211385d19c26be56ba23ea62e6b459aec7d2e7b27c1418a",
-  "microsoft_money_backup_archive.go": "7c55c62a6e8a0be188df6f02fd248ada2f8b3b86cb8c2fc5e55e798779788e86",
+  "microsoft_money_backup_archive.go": "2f68d51a4f4ebbc43ac6f3e1de9dc0517121b5fd588061b39df427c3b7570ebe",
   "microsoft_money_backup_archive_test.go": "544f77cd1297fbf110901445e9fda53c591dd2c5b0881975b26d1ae5c2a165d3",
   "microsoft_money_data_file_signature.go": "e7c93381db6df58e69854071cb19e83cf4cf88c2ffdf8156c4523573c6aac651",
   "microsoft_money_data_reader.go": "c0ef126331afe881ff6fb5954c24b7d032f82d0a967800144dc93621a8cc5659",
