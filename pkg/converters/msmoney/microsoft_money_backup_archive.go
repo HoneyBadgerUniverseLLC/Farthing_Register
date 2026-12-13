@@ -46,6 +46,15 @@ func IsMicrosoftMoneyBackupFile(data []byte) bool {
 	return len(data) >= len(microsoftMoneyBackupSignature) && string(data[:len(microsoftMoneyBackupSignature)]) == microsoftMoneyBackupSignature
 }
 
+// UnwrapMicrosoftMoneyDatabase returns the database bytes from a supported
+// backup, or the original bytes for an unwrapped database.
+func UnwrapMicrosoftMoneyDatabase(ctx Context, data []byte) ([]byte, error) {
+	if IsMicrosoftMoneyBackupFile(data) {
+		return extractMicrosoftMoneyDatabaseFromBackup(ctx, data)
+	}
+	return data, nil
+}
+
 // extractMicrosoftMoneyDatabaseFromBackup returns the database held in a
 // Microsoft Money backup archive. The archive is expanded in memory, so nothing
 // is written to disk and nothing has to be cleaned up afterwards.
