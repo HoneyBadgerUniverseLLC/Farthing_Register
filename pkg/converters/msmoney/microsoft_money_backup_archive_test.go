@@ -50,7 +50,7 @@ func (w *memoryWriteSeeker) Seek(offset int64, whence int) (int64, error) {
 
 // buildBackupArchive writes a cabinet holding the given members with the given
 // compression, which is what a Microsoft Money backup file is.
-func buildBackupArchive(t *testing.T, compression cabinet.Compression, members map[string][]byte, order []string) []byte {
+func buildBackupArchive(t testing.TB, compression cabinet.Compression, members map[string][]byte, order []string) []byte {
 	t.Helper()
 
 	writer := &memoryWriteSeeker{}
@@ -72,7 +72,7 @@ func buildBackupArchive(t *testing.T, compression cabinet.Compression, members m
 }
 
 // sampleMoneyDatabase returns bytes that begin like a Microsoft Money data file.
-func sampleMoneyDatabase(t *testing.T) []byte {
+func sampleMoneyDatabase(t testing.TB) []byte {
 	t.Helper()
 
 	database := make([]byte, 4096)
@@ -226,4 +226,50 @@ func TestExtractMicrosoftMoneyDatabaseFromBackupLeavesInputUntouched(t *testing.
 
 	extracted[0] = 0xFF
 	assert.Equal(t, original, archive)
+}
+
+func FuzzExtractMicrosoftMoneyDatabaseFromBackup(f *testing.F) {
+	for name, compression := range map[string]cabinet.Compression{
+		"mszip": cabinet.MSZIP,
+		"lzx":   cabinet.LZXWindow(21),
+	} {
+		archive := buildBackupArchive(f, compression, map[string][]byte{
+			"mbf943E.tmp": sampleMoneyDatabase(f),
+		}, []string{"mbf943E.tmp"})
+		f.Add(archive, name)
+	}
+
+	f.Add([]byte("MSCF"), "truncated-signature")
+	f.Add([]byte("MSCF\x00\x00\x00\x00"), "header-only")
+	f.Add([]byte{}, "empty")
+	f.Add([]byte("PK\x03\x04not-a-cabinet"), "zip-signature")
+
+	f.Fuzz(func(t *testing.T, data []byte, _ string) {
+		extracted, err := extractMicrosoftMoneyDatabaseFromBackup(newTestContext(), data)
+		if err == nil {
+			if !IsMicrosoftMoneyDataFile(extracted) {
+				t.Fatalf("extraction succeeded but returned bytes that are not a Money database")
+			}
+		}
+	})
+}
+
+func FuzzUnwrapMicrosoftMoneyDatabase(f *testing.F) {
+	database := sampleMoneyDatabase(f)
+	f.Add(database, "database")
+	for name, compression := range map[string]cabinet.Compression{
+		"mszip": cabinet.MSZIP,
+		"lzx":   cabinet.LZXWindow(21),
+	} {
+		f.Add(buildBackupArchive(f, compression, map[string][]byte{
+			"mbf943E.tmp": database,
+		}, []string{"mbf943E.tmp"}), name)
+	}
+
+	f.Fuzz(func(t *testing.T, data []byte, _ string) {
+		unwrapped, err := UnwrapMicrosoftMoneyDatabase(newTestContext(), data)
+		if err == nil && IsMicrosoftMoneyBackupFile(data) && !IsMicrosoftMoneyDataFile(unwrapped) {
+			t.Fatalf("a backup was unwrapped to bytes that are not a Money database")
+		}
+	})
 }
