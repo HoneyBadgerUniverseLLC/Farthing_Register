@@ -210,7 +210,7 @@ The reusable `.github/workflows/build-electron.yml` workflow builds native packa
 | `macos-latest` | `.dmg`, `latest-mac.yml` |
 | `windows-latest` | NSIS `.exe`, `latest.yml` |
 
-The release workflow calls it for `v*.*.*` tags and attaches the installers to the draft GitHub release. Snapshot builds attach the same artifacts to the workflow run. Packages are unsigned by default; configure `CSC_LINK`/`CSC_KEY_PASSWORD` (and notarization credentials for macOS) in repository secrets to sign them.
+The release workflow calls it for `v*.*.*` tags and attaches the installers to the draft GitHub release. Snapshot builds attach the same artifacts to the workflow run. macOS snapshots and local development builds use an ad-hoc signature (`npm run build:mac:local` in `electron`) and are not notarized. Public macOS releases require Developer ID signing and notarization; configure `MAC_CSC_LINK`, `MAC_CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, and `APPLE_TEAM_ID` in repository secrets. CI mounts the DMG and verifies the complete bundle signature, executable architectures, required packaged files, and, for releases, notarization and Gatekeeper acceptance. Do not remove quarantine attributes to install a failed public package.
 
 ### Build Configuration
 

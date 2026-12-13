@@ -18,9 +18,16 @@ permissions:
 env:
   # Pin the newest supported Go release line. `go-version-file: go.mod` only
   # resolves the minimum version (1.25), which no longer receives security fixes.
-  GO_VERSION: "1.27.x"
+  GO_VERSION: "1.27.5"
 
 jobs:
+  sunrise-snapshot:
+    name: Verify authoritative SunRise snapshot
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: scripts/sync-sunrise.sh verify
+
   money-engine-parity:
     name: Shared Money engine manifest
     runs-on: ubuntu-latest

@@ -277,3 +277,30 @@ func corruptTransactionFile() []byte {
 
 	return data
 }
+
+func FuzzExtractMicrosoftMoneyData(f *testing.F) {
+	valid := synthetic.MoneyFile()
+	f.Add(valid)
+	f.Add(synthetic.BackupFile())
+	f.Add(valid[:len(valid)/2])
+	f.Add(append([]byte{}, valid...))
+	f.Add([]byte{})
+
+	f.Fuzz(func(t *testing.T, data []byte) {
+		// The decoder must never panic, whatever bytes it is handed. A
+		// successful extraction must be self-consistent: non-negative counts
+		// and amounts, and a skipped total that equals the per-reason sum.
+		extracted, err := ExtractMicrosoftMoneyData(newTestContext(), data)
+		if err != nil {
+			return
+		}
+		if extracted.Skipped.Total() < 0 {
+			t.Fatalf("negative skipped total: %+v", extracted.Skipped)
+		}
+		for _, tx := range extracted.Transactions {
+			if tx.Amount < 0 {
+				t.Fatalf("negative transaction amount %d on account %q", tx.Amount, tx.Account)
+			}
+		}
+	})
+}

@@ -1,0 +1,75 @@
+# SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Synchronize authoritative SunRise
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: sunrise-upstream-sync
+  cancel-in-progress: false
+jobs:
+  synchronize:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare, qualify and promote exact upstream snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          upstream=HoneyBadgerUniverseLLC/HB_SunRise
+          base=$(git rev-parse HEAD)
+          sha=$(git ls-remote "https://github.com/$upstream.git" refs/heads/main | cut -f1)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$sha" == "$(cat apps/sunrise.upstream)" ]]; then
+            scripts/sync-sunrise.sh verify
+            exit 0
+          fi
+          # A change is eligible only after the exact upstream main commit passes CI.
+          # Public upstream reads deliberately use no cross-repository credential.
+          conclusion=$(curl --fail --silent --show-error "https://api.github.com/repos/$upstream/actions/workflows/ci.yml/runs?head_sha=$sha&event=push&branch=main&per_page=1" | jq -r '.workflow_runs[0].conclusion // empty')
+          if [[ "$conclusion" != success ]]; then
+            echo "Upstream CI has not qualified $sha; leaving main unchanged."
+            exit 0
+          fi
+          scripts/sync-sunrise.sh verify
+          scripts/sync-sunrise.sh update "$sha"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Sync HB SunRise upstream $sha"
+          candidate=$(git rev-parse HEAD)
+          branch="automation/sunrise-sync-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$branch"
+          # GITHUB_TOKEN pushes do not trigger ordinary CI; dispatch both existing
+          # read-only workflows explicitly, and require their exact candidate SHA.
+          for workflow in ci.yml sunrise-ci.yml; do
+            gh workflow run "$workflow" --ref "$branch"
+          done
+          for workflow in ci.yml sunrise-ci.yml; do
+            id=
+            for _ in $(seq 1 30); do
+              id=$(gh run list --workflow "$workflow" --branch "$branch" --event workflow_dispatch --limit 10 --json databaseId,headSha | jq -r --arg sha "$candidate" '[.[] | select(.headSha == $sha)][0].databaseId // empty')
+              [[ -n "$id" ]] && break
+              sleep 10
+            done
+            [[ -n "$id" ]] || { echo "No qualification run for $workflow at $candidate" >&2; exit 1; }
+            gh run watch "$id" --exit-status --interval 15
+          done
+          # No force pushes, no bypass of concurrent changes or failed tests.
+          git fetch origin main
+          [[ "$(git rev-parse origin/main)" == "$base" ]] || { echo "Main advanced; retry on next schedule."; exit 0; }
+          [[ "$(git ls-remote "https://github.com/$upstream.git" refs/heads/main | cut -f1)" == "$sha" ]] || { echo "Upstream advanced; retry on next schedule."; exit 0; }
+          git push origin "HEAD:refs/heads/main"
+          git push origin --delete "$branch"

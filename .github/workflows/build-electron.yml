@@ -3,10 +3,21 @@ name: Build Electron Desktop Packages
 
 env:
   # Newest supported Go release line; must build the go directive in go.mod.
-  GO_VERSION: "1.27.x"
+  GO_VERSION: "1.27.5"
 
 on:
   workflow_call:
+    secrets:
+      MAC_CSC_LINK:
+        required: false
+      MAC_CSC_KEY_PASSWORD:
+        required: false
+      APPLE_ID:
+        required: false
+      APPLE_APP_SPECIFIC_PASSWORD:
+        required: false
+      APPLE_TEAM_ID:
+        required: false
     inputs:
       release-build:
         description: Whether this is a release build ("1" or "0")
@@ -158,10 +169,32 @@ jobs:
         shell: bash
         working-directory: electron
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          RELEASE_BUILD: ${{ inputs.release-build }}
         run: |
+          set -euo pipefail
           npm ci
-          npx electron-builder --mac --publish never
+          if [[ "$RELEASE_BUILD" == 1 ]]; then
+            : "${CSC_LINK:?Developer ID certificate required for macOS release}"
+            : "${CSC_KEY_PASSWORD:?Certificate password required}"
+            : "${APPLE_ID:?Notarization account required}"
+            : "${APPLE_APP_SPECIFIC_PASSWORD:?Notarization credential required}"
+            : "${APPLE_TEAM_ID:?Apple team ID required}"
+            npx electron-builder --mac --arm64 --publish never -c.forceCodeSigning=true
+          else
+            unset CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
+            CSC_IDENTITY_AUTO_DISCOVERY=false npm run build:mac:local
+          fi
+
+      - name: Verify packaged macOS application
+        shell: bash
+        run: ./scripts/verify-macos-package.sh electron/dist "${RELEASE_BUILD:-0}"
+        env:
+          RELEASE_BUILD: ${{ inputs.release-build }}
 
       - name: Upload Electron packages
         uses: actions/upload-artifact@v4

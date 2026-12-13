@@ -120,3 +120,9 @@ of truth for scope; this file is how that brief is implemented in code.
 ## HBSS security engineering
 
 Follow [HBSS.md](HBSS.md) and the linked portfolio standard. Apply controls proportionately, record evidence and preserve existing stronger requirements.
+
+Follow the [HB style standard](https://github.com/HoneyBadgerUniverseLLC/.github/blob/main/STYLE-STANDARD.md): straightforward code, concise READMEs, and complete documentation where needed.
+
+## Distribution parity
+
+HB SunRise is the authoritative application source. Develop extraction, desktop UI, CLI, tests and exports here. Honey Ledger vendors a pinned snapshot; do not maintain independent application changes there. Coordinate shared Money engine changes with the Ledger importer and its existing parity gate.
