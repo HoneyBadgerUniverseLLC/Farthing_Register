@@ -18,7 +18,7 @@ permissions:
 env:
   # Pin the newest supported Go release line. `go-version-file: go.mod` only
   # resolves the minimum version (1.25), which no longer receives security fixes.
-  GO_VERSION: "1.27.x"
+  GO_VERSION: "1.27.5"
 
 jobs:
   money-engine-parity:

@@ -3,7 +3,7 @@ name: Build Electron Desktop Packages
 
 env:
   # Newest supported Go release line; must build the go directive in go.mod.
-  GO_VERSION: "1.27.x"
+  GO_VERSION: "1.27.5"
 
 on:
   workflow_call:
