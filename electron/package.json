@@ -1,8 +1,8 @@
 {
   "name": "honey-ledger-desktop",
   "version": "2.3.1",
-  "description": "Honey Ledger — private, local-first personal finance management",
-  "homepage": "https://github.com/James-HoneyBadger/honey-ledger",
+  "description": "Honey Ledger \u2014 private, local-first personal finance management",
+  "homepage": "https://github.com/HoneyBadgerUniverseLLC/Honey_Ledger",
   "main": "main.js",
   "author": {
     "name": "Honey Badger Universe LLC",
@@ -14,7 +14,8 @@
     "build": "electron-builder",
     "build:linux": "electron-builder --linux",
     "build:mac": "electron-builder --mac",
-    "build:win": "electron-builder --win"
+    "build:win": "electron-builder --win",
+    "build:mac:local": "electron-builder --mac --arm64 --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false -c.mac.notarize=false"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
@@ -28,8 +29,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "James-HoneyBadger",
-        "repo": "honey-ledger"
+        "owner": "HoneyBadgerUniverseLLC",
+        "repo": "Honey_Ledger"
       }
     ],
     "productName": "Honey Ledger",
@@ -40,6 +41,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "userDataLayout.js",
       "assets/**/*"
     ],
     "extraResources": [
@@ -73,17 +75,24 @@
       }
     ],
     "linux": {
-      "target": ["AppImage", "deb"],
+      "target": [
+        "AppImage",
+        "deb"
+      ],
       "icon": "assets/icon.png",
       "category": "Finance"
     },
     "mac": {
-      "target": ["dmg"],
+      "target": [
+        "dmg"
+      ],
       "icon": "assets/icon.icns",
       "category": "public.app-category.finance"
     },
     "win": {
-      "target": ["nsis"],
+      "target": [
+        "nsis"
+      ],
       "icon": "assets/icon.ico"
     },
     "nsis": {
@@ -93,6 +102,7 @@
     }
   },
   "overrides": {
-    "minimatch": "^11.0.11"
+    "minimatch": "^11.0.11",
+    "tar": "^8.0.2"
   }
 }

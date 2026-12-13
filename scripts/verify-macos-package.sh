@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -euo pipefail
+out=${1:?package directory required}
+release=${2:-0}
+root=$(cd "$(dirname "$0")/.." && pwd)
+shopt -s nullglob
+images=("$out"/*.dmg)
+[[ ${#images[@]} -eq 1 ]] || { echo 'Expected exactly one macOS DMG' >&2; exit 1; }
+mount=$(mktemp -d)
+cleanup() { hdiutil detach "$mount" >/dev/null 2>&1 || true; rmdir "$mount" 2>/dev/null || true; }
+trap cleanup EXIT
+hdiutil verify "${images[0]}"
+hdiutil attach -readonly -nobrowse -mountpoint "$mount" "${images[0]}"
+app="$mount/Honey Ledger.app"
+codesign --verify --deep --strict --verbose=2 "$app"
+[[ $(lipo -archs "$app/Contents/MacOS/Honey Ledger") == arm64 ]]
+[[ $(lipo -archs "$app/Contents/Resources/backend/honey-ledger") == arm64 ]]
+[[ -x "$app/Contents/Resources/backend/honey-ledger" ]]
+[[ -f "$app/Contents/Resources/backend/public/desktop.html" ]]
+listing=$(cd "$root/electron" && ./node_modules/.bin/asar list "$app/Contents/Resources/app.asar")
+for entry in main.js preload.js userDataLayout.js; do
+  grep -Fx "/$entry" <<< "$listing" >/dev/null
+done
+if [[ $release == 1 ]]; then
+  codesign -dv --verbose=4 "$app" 2>&1 | grep '^Authority=Developer ID Application:'
+  xcrun stapler validate "$app"
+  spctl --assess --type execute --verbose=2 "$app"
+fi
+printf 'macOS DMG validation passed (release=%s)\n' "$release"

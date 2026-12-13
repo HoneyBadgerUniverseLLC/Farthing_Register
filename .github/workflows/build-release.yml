@@ -3,7 +3,7 @@ name: Build Release
 
 env:
   # Newest supported Go release line; must build the go directive in go.mod.
-  GO_VERSION: "1.27.x"
+  GO_VERSION: "1.27.5"
 
 permissions:
   contents: write
@@ -133,6 +133,7 @@ jobs:
     needs:
       - setup
     uses: ./.github/workflows/build-electron.yml
+    secrets: inherit
     with:
       release-build: "1"
       build-unix-time: ${{ needs.setup.outputs.build-unix-time }}
