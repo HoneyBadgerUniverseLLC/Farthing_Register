@@ -131,6 +131,33 @@ func TestExtractMicrosoftMoneyDatabaseFromBackup(t *testing.T) {
 	}
 }
 
+func TestUnwrapMicrosoftMoneyDatabase(t *testing.T) {
+	database := sampleMoneyDatabase(t)
+
+	t.Run("backup", func(t *testing.T) {
+		archive := buildBackupArchive(t, cabinet.MSZIP, map[string][]byte{
+			"mbf943E.tmp": database,
+		}, []string{"mbf943E.tmp"})
+
+		unwrapped, err := UnwrapMicrosoftMoneyDatabase(newTestContext(), archive)
+		require.NoError(t, err)
+		assert.Equal(t, database, unwrapped)
+	})
+
+	t.Run("unwrapped database", func(t *testing.T) {
+		unwrapped, err := UnwrapMicrosoftMoneyDatabase(newTestContext(), database)
+		require.NoError(t, err)
+		assert.Equal(t, database, unwrapped)
+	})
+
+	t.Run("corrupt backup", func(t *testing.T) {
+		archive := append([]byte("MSCF"), bytes.Repeat([]byte{0}, 32)...)
+
+		_, err := UnwrapMicrosoftMoneyDatabase(newTestContext(), archive)
+		assert.ErrorIs(t, err, ErrBackupFileNotReadable)
+	})
+}
+
 func TestExtractMicrosoftMoneyDatabaseFromBackupSkipsOtherMembers(t *testing.T) {
 	database := sampleMoneyDatabase(t)
 
