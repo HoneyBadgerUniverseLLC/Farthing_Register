@@ -8,6 +8,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 Releases before 1.4.2 are not catalogued here; see the commit history for
 details.
 
+## [2.3.2] - Unreleased
+
+### Fixed
+
+- Validate complete backup archives before replacing SQLite data and local files.
+- Preserve checksummed originals and recover interrupted restores before opening the database.
+- Exclude concurrent requests and scheduled jobs during backup creation and restore.
+- Restrict interactive full-database backup access to single-user installations; protect manual backups from automatic retention.
+- Keep the shared Microsoft Money decoder synchronized with HB SunRise.
+
+### Security
+
+- Qualify a pinned Electron Builder 27 alpha toolchain that removes the vulnerable legacy Glob dependency. Preserve updater 6 block-map compatibility. Cross-platform packaging qualification is required before publication.
+
 ## [2.3.1] - 2026-11-26
 
 ### Fixed

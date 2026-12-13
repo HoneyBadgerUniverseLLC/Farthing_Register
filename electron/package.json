@@ -1,7 +1,7 @@
 {
   "name": "honey-ledger-desktop",
-  "version": "2.3.1",
-  "description": "Honey Ledger \u2014 private, local-first personal finance management",
+  "version": "2.3.2",
+  "description": "Honey Ledger — private, local-first personal finance management",
   "homepage": "https://github.com/HoneyBadgerUniverseLLC/Honey_Ledger",
   "main": "main.js",
   "author": {
@@ -15,14 +15,14 @@
     "build:linux": "electron-builder --linux",
     "build:mac": "electron-builder --mac",
     "build:win": "electron-builder --win",
-    "build:mac:local": "electron-builder --mac --arm64 --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false -c.mac.notarize=false"
+    "build:mac:local": "electron-builder --mac --arm64 --publish never -c.mac.sign.identity=- -c.mac.sign.hardenedRuntime=false -c.mac.notarize=false"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "electron": "^45.2.2",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "27.0.0-alpha.17"
   },
   "build": {
     "appId": "com.honeybadger.honeyledger",
@@ -99,7 +99,8 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "installerIcon": "assets/icon.ico"
-    }
+    },
+    "electronUpdaterCompatibility": ">=6"
   },
   "overrides": {
     "minimatch": "^11.0.11",
