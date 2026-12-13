@@ -154,8 +154,9 @@ jobs:
       - name: Generate checksums
         run: (cd dist && sha256sum hb-sunrise-* > SHA256SUMS.txt)
 
-      - name: Upload binaries and checksums to the release
+      - name: Stage binaries and checksums for release verification
         uses: softprops/action-gh-release@v2
         with:
+          draft: true
           files: |
             dist/*

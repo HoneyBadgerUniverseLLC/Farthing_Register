@@ -310,7 +310,7 @@ export default function App() {
               <div>
                 <h1>{view.file.name}</h1>
                 <p className="muted">
-                  {humanSize(view.file.size)} · extracted in {view.elapsed}
+                  {humanSize(view.file.size)} · extracted in {view.elapsed} · {count(view.skipped)} rows excluded
                 </p>
               </div>
               <div className="filebar-actions">
