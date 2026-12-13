@@ -71,6 +71,23 @@ jobs:
       - name: Unit tests
         run: go test -short -race ./...
 
+  restore-platforms:
+    name: Restore recovery (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CGO_ENABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: Verify restore and storage lifecycle
+        run: go test -count=1 ./pkg/services ./pkg/storage ./pkg/core ./pkg/datastore ./pkg/api ./cmd
+
   frontend:
     name: Frontend (lint, test, build)
     runs-on: ubuntu-24.04

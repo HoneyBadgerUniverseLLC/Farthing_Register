@@ -108,6 +108,16 @@ func startWebServer(c *core.CliContext) error {
 	}
 
 	router.Use(bindMiddleware(middlewares.Recovery))
+	router.Use(func(c *gin.Context) {
+		exclusive := c.Request.Method == http.MethodPost && c.FullPath() == "/api/v1/backups/restore.json"
+		release, ok := core.TryLedgerAccess(exclusive)
+		if !ok {
+			c.AbortWithStatusJSON(http.StatusServiceUnavailable, gin.H{"error": "Ledger is busy or restore recovery is required"})
+			return
+		}
+		defer release()
+		c.Next()
+	})
 
 	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
 		_ = v.RegisterValidation("notBlank", validators.NotBlank)

@@ -24,6 +24,9 @@ import (
 	"github.com/James-HoneyBadger/honey-ledger/pkg/uuid"
 )
 
+// Keep the SQLite process lock alive until the command exits.
+var sqliteProcessLock *os.File
+
 func initializeSystem(c *core.CliContext) (*settings.Config, error) {
 	var err error
 	configFilePath := c.String("conf-path")
@@ -80,6 +83,15 @@ func initializeSystem(c *core.CliContext) (*settings.Config, error) {
 	}
 
 	settings.SetCurrentConfig(config)
+
+	sqliteProcessLock, err = datastore.AcquireSQLiteProcessLock(config)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := services.RecoverInterruptedRestore(config); err != nil {
+		return nil, fmt.Errorf("interrupted backup restore requires recovery: %w", err)
+	}
 
 	err = datastore.InitializeDataStore(config)
 
