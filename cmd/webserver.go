@@ -52,6 +52,11 @@ var WebServer = &cli.Command{
 	},
 }
 
+// Backup creation needs a quiescent database and object store, just like restore.
+func requiresExclusiveLedgerAccess(method, route string) bool {
+	return method == http.MethodPost && (route == "/api/v1/backups/create.json" || route == "/api/v1/backups/restore.json")
+}
+
 func startWebServer(c *core.CliContext) error {
 	config, err := initializeSystem(c)
 
@@ -109,7 +114,7 @@ func startWebServer(c *core.CliContext) error {
 
 	router.Use(bindMiddleware(middlewares.Recovery))
 	router.Use(func(c *gin.Context) {
-		exclusive := c.Request.Method == http.MethodPost && c.FullPath() == "/api/v1/backups/restore.json"
+		exclusive := requiresExclusiveLedgerAccess(c.Request.Method, c.FullPath())
 		release, ok := core.TryLedgerAccess(exclusive)
 		if !ok {
 			c.AbortWithStatusJSON(http.StatusServiceUnavailable, gin.H{"error": "Ledger is busy or restore recovery is required"})

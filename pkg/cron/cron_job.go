@@ -15,14 +15,15 @@ import (
 
 // CronJob represents the cron job instance
 type CronJob struct {
-	Name        string
-	Description string
-	Period      CronJobPeriod
-	Run         func(*core.CronContext) error
+	Name                  string
+	Description           string
+	ExclusiveLedgerAccess bool
+	Period                CronJobPeriod
+	Run                   func(*core.CronContext) error
 }
 
 func (j *CronJob) doRun() {
-	release, ok := core.TryLedgerAccess(false)
+	release, ok := core.TryLedgerAccess(j.ExclusiveLedgerAccess)
 	if !ok {
 		return
 	}
