@@ -20,7 +20,7 @@ details.
 
 ### Security
 
-- Qualify a pinned Electron Builder 27 alpha toolchain that removes the vulnerable legacy Glob dependency. Preserve updater 6 block-map compatibility. Cross-platform packaging qualification is required before publication.
+- Qualify a pinned Electron Builder 27 alpha toolchain that removes the vulnerable legacy Glob dependency. Preserve updater 6 block-map compatibility for Linux AppImage. Windows and macOS use manual downloads; no unsigned Windows update feed is emitted. Cross-platform packaging qualification is required before publication.
 
 ## [2.3.1] - 2026-11-26
 

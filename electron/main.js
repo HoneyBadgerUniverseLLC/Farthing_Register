@@ -375,7 +375,10 @@ function createTray() {
                   },
                   { type: 'separator' }
               ]
-            : []),
+            : [
+                  { label: 'View Releases…', click: () => shell.openExternal('https://github.com/HoneyBadgerUniverseLLC/Honey_Ledger/releases/latest') },
+                  { type: 'separator' }
+              ]),
         {
             label: 'Quit',
             click: () => {
@@ -442,8 +445,8 @@ function showNotification(title, body) {
 /**
  * Check GitHub releases in the background and install a downloaded update on
  * quit. Only the AppImage build can replace itself: .deb packages are updated
- * by the system package manager, and macOS self-update requires a signed and
- * notarized bundle, which this project does not ship yet.
+ * by the system package manager. Windows and macOS use explicit manual
+ * downloads until a verified signed update feed is qualified.
  */
 function setupAutoUpdate() {
     if (!app.isPackaged || process.env.HONEY_DISABLE_UPDATE_CHECK === '1' || process.env.RATEL_DISABLE_UPDATE_CHECK === '1') {
@@ -452,7 +455,7 @@ function setupAutoUpdate() {
 
     const isAppImage = process.platform === 'linux' && !!process.env.APPIMAGE;
 
-    if (!isAppImage && process.platform !== 'win32') {
+    if (!isAppImage) {
         console.log('[Honey Ledger] Auto-update is not available for this installation type');
         return null;
     }

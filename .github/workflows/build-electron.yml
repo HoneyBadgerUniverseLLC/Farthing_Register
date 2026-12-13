@@ -202,7 +202,6 @@ jobs:
           name: ${{ inputs.artifact-prefix }}-macos
           path: |
             electron/dist/*.dmg
-            electron/dist/latest-mac.yml
             electron/dist/*.blockmap
           if-no-files-found: error
 
@@ -249,6 +248,9 @@ jobs:
         run: |
           npm ci
           npx electron-builder --win --publish never
+          if (Test-Path electron/dist/latest.yml) { throw "Unexpected Windows update manifest" }
+          if (Test-Path dist/latest.yml) { throw "Unexpected Windows update manifest" }
+          if (Test-Path dist/win-unpacked/resources/app-update.yml) { throw "Unexpected Windows embedded update feed" }
 
       - name: Upload Electron packages
         uses: actions/upload-artifact@v4
@@ -256,6 +258,5 @@ jobs:
           name: ${{ inputs.artifact-prefix }}-windows
           path: |
             electron/dist/*.exe
-            electron/dist/latest.yml
             electron/dist/*.blockmap
           if-no-files-found: error

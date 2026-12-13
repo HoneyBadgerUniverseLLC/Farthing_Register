@@ -83,6 +83,7 @@
       "category": "Finance"
     },
     "mac": {
+      "publish": null,
       "target": [
         "dmg"
       ],
@@ -90,6 +91,7 @@
       "category": "public.app-category.finance"
     },
     "win": {
+      "publish": null,
       "target": [
         "nsis"
       ],
