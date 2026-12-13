@@ -16,6 +16,12 @@ if [[ "$mode" == verify ]]; then
 fi
 [[ "$mode" == update ]] || { echo "Usage: $0 verify|update [upstream SHA]" >&2; exit 1; }
 git diff --quiet && git diff --cached --quiet || { echo "Tracked working tree must be clean" >&2; exit 1; }
+# Only import ordinary files. A linked directory could redirect a mirror write.
+if git ls-tree -r "$upstream_tree" | grep -E '^(120000|160000) ' >&2; then
+    echo "SunRise snapshot contains a symlink or submodule" >&2
+    exit 1
+fi
+python3 scripts/check-money-engine.py
 git rm -qr apps/sunrise
 git read-tree --prefix=apps/sunrise/ -u "$upstream_tree"
 test "$(git rev-parse "$(git write-tree):apps/sunrise")" = "$upstream_tree"
@@ -40,8 +46,10 @@ adapters = {
 }
 for name in set(previous) | set(updated):
     p = Path(name)
-    if p.is_absolute() or ".." in p.parts or p.suffix != ".go" or name in adapters:
+    if p.as_posix() != name or p.is_absolute() or ".." in p.parts or p.suffix != ".go" or name in adapters:
         raise SystemExit(f"Unexpected shared file: {name}")
+    if any(parent.is_symlink() for parent in (root / p).parents):
+        raise SystemExit(f"Linked destination directory: {name}")
 for name in sorted(set(previous) - set(updated)):
     subprocess.run(["git", "rm", "--", str(root / name)], check=True)
 for name in sorted(updated):
