@@ -22,6 +22,11 @@ type CronJob struct {
 }
 
 func (j *CronJob) doRun() {
+	release, ok := core.TryLedgerAccess(false)
+	if !ok {
+		return
+	}
+	defer release()
 	start := time.Now()
 	c := core.NewCronJobContext(j.Name, j.Period.GetInterval())
 

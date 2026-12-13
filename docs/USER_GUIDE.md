@@ -376,7 +376,7 @@ reaches the next application intact and survives being imported back.
 
 ## Backups
 
-Create and manage full database backups directly from the application. These contain all database records and local storage, not just the selected account. Interactive backup management is restricted to a single-user installation with registration disabled. Keep ZIP files private. Restore validates the database and archive entries before replacement and preserves original destination files for rollback on reported write errors. This is not a crash-atomic transaction: keep an independent copy before restoring, and do not use the application concurrently during restoration.
+Create and manage full database backups directly from the application. These contain all database records and local storage, not just the selected account. Interactive backup management is restricted to a single-user installation with registration disabled. Keep ZIP files private. Restore validates the database and archive entries before replacement, records a recovery journal and preserves checksummed originals. An interrupted restore is rolled back at the next startup before the database is opened; recovery errors stop startup rather than risking a mixed state. Other requests and scheduled jobs are refused during restore, and a second Ledger process cannot open the same SQLite database. External database tools are not covered. Keep an independent backup: physical power-loss durability depends on the filesystem and has not been qualified on every platform.
 
 ### Creating a Backup
 

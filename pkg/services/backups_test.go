@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -360,5 +361,55 @@ func TestApplyStagedRestoreRetainsRecoveryOnRollbackFailure(t *testing.T) {
 		content, err := os.ReadFile(recovery[0])
 		assert.NoError(t, err)
 		assert.Equal(t, "original data", string(content))
+	}
+}
+
+func TestRestoreCrashRecovery(t *testing.T) {
+	if dir := os.Getenv("HB_TEST_RESTORE_CRASH_DIR"); dir != "" {
+		db := filepath.Join(dir, "ledger.db")
+		storage := filepath.Join(dir, "storage", "receipt")
+		entries := []stagedRestoreFile{
+			{staged: filepath.Join(dir, "new-receipt"), destination: storage},
+			{staged: filepath.Join(dir, "new-db"), destination: db},
+		}
+		err := applyStagedRestore(entries, filepath.Join(dir, "backups"),
+			func(src io.Reader, dst string, validate func(*os.File) error) error {
+				if err := atomicReplaceFile(src, dst, validate); err != nil {
+					return err
+				}
+				if dst == storage {
+					os.Exit(83)
+				}
+				return nil
+			})
+		t.Fatalf("expected interruption, got %v", err)
+	}
+	dir := t.TempDir()
+	storage := filepath.Join(dir, "storage")
+	backup := filepath.Join(dir, "backups")
+	assert.NoError(t, os.Mkdir(storage, 0700))
+	assert.NoError(t, os.Mkdir(backup, 0700))
+	for name, data := range map[string]string{"ledger.db": "old database", "storage/receipt": "old receipt", "new-receipt": "new receipt", "new-db": "new database"} {
+		assert.NoError(t, os.WriteFile(filepath.Join(dir, filepath.FromSlash(name)), []byte(data), 0600))
+	}
+	child := exec.Command(os.Args[0], "-test.run=^TestRestoreCrashRecovery$")
+	child.Env = append(os.Environ(), "HB_TEST_RESTORE_CRASH_DIR="+dir)
+	output, err := child.CombinedOutput()
+	if exit, ok := err.(*exec.ExitError); !ok || exit.ExitCode() != 83 {
+		t.Fatalf("child did not terminate at injection point: %v %s", err, output)
+	}
+	assert.True(t, hasPendingRestore(backup))
+	content, err := os.ReadFile(filepath.Join(storage, "receipt"))
+	assert.NoError(t, err)
+	assert.Equal(t, "new receipt", string(content))
+	config := &settings.Config{WorkingPath: dir, LocalFileSystemPath: storage,
+		DatabaseConfig: &settings.DatabaseConfig{DatabaseType: settings.Sqlite3DbType, DatabasePath: filepath.Join(dir, "ledger.db")}}
+	assert.NoError(t, RecoverInterruptedRestore(config))
+	assert.NoError(t, RecoverInterruptedRestore(config))
+	assert.False(t, hasPendingRestore(backup))
+	for name, expected := range map[string]string{"ledger.db": "old database", "storage/receipt": "old receipt"} {
+		content, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(name)))
+		assert.NoError(t, err)
+		assert.Equal(t, expected, string(content))
 	}
 }

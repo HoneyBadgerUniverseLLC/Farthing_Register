@@ -279,6 +279,9 @@ func (s *BackupService) RestoreBackup(c core.Context, fileName string) (err erro
 	if err != nil {
 		return err
 	}
+	if hasPendingRestore(backupDir) {
+		return fmt.Errorf("previous restore requires recovery")
+	}
 
 	backupPath, err := resolveBackupPath(backupDir, fileName)
 
@@ -323,7 +326,12 @@ func (s *BackupService) RestoreBackup(c core.Context, fileName string) (err erro
 	closeErr := datastore.Container.Close()
 
 	defer func() {
-		if reopenErr := datastore.InitializeDataStore(config); reopenErr != nil && err == nil {
+		if hasPendingRestore(backupDir) || errors.Is(err, errRestoreCommitUncertain) {
+			core.BlockRestoreAccess()
+			return
+		}
+		if reopenErr := datastore.InitializeDataStore(config); reopenErr != nil {
+			core.BlockRestoreAccess()
 			err = fmt.Errorf("failed to reopen database after restore: %w", reopenErr)
 		}
 	}()
@@ -332,6 +340,13 @@ func (s *BackupService) RestoreBackup(c core.Context, fileName string) (err erro
 		return fmt.Errorf("failed to close database before restore: %w", closeErr)
 	}
 
+	// A closed SQLite pool should have checkpointed and removed its WAL. Never
+	// replace a database while another process may still own its sidecars.
+	for _, suffix := range []string{"-wal", "-shm", "-journal"} {
+		if _, sidecarErr := os.Lstat(config.DatabaseConfig.DatabasePath + suffix); !os.IsNotExist(sidecarErr) {
+			return fmt.Errorf("database sidecar remains after close: %s", suffix)
+		}
+	}
 	return applyStagedRestore(entries, backupDir, atomicReplaceFile)
 }
 
@@ -497,6 +512,22 @@ type stagedRestoreFile struct {
 // stageBackupRestore verifies every ZIP member, including CRCs, and checks the
 // SQLite database on a disposable copy. No live file is changed in this phase.
 func stageBackupRestore(reader *zip.Reader, stage, databasePath, storagePath string, requiredTables []string) ([]stagedRestoreFile, error) {
+	if storagePath != "" {
+		db, err := filepath.Abs(databasePath)
+		if err != nil {
+			return nil, err
+		}
+		root, err := filepath.Abs(storagePath)
+		if err != nil {
+			return nil, err
+		}
+		if db == root || isPathWithinDirectory(root, db) {
+			return nil, fmt.Errorf("database must be outside restored storage tree")
+		}
+		if isPathWithinDirectory(root, stage) {
+			return nil, fmt.Errorf("restore staging directory must be outside restored storage tree")
+		}
+	}
 	expectedDatabase := "database/" + filepath.Base(databasePath)
 	seen := make(map[string]bool)
 	directories := make(map[string]bool)
@@ -558,95 +589,6 @@ func stageBackupRestore(reader *zip.Reader, stage, databasePath, storagePath str
 	// The database is published last. A storage failure cannot replace the
 	// ledger itself, though multi-file publication still needs rollback.
 	return append(files, database), nil
-}
-
-// applyStagedRestore preserves every existing destination before replacing any
-// file. On a reported write failure it restores the attempted destinations in
-// reverse order, including the failed destination. Recovery copies survive a
-// rollback failure. This is not a crash-atomic multi-file transaction.
-func applyStagedRestore(entries []stagedRestoreFile, backupDir string,
-	replace func(io.Reader, string, func(*os.File) error) error) error {
-	recovery, err := os.MkdirTemp(backupDir, ".restore-recovery-")
-	if err != nil {
-		return err
-	}
-	keepRecovery := false
-	defer func() {
-		if !keepRecovery {
-			_ = os.RemoveAll(recovery)
-		}
-	}()
-
-	type original struct {
-		path    string
-		existed bool
-	}
-	originals := make([]original, len(entries))
-	copyFile := func(source, destination string) error {
-		file, err := os.Open(source)
-		if err != nil {
-			return err
-		}
-		defer file.Close()
-		return atomicReplaceFile(file, destination, nil)
-	}
-	for index, entry := range entries {
-		info, err := os.Lstat(entry.destination)
-		if os.IsNotExist(err) {
-			continue
-		}
-		if err != nil {
-			return err
-		}
-		if !info.Mode().IsRegular() {
-			return fmt.Errorf("restore destination is not a regular file: %s", entry.destination)
-		}
-		path := filepath.Join(recovery, fmt.Sprintf("original-%d", index))
-		if err := copyFile(entry.destination, path); err != nil {
-			return fmt.Errorf("cannot preserve restore destination: %w", err)
-		}
-		originals[index] = original{path: path, existed: true}
-	}
-
-	for index, entry := range entries {
-		file, err := os.Open(entry.staged)
-		if err == nil {
-			err = replace(file, entry.destination, nil)
-			_ = file.Close()
-		}
-		if err == nil {
-			continue
-		}
-		failure := fmt.Errorf("failed to restore staged file: %w", err)
-		var rollbackErr error
-		for i := index; i >= 0; i-- {
-			destination := entries[i].destination
-			var restoreErr error
-			if originals[i].existed {
-				restoreErr = copyFile(originals[i].path, destination)
-			} else {
-				info, statErr := os.Lstat(destination)
-				switch {
-				case os.IsNotExist(statErr):
-				case statErr != nil:
-					restoreErr = statErr
-				case !info.Mode().IsRegular():
-					restoreErr = fmt.Errorf("unexpected non-regular destination")
-				default:
-					restoreErr = os.Remove(destination)
-				}
-			}
-			if restoreErr != nil {
-				rollbackErr = errors.Join(rollbackErr, fmt.Errorf("rollback %s: %w", destination, restoreErr))
-			}
-		}
-		if rollbackErr != nil {
-			keepRecovery = true
-			return errors.Join(failure, fmt.Errorf("rollback incomplete; originals retained at %s: %w", recovery, rollbackErr))
-		}
-		return failure
-	}
-	return nil
 }
 
 func checkRestoreStoragePath(root, destination string) error {
@@ -731,10 +673,9 @@ func validateSQLiteSnapshot(path string, requiredTables []string) error {
 }
 
 // atomicReplaceFile writes src to a temporary file next to destPath and then
-// moves it into place, so destPath is never left half-written. The current file
-// is kept until the replacement succeeds and is restored if the move fails.
+// moves it into place rather than truncating an existing destination.
 func atomicReplaceFile(src io.Reader, destPath string, validate func(file *os.File) error) error {
-	if err := os.MkdirAll(filepath.Dir(destPath), 0750); err != nil {
+	if err := makeRestoreParents(filepath.Dir(destPath)); err != nil {
 		return err
 	}
 
@@ -771,28 +712,10 @@ func atomicReplaceFile(src io.Reader, destPath string, validate func(file *os.Fi
 		return err
 	}
 
-	// Move the current file out of the way first: os.Rename cannot replace an
-	// existing file on Windows.
-	previousPath := destPath + ".pre-restore-" + filepath.Base(tempPath)
-	renamedPrevious := false
-
-	if err := os.Rename(destPath, previousPath); err == nil {
-		renamedPrevious = true
-	} else if !os.IsNotExist(err) {
-		return err
-	}
-
+	// Go's Rename replaces a regular destination on the supported platforms.
+	// The restore journal protects multi-file replacement across interruption.
 	if err := os.Rename(tempPath, destPath); err != nil {
-		if renamedPrevious {
-			_ = os.Rename(previousPath, destPath)
-		}
-
 		return err
 	}
-
-	if renamedPrevious {
-		_ = os.Remove(previousPath)
-	}
-
-	return nil
+	return syncRestoreDir(filepath.Dir(destPath))
 }
