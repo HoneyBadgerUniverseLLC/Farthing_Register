@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"database/sql"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -302,4 +303,62 @@ func TestPublishBackupFileNeverOverwrites(t *testing.T) {
 	data, err := os.ReadFile(first)
 	assert.NoError(t, err)
 	assert.Equal(t, "complete", string(data))
+}
+
+func TestApplyStagedRestoreRollsBackEarlierFiles(t *testing.T) {
+	dir := t.TempDir()
+	first := filepath.Join(dir, "first")
+	created := filepath.Join(dir, "new")
+	database := filepath.Join(dir, "database")
+	assert.NoError(t, os.WriteFile(first, []byte("first-original"), 0600))
+	assert.NoError(t, os.WriteFile(database, []byte("database-original"), 0600))
+	var entries []stagedRestoreFile
+	for i, destination := range []string{first, created, database} {
+		staged := filepath.Join(dir, fmt.Sprintf("stage-%d", i))
+		assert.NoError(t, os.WriteFile(staged, []byte("replacement"), 0600))
+		entries = append(entries, stagedRestoreFile{staged: staged, destination: destination})
+	}
+	err := applyStagedRestore(entries, dir, func(src io.Reader, dst string, validate func(*os.File) error) error {
+		if dst == database {
+			// Simulate a replacement that changes the destination then fails.
+			assert.NoError(t, os.WriteFile(dst, []byte("partial"), 0600))
+			return fmt.Errorf("injected write failure")
+		}
+		return atomicReplaceFile(src, dst, validate)
+	})
+	assert.ErrorContains(t, err, "injected write failure")
+	for path, expected := range map[string]string{first: "first-original", database: "database-original"} {
+		content, err := os.ReadFile(path)
+		assert.NoError(t, err)
+		assert.Equal(t, expected, string(content))
+	}
+	_, err = os.Stat(created)
+	assert.True(t, os.IsNotExist(err))
+	recovery, err := filepath.Glob(filepath.Join(dir, ".restore-recovery-*"))
+	assert.NoError(t, err)
+	assert.Empty(t, recovery)
+}
+
+func TestApplyStagedRestoreRetainsRecoveryOnRollbackFailure(t *testing.T) {
+	dir := t.TempDir()
+	destination := filepath.Join(dir, "live", "original")
+	assert.NoError(t, os.Mkdir(filepath.Dir(destination), 0700))
+	staged := filepath.Join(dir, "replacement")
+	assert.NoError(t, os.WriteFile(destination, []byte("original data"), 0600))
+	assert.NoError(t, os.WriteFile(staged, []byte("replacement data"), 0600))
+	err := applyStagedRestore([]stagedRestoreFile{{staged: staged, destination: destination}}, dir,
+		func(src io.Reader, dst string, validate func(*os.File) error) error {
+			assert.NoError(t, os.Remove(dst))
+			assert.NoError(t, os.Remove(filepath.Dir(dst)))
+			assert.NoError(t, os.WriteFile(filepath.Dir(dst), []byte("obstruction"), 0600))
+			return fmt.Errorf("injected destination obstruction")
+		})
+	assert.ErrorContains(t, err, "rollback incomplete")
+	recovery, err := filepath.Glob(filepath.Join(dir, ".restore-recovery-*", "original-0"))
+	assert.NoError(t, err)
+	if assert.Len(t, recovery, 1) {
+		content, err := os.ReadFile(recovery[0])
+		assert.NoError(t, err)
+		assert.Equal(t, "original data", string(content))
+	}
 }
