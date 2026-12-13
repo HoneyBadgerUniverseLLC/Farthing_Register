@@ -376,7 +376,7 @@ reaches the next application intact and survives being imported back.
 
 ## Backups
 
-Create and manage full database backups directly from the application. These contain all database records and local storage, not just the selected account. Interactive backup management is restricted to a single-user installation with registration disabled. Keep ZIP files private. Restore validates the database and archive entries before replacement; keep an independent copy before restoring.
+Create and manage full database backups directly from the application. These contain all database records and local storage, not just the selected account. Interactive backup management is restricted to a single-user installation with registration disabled. Keep ZIP files private. Restore validates the database and archive entries before replacement and preserves original destination files for rollback on reported write errors. This is not a crash-atomic transaction: keep an independent copy before restoring, and do not use the application concurrently during restoration.
 
 ### Creating a Backup
 

@@ -7,6 +7,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"database/sql"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -331,19 +332,7 @@ func (s *BackupService) RestoreBackup(c core.Context, fileName string) (err erro
 		return fmt.Errorf("failed to close database before restore: %w", closeErr)
 	}
 
-	for _, entry := range entries {
-		file, err := os.Open(entry.staged)
-		if err != nil {
-			return err
-		}
-		err = atomicReplaceFile(file, entry.destination, nil)
-		_ = file.Close()
-		if err != nil {
-			return fmt.Errorf("failed to restore staged file: %w", err)
-		}
-	}
-
-	return nil
+	return applyStagedRestore(entries, backupDir, atomicReplaceFile)
 }
 
 // DeleteBackup deletes a backup file
@@ -569,6 +558,95 @@ func stageBackupRestore(reader *zip.Reader, stage, databasePath, storagePath str
 	// The database is published last. A storage failure cannot replace the
 	// ledger itself, though multi-file publication still needs rollback.
 	return append(files, database), nil
+}
+
+// applyStagedRestore preserves every existing destination before replacing any
+// file. On a reported write failure it restores the attempted destinations in
+// reverse order, including the failed destination. Recovery copies survive a
+// rollback failure. This is not a crash-atomic multi-file transaction.
+func applyStagedRestore(entries []stagedRestoreFile, backupDir string,
+	replace func(io.Reader, string, func(*os.File) error) error) error {
+	recovery, err := os.MkdirTemp(backupDir, ".restore-recovery-")
+	if err != nil {
+		return err
+	}
+	keepRecovery := false
+	defer func() {
+		if !keepRecovery {
+			_ = os.RemoveAll(recovery)
+		}
+	}()
+
+	type original struct {
+		path    string
+		existed bool
+	}
+	originals := make([]original, len(entries))
+	copyFile := func(source, destination string) error {
+		file, err := os.Open(source)
+		if err != nil {
+			return err
+		}
+		defer file.Close()
+		return atomicReplaceFile(file, destination, nil)
+	}
+	for index, entry := range entries {
+		info, err := os.Lstat(entry.destination)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("restore destination is not a regular file: %s", entry.destination)
+		}
+		path := filepath.Join(recovery, fmt.Sprintf("original-%d", index))
+		if err := copyFile(entry.destination, path); err != nil {
+			return fmt.Errorf("cannot preserve restore destination: %w", err)
+		}
+		originals[index] = original{path: path, existed: true}
+	}
+
+	for index, entry := range entries {
+		file, err := os.Open(entry.staged)
+		if err == nil {
+			err = replace(file, entry.destination, nil)
+			_ = file.Close()
+		}
+		if err == nil {
+			continue
+		}
+		failure := fmt.Errorf("failed to restore staged file: %w", err)
+		var rollbackErr error
+		for i := index; i >= 0; i-- {
+			destination := entries[i].destination
+			var restoreErr error
+			if originals[i].existed {
+				restoreErr = copyFile(originals[i].path, destination)
+			} else {
+				info, statErr := os.Lstat(destination)
+				switch {
+				case os.IsNotExist(statErr):
+				case statErr != nil:
+					restoreErr = statErr
+				case !info.Mode().IsRegular():
+					restoreErr = fmt.Errorf("unexpected non-regular destination")
+				default:
+					restoreErr = os.Remove(destination)
+				}
+			}
+			if restoreErr != nil {
+				rollbackErr = errors.Join(rollbackErr, fmt.Errorf("rollback %s: %w", destination, restoreErr))
+			}
+		}
+		if rollbackErr != nil {
+			keepRecovery = true
+			return errors.Join(failure, fmt.Errorf("rollback incomplete; originals retained at %s: %w", recovery, rollbackErr))
+		}
+		return failure
+	}
+	return nil
 }
 
 func checkRestoreStoragePath(root, destination string) error {
