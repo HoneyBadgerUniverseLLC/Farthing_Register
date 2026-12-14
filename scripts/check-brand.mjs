@@ -6,6 +6,7 @@
 // desktop shell, the admin tool, and the licence.
 
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -70,6 +71,13 @@ check(
 check('LICENSE is the GPL-3.0 text', licence.includes('GNU GENERAL PUBLIC LICENSE') && licence.includes('Version 3, 29 June 2007'));
 check('NOTICE copyright holder', notice.includes(COPYRIGHT_HOLDER), `"${COPYRIGHT_HOLDER}" not found`);
 check('README copyright holder', readme.includes(COPYRIGHT_HOLDER), `"${COPYRIGHT_HOLDER}" not found`);
+
+const mit = notice.replace(/\r\n/g, '\n').split('The original MIT license follows verbatim:\n\n')[1] ?? '';
+check('Original MIT notice intact', createHash('sha256').update(mit).digest('hex') === '25a41a6486f551c0a506054664732d07065683ff017376adf8f5da30d95e6131');
+check('Upstream README attribution', readme.includes('MaysWind') && readme.includes('ezBookkeeping'));
+check('About attribution', JSON.parse(read('third-party-dependencies.json')).some(entry => entry.name.includes('ezBookkeeping') && entry.copyright.includes('MaysWind')));
+
+check('Microsoft compatibility disclaimer', notice.includes('not affiliated with, endorsed by, or sponsored by Microsoft Corporation') && readme.includes('not affiliated with, endorsed by, or sponsored by Microsoft Corporation'));
 
 if (failures.length > 0) {
     console.error('Brand consistency check failed:');

@@ -1,5 +1,5 @@
 Honey Ledger
-Copyright (C) 2020-2026 Honey Badger Universe LLC
+Copyright (C) 2026 Honey Badger Universe LLC (Honey Ledger contributions)
 
 This program is free software: you can redistribute it and/or modify it under
 the terms of the GNU General Public License as published by the Free Software
@@ -14,11 +14,43 @@ details.
 You should have received a copy of the GNU General Public License along with
 this program.  If not, see <https://www.gnu.org/licenses/>.
 
-The full text of the license is in the LICENSE file. Unless a file states
-otherwise, it is licensed under GPL-3.0-or-later; see the SPDX headers in each
-source file.
+The full text of the license is in the LICENSE file. Honey Ledger as a combined work is distributed under GPL-3.0-or-later. Original upstream portions retain their MIT license; see the notices below and individual source headers.
 
 Third-party code and assets bundled with Honey Ledger remain under their own
 licenses and are not covered by the GPL. The list — libraries as well as icons
 and illustrations — is in third-party-dependencies.json, which the application
 also shows in its About dialog.
+
+Upstream attribution
+--------------------
+Honey Ledger is independently developed from ezBookkeeping by MaysWind.
+Original upstream snapshot: https://github.com/mayswind/ezbookkeeping/tree/1336377598fe8f053d3f909d222ae95dea3f3840
+Forked March 10, 2026. Honey Badger Universe LLC claims copyright only in its own contributions, not in the original upstream work.
+
+Microsoft compatibility notice
+------------------------------
+Microsoft Money is a product of Microsoft Corporation. Honey Ledger and HB SunRise are independently developed applications and are not affiliated with, endorsed by, or sponsored by Microsoft Corporation. References to Microsoft Money identify compatible file formats only.
+
+The original MIT license follows verbatim:
+
+MIT License
+
+Copyright (c) 2020-2026 MaysWind (i@mayswind.net)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

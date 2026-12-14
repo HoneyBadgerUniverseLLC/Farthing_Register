@@ -1,5 +1,7 @@
 # Microsoft Money Data File Format
 
+Microsoft Money is a product of Microsoft Corporation. Honey Ledger and HB SunRise are independently developed applications and are not affiliated with, endorsed by, or sponsored by Microsoft Corporation. References to Microsoft Money identify compatible file formats only.
+
 Microsoft Money keeps its data in a single-file database whose header names the
 MSISAM engine instead of the Access engine. That rename is why every Jet and
 Access driver refuses to open a Money file, even though the page layout below is
