@@ -1,0 +1,96 @@
+name: Windows 2.3.2 installer qualification
+
+on:
+  push:
+    branches: [qa/ledger-232-windows-installer]
+    paths: [.github/workflows/qa-windows-232.yml]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  installed-candidate:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - name: Retrieve exact candidate
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'ledger-232-qa'
+          New-Item -ItemType Directory -Force $root | Out-Null
+          gh run download 49178580748 --repo HoneyBadgerUniverseLLC/Honey_Ledger --name ledger-2.3.2-qualification-windows --dir "$root"
+          if ($LASTEXITCODE -ne 0) { throw 'Artifact download failed' }
+          $exe = Join-Path $root 'honey-ledger-2.3.2-x64.exe'
+          $digest = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Installer SHA256: $digest"
+          if ($digest -ne 'd9b807372f2be7af81e1f30fa7a129411ba9357e9840d75805d4f5b039d15136') { throw 'Unexpected installer digest' }
+      - name: Install and launch with disposable data
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'ledger-232-qa'
+          $dest = Join-Path $root 'install'
+          $profile = Join-Path $root 'profile'
+          New-Item -ItemType Directory -Force $profile | Out-Null
+          $env:HONEY_DISABLE_UPDATE_CHECK = '1'
+          $env:ELECTRON_ENABLE_LOGGING = '1'
+          $installer = Join-Path $root 'honey-ledger-2.3.2-x64.exe'
+          $install = Start-Process -FilePath $installer -ArgumentList "/S /D=$dest" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Installer exit $($install.ExitCode)" }
+          $app = Join-Path $dest 'Honey Ledger.exe'
+          if (!(Test-Path $app)) { $app = (Get-ChildItem $dest -File -Filter '*.exe' | Where-Object Name -NotMatch 'uninstall|crashpad' | Select-Object -First 1).FullName }
+          if (!$app -or !(Test-Path $app)) { throw 'Installed desktop executable missing' }
+          Write-Host "Installed application: $app"
+          $backend = Join-Path $dest 'resources\backend\honey-ledger.exe'
+          if (!(Test-Path $backend)) { throw 'Installed backend missing' }
+          $stdout = Join-Path $root 'desktop-stdout.log'
+          $stderr = Join-Path $root 'desktop-stderr.log'
+          $p = Start-Process -FilePath $app -ArgumentList @("--user-data-dir=`"$profile`"",'--disable-gpu','--enable-logging=stderr') -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+          try {
+            $health = $null
+            $port = $null
+            for ($i=0; $i -lt 90; $i++) {
+              Start-Sleep -Seconds 1
+              $p.Refresh()
+              $logs = (Get-Content $stdout,$stderr -ErrorAction SilentlyContinue) -join "`n"
+              if ($logs -match 'Backend port: (\d+)') { $port = $Matches[1] }
+              if ($port) {
+                try { $health = Invoke-RestMethod "http://127.0.0.1:$port/healthz.json" -TimeoutSec 2; break } catch {}
+              }
+              if ($p.HasExited) { throw "Desktop exited $($p.ExitCode)" }
+            }
+            if (!$health -or !$health.success -or $health.result.status -ne 'ok' -or $health.result.version -ne '2.3.2' -or $health.result.commit -ne 'e2eb6ac') { throw 'Exact candidate health not verified' }
+            $health | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $root 'health.json')
+            $health | ConvertTo-Json -Depth 5
+            $db = Join-Path $profile 'data\honey-ledger.db'
+            if (!(Test-Path $db)) { throw 'Isolated database missing' }
+            Write-Host 'PASS: silent installer, installed desktop/backend startup, exact revision, isolated database'
+            Start-Sleep -Seconds 3
+            $p.Refresh()
+            Write-Host "Main window handle: $($p.MainWindowHandle)"
+            if ($p.MainWindowHandle -eq 0) { Write-Warning 'Runner did not expose a main window; interactive GUI remains unverified' }
+          } finally {
+            if (!$p.HasExited) { $null = $p.CloseMainWindow(); if (!$p.WaitForExit(8000)) { Stop-Process -Id $p.Id -Force } }
+            Get-CimInstance Win32_Process -Filter "Name='honey-ledger.exe'" | Where-Object { $_.ExecutablePath -eq $backend } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+          }
+          $uninstaller = Get-ChildItem $dest -File -Filter '*Uninstall*.exe' | Select-Object -First 1
+          if (!$uninstaller) { throw 'Uninstaller missing' }
+          $u = Start-Process -FilePath $uninstaller.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($u.ExitCode -ne 0) { throw "Uninstaller exit $($u.ExitCode)" }
+          if (Test-Path $app) { throw 'Desktop executable remains after uninstall' }
+          Write-Host 'PASS: silent uninstall'
+      - name: Preserve qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ledger-232-windows-install-evidence
+          path: |
+            ${{ runner.temp }}/ledger-232-qa/desktop-stdout.log
+            ${{ runner.temp }}/ledger-232-qa/desktop-stderr.log
+            ${{ runner.temp }}/ledger-232-qa/health.json
+          retention-days: 14
+
