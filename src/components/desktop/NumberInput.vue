@@ -1,5 +1,5 @@
-<!-- SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC -->
-<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- SPDX-FileCopyrightText: 2020-2026 MaysWind (i@mayswind.net) -->
+<!-- SPDX-License-Identifier: MIT -->
 
 <template>
     <v-text-field ref="textInput" type="text" :class="extraClass" :density="density" :readonly="!!readonly" :disabled="!!disabled"

@@ -21,6 +21,8 @@ codesign --verify --deep --strict --verbose=2 "$app"
 [[ $(lipo -archs "$app/Contents/Resources/backend/honey-ledger") == arm64 ]]
 [[ -x "$app/Contents/Resources/backend/honey-ledger" ]]
 [[ -f "$app/Contents/Resources/backend/public/desktop.html" ]]
+grep -Fq "Copyright (c) 2020-2026 MaysWind" "$app/Contents/Resources/NOTICE"
+[[ "$(shasum -a 256 "$app/Contents/Resources/NOTICE" | cut -d' ' -f1)" == "$(shasum -a 256 "$root/NOTICE" | cut -d' ' -f1)" ]]
 listing=$(cd "$root/electron" && ./node_modules/.bin/asar list "$app/Contents/Resources/app.asar")
 [[ ! -e "$app/Contents/Resources/app-update.yml" ]] || { echo 'Unexpected macOS embedded update feed' >&2; exit 1; }
 for entry in main.js preload.js userDataLayout.js updatePolicy.js; do

@@ -1,4 +1,5 @@
-<!-- SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC -->
+<!-- SPDX-FileCopyrightText: 2020-2026 MaysWind (i@mayswind.net) -->
+<!-- SPDX-FileCopyrightText: 2026 Honey Badger Universe LLC (modifications) -->
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
 <template>
@@ -108,10 +109,10 @@
                             <v-divider/>
                             <br/>
                             <p>
-                                <span>Copyright © 2020–2026 Honey Badger Universe LLC</span>
+                                <span>Copyright © 2026 Honey Badger Universe LLC (Honey Ledger contributions)</span>
                             </p>
                             <p class="mt-4 mb-4">
-                                <span>Honey Ledger also contains additional third party software and illustration.</span><br/>
+                                <span>Honey Ledger is an independently developed derivative of ezBookkeeping by MaysWind. Honey Ledger also contains additional third party software and illustrations.</span><br/>
                                 <span>All the third party software / illustration included or linked is redistributed under the terms and conditions of their original licenses.</span>
                             </p>
                             <p :key="licenseInfo.name" v-for="licenseInfo in thirdPartyLicenses">

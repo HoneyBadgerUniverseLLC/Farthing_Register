@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Fails when a source file is missing the project's two-line SPDX header.
+// Validate project and inherited source notices against the reviewed provenance inventory.
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, extname, join, relative } from 'node:path';
@@ -28,6 +28,9 @@ const COMMENT_STYLES = {
 
 const COPYRIGHT = 'SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC';
 const IDENTIFIER = 'SPDX-License-Identifier: GPL-3.0-or-later';
+const UPSTREAM = 'SPDX-FileCopyrightText: 2020-2026 MaysWind (i@mayswind.net)';
+const MODIFICATIONS = 'SPDX-FileCopyrightText: 2026 Honey Badger Universe LLC (modifications)';
+const provenance = JSON.parse(readFileSync(join(root, 'docs/upstream-source-paths.json'), 'utf8')).files;
 
 function* walk(dir) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -63,13 +66,24 @@ for (const path of walk(root)) {
 
     checked += 1;
 
-    if (lines[start] !== `${open}${COPYRIGHT}${close}` || lines[start + 1] !== `${open}${IDENTIFIER}${close}`) {
+    const relativePath = relative(root, path).split(/[\\/]/).join('/');
+    // SunRise is authoritative for its mirror; accept its corrected upstream headers during synchronization.
+    const mirroredContext = relativePath === 'apps/sunrise/pkg/core/context.go' || relativePath === 'apps/sunrise/pkg/core/context_null.go';
+    const inherited = provenance[relativePath] ?? (mirroredContext && lines[start].includes(UPSTREAM) ? { unmodified: relativePath.endsWith('context_null.go') } : undefined);
+    const expected = inherited
+        ? [UPSTREAM, ...(inherited.unmodified ? ['SPDX-License-Identifier: MIT'] : [MODIFICATIONS, IDENTIFIER])]
+        : [COPYRIGHT, IDENTIFIER];
+    if (!expected.every((value, index) => lines[start + index].replace(/\r$/, '') === `${open}${value}${close}`)) {
         failures.push(relative(root, path));
     }
 }
 
+for (const file of Object.keys(provenance)) {
+    if (!readFileSync(join(root, file), 'utf8').includes(UPSTREAM)) failures.push(file);
+}
+
 if (failures.length > 0) {
-    console.error('License header check failed; add the two-line SPDX header to:');
+    console.error('License header check failed; restore the required SPDX copyright and license headers in:');
 
     for (const file of failures) {
         console.error(`  - ${file}`);

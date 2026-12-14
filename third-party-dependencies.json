@@ -1,5 +1,12 @@
 [
     {
+        "name": "ezBookkeeping (original upstream project)",
+        "copyright": "Copyright (c) 2020-2026 MaysWind (i@mayswind.net)",
+        "url": "https://github.com/mayswind/ezbookkeeping",
+        "license": "MIT License",
+        "licenseUrl": "https://github.com/mayswind/ezbookkeeping/blob/1336377598fe8f053d3f909d222ae95dea3f3840/LICENSE"
+    },
+    {
         "name": "Gin",
         "copyright": "Copyright (c) 2014 Manuel Martínez-Almeida",
         "url": "https://github.com/gin-gonic/gin",
