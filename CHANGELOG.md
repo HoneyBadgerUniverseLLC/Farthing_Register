@@ -17,10 +17,11 @@ details.
 - Exclude concurrent requests and scheduled jobs during backup creation and restore.
 - Restrict interactive full-database backup access to single-user installations; protect manual backups from automatic retention.
 - Keep the shared Microsoft Money decoder synchronized with HB SunRise.
+- Preserve legacy data during upgrades; block startup after an interrupted or conflicting migration.
 
 ### Security
 
-- Qualify a pinned Electron Builder 27 alpha toolchain that removes the vulnerable legacy Glob dependency. Preserve updater 6 block-map compatibility. Cross-platform packaging qualification is required before publication.
+- Qualify a pinned Electron Builder 27 alpha toolchain that removes the vulnerable legacy Glob dependency. Preserve updater 6 block-map compatibility for Linux AppImage. Windows and macOS use manual downloads; no unsigned update feed is emitted. Cross-platform packaging qualification is required before publication.
 
 ## [2.3.1] - 2026-11-26
 
