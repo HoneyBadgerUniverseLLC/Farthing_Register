@@ -11,6 +11,7 @@ const test = require('node:test');
 
 const {
     CONFIG_FILE_NAMES,
+    MIGRATION_MARKER,
     adoptLegacyConfigFile,
     findConfigFileName,
     migrateLegacyUserDataDir
@@ -75,16 +76,43 @@ test('does not touch anything when a current config already exists', () => {
 
 test('merges into an existing directory that has no config yet', () => {
     const root = createTempRoot();
-    createInstall(root, 'Ratel Ledger', 'ratel-ledger.ini');
+    const legacyDir = createInstall(root, 'Ratel Ledger', 'ratel-ledger.ini');
     const currentDir = path.join(root, 'Honey Ledger');
 
     // Electron creates cache directories before the app is ready.
     fs.mkdirSync(path.join(currentDir, 'Cache'), { recursive: true });
     fs.writeFileSync(path.join(currentDir, 'Cache', 'cache.bin'), 'cache');
+    fs.mkdirSync(path.join(legacyDir, 'Cache'));
+    fs.writeFileSync(path.join(legacyDir, 'Cache', 'cache.bin'), 'old cache');
 
     assert.equal(migrateLegacyUserDataDir(currentDir), 'Ratel Ledger');
     assert.equal(fs.existsSync(path.join(currentDir, 'conf', 'ratel-ledger.ini')), true);
-    assert.equal(fs.existsSync(path.join(currentDir, 'Cache', 'cache.bin')), true, 'existing cache files are kept');
+    assert.equal(fs.readFileSync(path.join(currentDir, 'Cache', 'cache.bin'), 'utf8'), 'cache');
+    assert.equal(fs.readFileSync(path.join(legacyDir, 'data', 'ledger.db'), 'utf8'), 'sqlite', 'original ledger must remain available');
+    assert.equal(fs.readFileSync(path.join(currentDir, 'data', 'ledger.db'), 'utf8'), 'sqlite');
+    assert.equal(fs.existsSync(path.join(currentDir, MIGRATION_MARKER)), false);
+    assert.equal(migrateLegacyUserDataDir(currentDir), null, 'completed migration is not repeated');
+});
+
+test('collision preserves both databases and blocks any partial install', () => {
+    const root = createTempRoot();
+    const legacyDir = createInstall(root, 'Ratel Ledger', 'ratel-ledger.ini');
+    const currentDir = path.join(root, 'Honey Ledger');
+    fs.mkdirSync(path.join(currentDir, 'data'), { recursive: true });
+    fs.writeFileSync(path.join(currentDir, 'data', 'ledger.db'), 'existing ledger');
+
+    assert.throws(() => migrateLegacyUserDataDir(currentDir), /original data is preserved/);
+    assert.equal(fs.readFileSync(path.join(legacyDir, 'data', 'ledger.db'), 'utf8'), 'sqlite');
+    assert.equal(fs.readFileSync(path.join(currentDir, 'data', 'ledger.db'), 'utf8'), 'existing ledger');
+    assert.equal(fs.existsSync(path.join(currentDir, MIGRATION_MARKER)), true);
+    assert.throws(() => migrateLegacyUserDataDir(currentDir), /interrupted legacy-data migration/);
+});
+
+test('incomplete migration marker takes precedence over an installed config', () => {
+    const root = createTempRoot();
+    const currentDir = createInstall(root, 'Honey Ledger', 'honey-ledger.ini');
+    fs.writeFileSync(path.join(currentDir, MIGRATION_MARKER), '{}');
+    assert.throws(() => migrateLegacyUserDataDir(currentDir), /interrupted legacy-data migration/);
 });
 
 test('renames a legacy config file to the current name', () => {

@@ -12,6 +12,11 @@ const CONFIG_FILE_NAMES = ['honey-ledger.ini', 'ratel-ledger.ini', 'hbmoxie.ini'
 
 // Per-user data directory names used before the rename, newest first.
 const LEGACY_USER_DATA_DIR_NAMES = ['Ratel Ledger', 'HB Moxie'];
+const MIGRATION_MARKER = '.honey-ledger-migration-incomplete';
+// Chromium-generated caches and runtime locks are not ledger data. A new
+// Electron instance may have created its own copies before app.whenReady.
+const TRANSIENT_ENTRIES = new Set(['Cache', 'Code Cache', 'GPUCache',
+    'DawnGraphiteCache', 'DawnWebGPUCache', 'SingletonLock', 'SingletonCookie', 'SingletonSocket']);
 
 function findConfigFileName(confDir) {
     for (const fileName of CONFIG_FILE_NAMES) {
@@ -24,12 +29,19 @@ function findConfigFileName(confDir) {
 }
 
 /**
- * Move the data directory of a pre-rename installation to the current name so an
- * upgrade keeps the user's accounts, transactions and settings.
+ * Migrate a pre-rename installation without discarding colliding files.
+ * An absent destination permits an atomic directory rename. When Electron
+ * already created its destination directory, copy without overwriting and
+ * retain the complete legacy source. An incomplete merge blocks startup.
  *
  * Returns the legacy directory name that was migrated, or null.
  */
 function migrateLegacyUserDataDir(userDataDir) {
+    const marker = path.join(userDataDir, MIGRATION_MARKER);
+    if (fs.existsSync(marker)) {
+        throw new Error('An interrupted legacy-data migration requires recovery. Do not delete either data directory; restore or review them before continuing.');
+    }
+
     if (findConfigFileName(path.join(userDataDir, 'conf')) !== null) {
         return null;
     }
@@ -41,21 +53,36 @@ function migrateLegacyUserDataDir(userDataDir) {
             continue;
         }
 
-        try {
-            if (!fs.existsSync(userDataDir)) {
-                fs.renameSync(legacyUserDataDir, userDataDir);
-                return legacyName;
-            }
+        if (!fs.existsSync(userDataDir)) {
+            fs.renameSync(legacyUserDataDir, userDataDir);
+            return legacyName;
+        }
 
-            // Electron may have created cache directories already. Merge the legacy
-            // files without overwriting anything, then remove the old directory only
-            // after a successful copy.
-            fs.cpSync(legacyUserDataDir, userDataDir, { recursive: true, force: false, errorOnExist: false });
-            fs.rmSync(legacyUserDataDir, { recursive: true, force: true });
+        // Fail closed across subsequent launches even if the copy is interrupted
+        // after copying the legacy configuration but before copying the database.
+        fs.writeFileSync(marker, JSON.stringify({ legacyName }) + '\n', { flag: 'wx', mode: 0o600, flush: true });
+        try {
+            fs.cpSync(legacyUserDataDir, userDataDir, {
+                recursive: true,
+                force: false,
+                errorOnExist: true,
+                filter: (source) => {
+                    const relative = path.relative(legacyUserDataDir, source);
+                    const top = relative.split(path.sep)[0];
+                    if (TRANSIENT_ENTRIES.has(top)) {
+                        return false;
+                    }
+                    if (relative && fs.lstatSync(source).isSymbolicLink()) {
+                        throw new Error('Unexpected symbolic link in legacy data');
+                    }
+                    return true;
+                }
+            });
+            // Keep the legacy directory intact as a recovery copy.
+            fs.unlinkSync(marker);
             return legacyName;
         } catch (err) {
-            console.error('[Honey Ledger] Failed to migrate the legacy user data directory:', err);
-            return null;
+            throw new Error('Legacy-data migration could not finish. The original data is preserved; startup was stopped to avoid using a partial copy.', { cause: err });
         }
     }
 
@@ -88,6 +115,7 @@ function adoptLegacyConfigFile(userDataDir) {
 
 module.exports = {
     CONFIG_FILE_NAMES,
+    MIGRATION_MARKER,
     LEGACY_USER_DATA_DIR_NAMES,
     findConfigFileName,
     migrateLegacyUserDataDir,

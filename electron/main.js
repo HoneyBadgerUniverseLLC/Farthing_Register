@@ -680,10 +680,9 @@ app.whenReady().then(async () => {
     // Register the custom protocol handler
     registerProtocol();
 
-    // Start the Go backend on the chosen port
-    startBackend(backendPort);
-
     try {
+        // Preparing an existing data directory may refuse an unsafe migration.
+        startBackend(backendPort);
         await waitForBackend(backendPort);
         console.log('[Honey Ledger] Backend is ready');
 
@@ -727,6 +726,7 @@ app.whenReady().then(async () => {
         buildApplicationMenu();
     } catch (err) {
         console.error('[Honey Ledger] Backend failed to start:', err);
+        dialog.showErrorBox('Honey Ledger could not start', err.message || String(err));
         app.quit();
     }
 });
