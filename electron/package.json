@@ -42,6 +42,7 @@
       "main.js",
       "preload.js",
       "userDataLayout.js",
+      "updatePolicy.js",
       "assets/**/*"
     ],
     "extraResources": [
@@ -83,6 +84,7 @@
       "category": "Finance"
     },
     "mac": {
+      "publish": null,
       "target": [
         "dmg"
       ],
@@ -90,6 +92,7 @@
       "category": "public.app-category.finance"
     },
     "win": {
+      "publish": null,
       "target": [
         "nsis"
       ],
