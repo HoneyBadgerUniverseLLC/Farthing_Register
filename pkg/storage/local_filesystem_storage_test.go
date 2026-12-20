@@ -47,7 +47,10 @@ func TestLocalFileSystemObjectStorage_PrivatePermissions(t *testing.T) {
 
 	dirInfo, err := os.Stat(filepath.Join(rootPath, "pictures", "user"))
 	assert.NoError(t, err)
-	assert.Equal(t, os.FileMode(0750), dirInfo.Mode().Perm())
+	// MkdirAll applies the process umask. A private 0700 directory is valid;
+	// require owner access and prohibit every permission broader than 0750.
+	assert.Equal(t, os.FileMode(0700), dirInfo.Mode().Perm()&0700)
+	assert.Zero(t, dirInfo.Mode().Perm()&0027)
 
 	fileInfo, err := os.Stat(filepath.Join(rootPath, "pictures", "user", "avatar.png"))
 	assert.NoError(t, err)
