@@ -1,0 +1,57 @@
+name: Ledger 2.3.2 packaged UI qualification
+on:
+  push:
+    branches: [qualification/ledger-232-package-smoke-20261220]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  packaged-smoke:
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            artifact: linux
+          - os: macos-latest
+            artifact: macos
+          - os: windows-latest
+            artifact: windows
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify artifacts came from the exact release candidate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          actual=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50722967980 --jq .head_sha)
+          test "$actual" = 56ba1f3a802cd48cbc6c116ce4ffeea9414e4870
+          echo "Candidate $actual"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50722967980
+          name: ledger-232-integrated-qualification-${{ matrix.artifact }}
+          path: qa-packages
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Exercise packaged application in an isolated profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a node scripts/qa-ledger-packaged-ui.mjs qa-packages
+          else
+            node scripts/qa-ledger-packaged-ui.mjs qa-packages
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: packaged-ui-evidence-${{ matrix.artifact }}
+          path: qa-evidence
+          if-no-files-found: warn
+
