@@ -113,11 +113,35 @@ function adoptLegacyConfigFile(userDataDir) {
     return currentConfigPath;
 }
 
+
+/** Seed a fresh single-user desktop profile without changing the packaged
+ * server template or an existing/migrated user configuration. */
+function seedDesktopConfig(sourcePath, destinationPath) {
+    if (fs.existsSync(destinationPath)) return false;
+    const source = fs.readFileSync(sourcePath, 'utf8');
+    let section = '';
+    let count = 0;
+    const configured = source.split(/(\r?\n)/).map(line => {
+        const header = line.match(/^\s*\[([^\]]+)\]\s*$/);
+        if (header) section = header[1];
+        if (section !== 'user') return line;
+        const entry = line.match(/^(\s*enable_register\s*=\s*)(true|false)([ \t]*(?:[;#].*)?)$/);
+        if (!entry) return line;
+        count++;
+        return entry[1] + 'false' + entry[3];
+    }).join('');
+    if (count !== 1) throw new Error('Desktop seed requires exactly one [user] enable_register setting');
+    fs.mkdirSync(path.dirname(destinationPath), { recursive: true });
+    fs.writeFileSync(destinationPath, configured, { flag: 'wx', mode: 0o600 });
+    return true;
+}
+
 module.exports = {
     CONFIG_FILE_NAMES,
     MIGRATION_MARKER,
     LEGACY_USER_DATA_DIR_NAMES,
     findConfigFileName,
     migrateLegacyUserDataDir,
-    adoptLegacyConfigFile
+    adoptLegacyConfigFile,
+    seedDesktopConfig
 };

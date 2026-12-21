@@ -14,7 +14,8 @@ const {
     MIGRATION_MARKER,
     adoptLegacyConfigFile,
     findConfigFileName,
-    migrateLegacyUserDataDir
+    migrateLegacyUserDataDir,
+    seedDesktopConfig
 } = require('./userDataLayout.js');
 
 function createTempRoot() {
@@ -135,4 +136,40 @@ test('keeps an existing current config file', () => {
 
     assert.equal(configPath, path.join(currentDir, 'conf', 'honey-ledger.ini'));
     assert.equal(findConfigFileName(path.join(currentDir, 'conf')), 'honey-ledger.ini');
+});
+
+test('fresh desktop seed restricts registration only in user section and preserves source', () => {
+    const root = createTempRoot();
+    const source = path.join(root, 'server.ini');
+    const dest = path.join(root, 'profile', 'conf', 'honey-ledger.ini');
+    const original = '[other]\r\nenable_register = true\r\n[user]\r\nenable_register  = true\r\n[backup]\r\nenable_backup = true\r\n';
+    fs.writeFileSync(source, original);
+    assert.equal(seedDesktopConfig(source, dest), true);
+    assert.equal(fs.readFileSync(dest, 'utf8'), original.replace('enable_register  = true', 'enable_register  = false'));
+    assert.equal(fs.readFileSync(source, 'utf8'), original);
+    fs.writeFileSync(dest, original);
+    assert.equal(seedDesktopConfig(source, dest), false);
+    assert.equal(fs.readFileSync(dest, 'utf8'), original);
+});
+
+test('desktop seed processes the actual shipped server template', () => {
+    const root = createTempRoot();
+    const source = path.resolve(__dirname, '../conf/honey-ledger.ini');
+    const dest = path.join(root, 'desktop.ini');
+    const original = fs.readFileSync(source, 'utf8');
+    assert.equal(seedDesktopConfig(source, dest), true);
+    const configured = fs.readFileSync(dest, 'utf8');
+    assert.equal(configured, original.replace(/^(enable_register[ \t]*=[ \t]*)true$/m, '$1false'));
+    assert.notEqual(configured, original);
+});
+
+test('desktop seed fails closed on missing or duplicate user registration setting', () => {
+    const root = createTempRoot();
+    const source = path.join(root, 'server.ini');
+    const dest = path.join(root, 'desktop.ini');
+    for (const content of ['[user]\nother = true\n', '[user]\nenable_register=true\nenable_register=false\n']) {
+        fs.writeFileSync(source, content);
+        assert.throws(() => seedDesktopConfig(source, dest), /exactly one/);
+        assert.equal(fs.existsSync(dest), false);
+    }
 });

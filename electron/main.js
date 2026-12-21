@@ -4,7 +4,7 @@
 const { app, BrowserWindow, dialog, protocol, shell, net: electronNet, session, Tray, Menu, globalShortcut, Notification, nativeImage, ipcMain } = require('electron');
 const path = require('path');
 
-const { adoptLegacyConfigFile, migrateLegacyUserDataDir } = require('./userDataLayout.js');
+const { adoptLegacyConfigFile, migrateLegacyUserDataDir, seedDesktopConfig } = require('./userDataLayout.js');
 const { shouldAutoUpdate } = require('./updatePolicy.js');
 const { configureProfile } = require('./profileBrand.js');
 const fs = require('fs');
@@ -107,15 +107,6 @@ function ensureDirectory(directoryPath) {
     fs.mkdirSync(directoryPath, { recursive: true });
 }
 
-function copyFileIfMissing(sourcePath, destinationPath) {
-    if (fs.existsSync(destinationPath)) {
-        return;
-    }
-
-    ensureDirectory(path.dirname(destinationPath));
-    fs.copyFileSync(sourcePath, destinationPath);
-}
-
 /**
  * Create a writable per-user data directory and seed it with the packaged
  * configuration and templates. Application resources are read-only on
@@ -135,7 +126,7 @@ function prepareUserDataDir() {
 
     const sourceConfigPath = path.join(resourceRoot, 'conf', 'honey-ledger.ini');
     if (fs.existsSync(sourceConfigPath)) {
-        copyFileIfMissing(sourceConfigPath, configPath);
+        seedDesktopConfig(sourceConfigPath, configPath);
     }
 
     const sourceTemplatesPath = path.join(resourceRoot, 'templates');
