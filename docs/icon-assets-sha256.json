@@ -1,0 +1,10 @@
+{
+  "electron/assets/icon.png": "c59a0465f02fe3835ba20c2a6b239487ed417d7c871def90a64eefe85cd90b62",
+  "electron/assets/icon.icns": "4821a104f07c27232368735f7b694189886ced756f7407eafdd33833a4bd728d",
+  "electron/assets/icon.ico": "da31def97efeeb6f2d5cdc3cc6c01cb1c8ee607c2c3082148b6bb17f0c7f798e",
+  "electron/assets/icon.svg": "41056f643c785f4c11e81d2972bb6676605280a709d1f8d6cbebbc37e797dad3",
+  "public/favicon.png": "552aba2930d129d95b7bde43d17cc0818f38e879eaa1f2c822799f5a06ce086e",
+  "public/favicon.ico": "c402abc50a0026073c1e16c69229a8a1ef6fc9f318862d2fdaa0475206974e6a",
+  "public/img/farthing-register-logo.png": "9e58f0e8239c798cd4d7d15fb4bd87be9e7a7d1cab0eedcc5a7ca365606c2eab",
+  "public/img/honey-ledger-logo.svg": "41056f643c785f4c11e81d2972bb6676605280a709d1f8d6cbebbc37e797dad3"
+}

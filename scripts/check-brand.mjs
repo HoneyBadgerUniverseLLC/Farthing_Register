@@ -79,6 +79,26 @@ check('About attribution', JSON.parse(read('third-party-dependencies.json')).som
 
 check('Microsoft compatibility disclaimer', notice.includes('not affiliated with, endorsed by, or sponsored by Microsoft Corporation') && readme.includes('not affiliated with, endorsed by, or sponsored by Microsoft Corporation'));
 
+// Verify the approved icon assets and their platform dimensions.
+const icons = JSON.parse(read('docs/icon-assets-sha256.json'));
+for (const [name, hash] of Object.entries(icons)) {
+    const bytes = readFileSync(join(root, name));
+    check(name + ' SHA-256', createHash('sha256').update(bytes).digest('hex') === hash);
+}
+for (const [name, size] of [['electron/assets/icon.png', 1024], ['public/img/farthing-register-logo.png', 256], ['public/favicon.png', 32]]) {
+    const bytes = readFileSync(join(root, name));
+    check(name + ' PNG dimensions', bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a' && bytes.readUInt32BE(16) === size && bytes.readUInt32BE(20) === size);
+}
+for (const [name, expected] of [['electron/assets/icon.ico', [16, 24, 32, 48, 64, 128, 256]], ['public/favicon.ico', [16, 32, 48]]]) {
+    const bytes = readFileSync(join(root, name));
+    const count = bytes.readUInt16LE(4);
+    const sizes = Array.from({ length: count }, (_, i) => bytes[6 + i * 16] || 256).sort((a, b) => a - b);
+    check(name + ' ICO sizes', bytes.readUInt32LE(0) === 65536 && JSON.stringify(sizes) === JSON.stringify(expected));
+}
+const icns = readFileSync(join(root, 'electron/assets/icon.icns'));
+check('macOS ICNS container', icns.subarray(0, 4).toString() === 'icns' && icns.readUInt32BE(4) === icns.length);
+check('renderer uses approved logo', read('src/consts/asset.ts').includes('/farthing-register-logo.png'));
+
 if (failures.length > 0) {
     console.error('Brand consistency check failed:');
 

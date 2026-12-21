@@ -2,6 +2,8 @@
 
 # Farthing Register
 
+<img src="public/img/farthing-register-logo.png" alt="Farthing Register application icon" width="128">
+
 Formerly Honey Ledger. Existing ledger data and historical releases retain their original identity.
 
 Personal finance software for Windows, macOS and Linux. Manage accounts, transactions and spending with local storage, reports, reconciliation and multiple currencies.
