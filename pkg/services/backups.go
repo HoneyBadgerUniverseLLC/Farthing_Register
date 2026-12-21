@@ -321,6 +321,18 @@ func (s *BackupService) RestoreBackup(c core.Context, fileName string) (err erro
 		return fmt.Errorf("backup validation failed: %w", err)
 	}
 
+	// Validate and upgrade the staged database snapshot before the live
+	// database is closed or replaced. A schema or integrity failure aborts the
+	// restore while every live file is still intact and the pool is open.
+	for _, entry := range entries {
+		if entry.destination == config.DatabaseConfig.DatabasePath {
+			if err := datastore.UpgradeSQLiteSnapshot(c, entry.staged); err != nil {
+				return fmt.Errorf("backup schema validation failed: %w", err)
+			}
+			break
+		}
+	}
+
 	// The SQLite file cannot be replaced while the connection pool is open.
 	// Reopen it as soon as the restore finishes, including on failure paths.
 	closeErr := datastore.Container.Close()

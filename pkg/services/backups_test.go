@@ -607,14 +607,14 @@ func TestRestoreBackup_PreservesExactBalancesAndAttachments(t *testing.T) {
 	ctx := core.NewNullContext()
 	database := datastore.Container.UserDataStore.Choose(0)
 
-	require.Nil(t, database.Exec(ctx, "CREATE TABLE account (id INTEGER PRIMARY KEY, balance TEXT NOT NULL)"))
+	require.Nil(t, database.Exec(ctx, "CREATE TABLE qa_balance_account (id INTEGER PRIMARY KEY, balance TEXT NOT NULL)"))
 	amounts := map[int64]string{
 		1: "1234.5678",
 		2: "0.0001",
 		3: "-98765.4321",
 	}
 	for id, balance := range amounts {
-		require.Nil(t, database.Exec(ctx, "INSERT INTO account (id, balance) VALUES (?, ?)", id, balance))
+		require.Nil(t, database.Exec(ctx, "INSERT INTO qa_balance_account (id, balance) VALUES (?, ?)", id, balance))
 	}
 
 	attachments := map[string][]byte{
@@ -632,9 +632,9 @@ func TestRestoreBackup_PreservesExactBalancesAndAttachments(t *testing.T) {
 
 	// Mutate every backed-up balance and attachment, then add an unrelated
 	// file to verify that restore preserves storage absent from the archive.
-	require.Nil(t, database.Exec(ctx, "UPDATE account SET balance = '9999.0000' WHERE id = 1"))
-	require.Nil(t, database.Exec(ctx, "UPDATE account SET balance = '0' WHERE id = 2"))
-	require.Nil(t, database.Exec(ctx, "UPDATE account SET balance = '16' WHERE id = 3"))
+	require.Nil(t, database.Exec(ctx, "UPDATE qa_balance_account SET balance = '9999.0000' WHERE id = 1"))
+	require.Nil(t, database.Exec(ctx, "UPDATE qa_balance_account SET balance = '0' WHERE id = 2"))
+	require.Nil(t, database.Exec(ctx, "UPDATE qa_balance_account SET balance = '16' WHERE id = 3"))
 	require.Nil(t, os.WriteFile(filepath.Join(storageDir, "avatar.png"), []byte("tampered"), 0600))
 	require.Nil(t, os.Remove(filepath.Join(storageDir, "scan.pdf")))
 	require.NoError(t, os.WriteFile(filepath.Join(storageDir, "notes-日本語.txt"), []byte("changed"), 0600))
@@ -643,7 +643,7 @@ func TestRestoreBackup_PreservesExactBalancesAndAttachments(t *testing.T) {
 	require.Nil(t, Backups.RestoreBackup(ctx, backup.FileName))
 
 	for id, expected := range amounts {
-		rows, err := datastore.Container.UserDataStore.Choose(0).NewSession(ctx).QueryString("SELECT balance FROM account WHERE id = ?", id)
+		rows, err := datastore.Container.UserDataStore.Choose(0).NewSession(ctx).QueryString("SELECT balance FROM qa_balance_account WHERE id = ?", id)
 		require.Nil(t, err)
 		require.Len(t, rows, 1)
 		require.Equal(t, expected, rows[0]["balance"])
