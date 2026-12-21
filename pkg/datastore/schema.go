@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -60,8 +61,75 @@ func maintainStructure(ctx core.Context, db *Database) error {
 		}
 	}
 
-	_, err = runMigrations(ctx, db, migrations)
-	return err
+	if _, err := runMigrations(ctx, db, migrations); err != nil {
+		return err
+	}
+
+	// SQLite integrity_check and compatible table keys do not establish that
+	// values can be decoded by the application: e.g. an INTEGER affinity
+	// column can contain arbitrary text. Exercise the same model decoding
+	// used by normal queries, one row at a time, in the detached snapshot.
+	// Do not expose potentially sensitive cell contents in validation errors.
+	for _, bean := range beans {
+		table, err := db.engineGroup.Master().TableInfo(bean)
+		if err != nil {
+			return err
+		}
+		// Xorm can silently narrow a REAL to an integer during decoding.
+		// Check the actual SQLite storage class and representable range for
+		// the integral Go model fields before exercising the decoder.
+		var invalid []string
+		modelType := reflect.TypeOf(bean).Elem()
+		for _, col := range table.Columns() {
+			fieldType := modelType.FieldByIndex(col.FieldIndex).Type
+			for fieldType.Kind() == reflect.Pointer {
+				fieldType = fieldType.Elem()
+			}
+			kind := fieldType.Kind()
+			if (kind < reflect.Int || kind > reflect.Int64) &&
+				(kind < reflect.Uint || kind > reflect.Uint64) {
+				continue
+			}
+			name := quoteSQLiteIdentifier(col.Name)
+			allowed := "'integer'"
+			if col.Nullable {
+				allowed += ",'null'"
+			}
+			invalid = append(invalid, fmt.Sprintf("typeof(%s) NOT IN (%s)", name, allowed))
+			bits := fieldType.Bits()
+			if kind >= reflect.Uint && kind <= reflect.Uint64 {
+				invalid = append(invalid, name+" < 0")
+				if bits < 64 {
+					invalid = append(invalid, fmt.Sprintf("%s > %d", name, (uint64(1)<<bits)-1))
+				}
+			} else if bits < 64 {
+				bound := int64(1) << (bits - 1)
+				invalid = append(invalid, fmt.Sprintf("%s < %d OR %s > %d", name, -bound, name, bound-1))
+			}
+		}
+		if len(invalid) > 0 {
+			session := db.NewSession(ctx)
+			rows, queryErr := session.QueryString("SELECT 1 AS invalid FROM " +
+				quoteSQLiteIdentifier(table.Name) + " WHERE " + strings.Join(invalid, " OR ") + " LIMIT 1")
+			closeErr := session.Close()
+			if queryErr != nil || closeErr != nil || len(rows) != 0 {
+				return fmt.Errorf("snapshot contains incompatible integer data for table %s", table.Name)
+			}
+		}
+		session := db.NewSession(ctx)
+		scanErr := session.Iterate(bean, func(_ int, _ interface{}) error { return nil })
+		closeErr := session.Close()
+		if scanErr != nil || closeErr != nil {
+			return fmt.Errorf("snapshot contains data incompatible with table %s", table.Name)
+		}
+	}
+	return nil
+}
+
+// Identifiers originate in the application's own model metadata, not the
+// backup. Quote them for SQLite, including reserved table names.
+func quoteSQLiteIdentifier(name string) string {
+	return `"` + strings.ReplaceAll(name, `"`, `""`) + `"`
 }
 
 // sqliteSnapshotConnStr builds a percent-escaped SQLite file URI for an

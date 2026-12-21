@@ -65,6 +65,10 @@ func TestMalformedFullSchemaRefusesBeforeCommit(t *testing.T) {
 	for _, scenario := range []struct{ name, change string }{
 		{"missing-key-column", "DROP TABLE account; CREATE TABLE account (id INTEGER PRIMARY KEY, balance TEXT NOT NULL); INSERT INTO account VALUES (1, 'corrupt')"},
 		{"missing-primary-key", "ALTER TABLE account RENAME TO old_account; CREATE TABLE account AS SELECT * FROM old_account; DROP TABLE old_account"},
+		{"invalid-integer-storage", "UPDATE account SET balance='not-an-integer' WHERE account_id=1"},
+		{"fractional-integer-storage", "UPDATE account SET balance=1.25 WHERE account_id=1"},
+		{"integer-narrowing", "UPDATE account SET display_order=2147483648 WHERE account_id=1"},
+		{"unsigned-negative", "UPDATE account SET category=-1 WHERE account_id=1"},
 	} {
 		t.Run(scenario.name, func(t *testing.T) {
 			snapshot := filepath.Join(t.TempDir(), "malformed.db")
@@ -93,6 +97,9 @@ func TestMalformedFullSchemaRefusesBeforeCommit(t *testing.T) {
 			require.Error(t, err)
 			require.Contains(t, err.Error(), "backup schema validation failed")
 			check("live-cash", "888888", []byte("LIVE"))
+			account, err := services.Accounts.GetAccountByAccountId(ctx, 1, 1)
+			require.NoError(t, err)
+			require.Equal(t, int64(888888), account.Balance)
 		})
 	}
 }
