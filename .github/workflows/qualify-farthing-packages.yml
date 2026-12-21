@@ -1,0 +1,88 @@
+name: Farthing Register 2.3.2 packaged UI qualification
+on:
+  push:
+    branches: [qualification/farthing-packaged-ui-20261221]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  packaged-smoke:
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            artifact: linux
+            artifact-id: '17421481234'
+            artifact-sha256: 'a7654911a65a21605e7226c746368a40291f7f4a78b21d0a033770792a43dd68'
+          - os: macos-latest
+            artifact: macos
+            artifact-id: '17421781642'
+            artifact-sha256: '993befea701b34b6f6f393ed5d95dc7c0a8c564a49f1275ffe3fac37ed6f0c01'
+          - os: windows-latest
+            artifact: windows
+            artifact-id: '17421622623'
+            artifact-sha256: 'ae770c631ad3b5d3fdee9afa83b8ee0cb57497335fe26aa24b6c3e404017fcb9'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify artifacts came from the exact release candidate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          actual=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50762486239" --jq .head_sha)
+          test "$actual" = 0349bd08e59f65f6ed3dcb44255d597d38d314f8
+          echo "Candidate $actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify raw exact artifact digest and extract
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ matrix.artifact-id }}
+          ARTIFACT_SHA256: ${{ matrix.artifact-sha256 }}
+          ARTIFACT_NAME: farthing-register-typed-restore-qa-${{ matrix.artifact }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" --jq .workflow_run.id)" = 50762486239
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" --jq .name)" = "$ARTIFACT_NAME"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > qa-artifact.zip
+          python - <<'PYTHON'
+          import hashlib, os, pathlib, zipfile
+          archive = pathlib.Path("qa-artifact.zip")
+          with archive.open("rb") as f:
+              actual = hashlib.file_digest(f, "sha256").hexdigest()
+          if actual != os.environ["ARTIFACT_SHA256"]:
+              raise SystemExit("Artifact checksum mismatch: " + actual)
+          print("Verified exact artifact SHA256:", actual)
+          with zipfile.ZipFile(archive) as z:
+              if z.testzip() is not None:
+                  raise SystemExit("CRC failure")
+              for name in z.namelist():
+                  p = pathlib.PurePosixPath(name)
+                  if p.is_absolute() or ".." in p.parts or ":" in name or "\\" in name:
+                      raise SystemExit("Unsafe artifact entry")
+              z.extractall("qa-packages")
+          PYTHON
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Exercise packaged application in an isolated profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a node scripts/qa-farthing-packaged-ui.mjs qa-packages
+          else
+            node scripts/qa-farthing-packaged-ui.mjs qa-packages
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: farthing-packaged-ui-evidence-${{ matrix.artifact }}
+          path: qa-evidence
+          if-no-files-found: warn
