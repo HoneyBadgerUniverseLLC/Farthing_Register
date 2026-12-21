@@ -42,13 +42,14 @@ async function cdp(url) {
   const pending = new Map();
   ws.addEventListener('message', e => {
     const m = JSON.parse(e.data);
-    if (m.id && pending.has(m.id)) {const {resolve,reject}=pending.get(m.id); pending.delete(m.id); if(m.error)reject(Error(m.error.message)); else resolve(m.result);}
+    if (m.id && pending.has(m.id)) {const {resolve,reject,timer}=pending.get(m.id); clearTimeout(timer); pending.delete(m.id); if(m.error)reject(Error(m.error.message)); else resolve(m.result);}
   });
-  return {close:()=>ws.close(), send:(method,params={}) => new Promise((resolve,reject) => {
+  ws.addEventListener('close', () => {for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('CDP socket closed'));}pending.clear();});
+  return {close:()=>{if(ws.readyState===WebSocket.OPEN)ws.close();}, send:(method,params={}) => new Promise((resolve,reject) => {
     const id = ++seq;
-    pending.set(id,{resolve,reject});
+    const timer=setTimeout(()=>{if(pending.delete(id))reject(Error('CDP timeout '+method));},10000);
+    pending.set(id,{resolve,reject,timer});
     ws.send(JSON.stringify({id,method,params}));
-    setTimeout(()=>{if(pending.delete(id))reject(Error('CDP timeout '+method));},10000).unref();
   })};
 }
 async function qualify(binary, label) {
@@ -90,13 +91,32 @@ async function qualify(binary, label) {
     assert(ui.text.length>=12 && ui.controls>0,'Renderer must show actual visible text and controls');
     const health=await evaluate("fetch('app://honey-ledger/healthz.json').then(async r=>({status:r.status,body:(await r.text()).slice(0,300)}))");
     assert.equal(health.status,200,'Packaged Go backend must answer through app protocol');
+    const body=JSON.parse(health.body);
+    assert.deepEqual(body.result,{commit:'56ba1f3',status:'ok',version:'2.3.2'});
+    assert.equal(body.success,true);
     const focused=await evaluate("(()=>{const e=[...document.querySelectorAll('input:not([type=hidden]):not([disabled]),button:not([disabled]),a[href],[tabindex]')].find(x=>x.tabIndex>=0&&x.getBoundingClientRect().width>0&&x.getBoundingClientRect().height>0);if(!e)return false;e.focus();return document.activeElement===e})()");
     assert.equal(focused,true,'Visible UI control must accept focus');
-    const input=await evaluate("(()=>{const e=[...document.querySelectorAll('input:not([type=hidden]):not([disabled]):not([readonly])')].find(x=>['text','email','password','search'].includes(x.type)&&x.getBoundingClientRect().width>0&&x.getBoundingClientRect().height>0);if(!e)return false;e.focus();return document.activeElement===e})()");
-    if(input){
-      await api.send('Input.insertText',{text:'qa-synthetic-232'});
-      assert.equal(await evaluate("document.activeElement.value.includes('qa-synthetic-232')"),true,'Renderer accepts synthetic keyboard input');
+    async function until(expression,label,seconds=25){
+      for(let i=0;i<seconds;i++){if(await evaluate(expression))return; await delay(1000);}
+      throw Error(label);
     }
+    const clicked=await evaluate("(()=>{const a=[...document.querySelectorAll('a[href]')].find(e=>e.getAttribute('href').includes('/account/list')&&e.getBoundingClientRect().width>0);if(!a)return false;a.click();return true})()");
+    assert(clicked,'Visible Accounts navigation link');
+    await until("location.hash.includes('/account/list') && document.body.innerText.includes('Account List')",'Account List view did not open');
+    const clickedAdd=await evaluate("(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.innerText.trim()==='Add'&&!e.disabled&&e.getBoundingClientRect().width>0);if(!b)return false;b.click();return true})()");
+    assert(clickedAdd,'Visible Account List Add button');
+    const nameField="[...document.querySelectorAll('input')].find(e=>e.placeholder==='Your account name'&&e.getBoundingClientRect().width>0)";
+    await until("!!("+nameField+")",'Account form not shown');
+    assert(await evaluate("(()=>{const e="+nameField+";e.focus();return document.activeElement===e})()"),'Synthetic account name field accepts focus');
+    await api.send('Input.insertText',{text:'QA Synthetic Ledger 232'});
+    assert(await evaluate("document.activeElement.value==='QA Synthetic Ledger 232'"),'Synthetic keyboard input');
+    const buttonExpr="(()=>{const input="+nameField+";const dialog=input?.closest('[role=dialog]')||input?.closest('.v-card');return [...(dialog?.querySelectorAll('button')||[])].find(e=>e.innerText.trim()==='Add'&&!e.disabled)})()";
+    await until("!!("+buttonExpr+")",'Account form never became valid');
+    assert(await evaluate("(()=>{const b="+buttonExpr+";if(!b)return false;b.click();return true})()"),'Submit synthetic account');
+    await until("document.body.innerText.includes('QA Synthetic Ledger 232') && !("+nameField+")",'Saved synthetic account not visible');
+    await api.send('Page.reload');
+    await until("document.body.innerText.includes('QA Synthetic Ledger 232')",'Synthetic account did not survive renderer reload');
+    const input=true;
     const shot=await api.send('Page.captureScreenshot',{format:'png'});
     fs.writeFileSync(path.join(evidence,label+'.png'),Buffer.from(shot.data,'base64'));
     const result={label,candidate:'56ba1f3a802cd48cbc6c116ce4ffeea9414e4870',visibleControls:ui.controls,title:ui.title,health,keyboardInput:input,focused:true};
@@ -104,9 +124,19 @@ async function qualify(binary, label) {
     console.log('PASS packaged real renderer, backend health, visible focus'+(input?', keyboard input':'')+':',JSON.stringify(result));
   } finally {
     if(api) {try {await api.send('Browser.close');} catch{} api.close();}
-    if(child.exitCode===null) {child.kill(); await delay(1500);}
+    for(let i=0;i<12&&child.exitCode===null&&child.signalCode===null;i++) await delay(500);
+    const exited=child.exitCode!==null||child.signalCode!==null;
+    if(!exited) {child.kill(); await delay(1500);}
     fs.closeSync(fd);
-    console.log(fs.readFileSync(log,'utf8').slice(-3500));
+    const output=fs.readFileSync(log,'utf8');
+    console.log(output.slice(-3500));
+    assert(exited,'Packaged app did not exit after normal closure');
+    const backendPort=output.match(/Backend port: (\d+)/)?.[1];
+    if(backendPort){
+      let alive=false;
+      try{await fetch('http://127.0.0.1:'+backendPort+'/healthz.json',{signal:AbortSignal.timeout(1500)});alive=true;}catch{}
+      assert(!alive,'Child backend left running after app quit');
+    }
   }
 }
 if(platform==='darwin'){
