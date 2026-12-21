@@ -18,6 +18,38 @@ const MIGRATION_MARKER = '.honey-ledger-migration-incomplete';
 const TRANSIENT_ENTRIES = new Set(['Cache', 'Code Cache', 'GPUCache',
     'DawnGraphiteCache', 'DawnWebGPUCache', 'SingletonLock', 'SingletonCookie', 'SingletonSocket']);
 
+// Electron 45 can reject cpSync of an existing destination directory with
+// errorOnExist even when no individual file collides. Merge directories
+// explicitly and use COPYFILE_EXCL for every regular file.
+function copyLegacyTreeWithoutOverwrite(sourceRoot, destinationRoot) {
+    function copyEntry(source, destination, topLevel) {
+        const sourceStat = fs.lstatSync(source);
+        if (sourceStat.isSymbolicLink()) {
+            throw new Error('Unexpected symbolic link in legacy data');
+        }
+        if (sourceStat.isDirectory()) {
+            try {
+                fs.mkdirSync(destination, { mode: sourceStat.mode & 0o777 });
+            } catch (err) {
+                if (err.code !== 'EEXIST') throw err;
+                const destinationStat = fs.lstatSync(destination);
+                if (!destinationStat.isDirectory() || destinationStat.isSymbolicLink()) {
+                    throw new Error('Legacy migration directory collision');
+                }
+            }
+            for (const name of fs.readdirSync(source)) {
+                if (topLevel && TRANSIENT_ENTRIES.has(name)) continue;
+                copyEntry(path.join(source, name), path.join(destination, name), false);
+            }
+        } else if (sourceStat.isFile()) {
+            fs.copyFileSync(source, destination, fs.constants.COPYFILE_EXCL);
+        } else {
+            throw new Error('Unexpected non-regular entry in legacy data');
+        }
+    }
+    copyEntry(sourceRoot, destinationRoot, true);
+}
+
 function findConfigFileName(confDir) {
     for (const fileName of CONFIG_FILE_NAMES) {
         if (fs.existsSync(path.join(confDir, fileName))) {
@@ -53,6 +85,13 @@ function migrateLegacyUserDataDir(userDataDir) {
             continue;
         }
 
+        // Reject linked/non-directory roots before any move or marker write.
+        if (!fs.lstatSync(legacyUserDataDir).isDirectory()) {
+            throw new Error('Legacy data root is not a regular directory; original data is preserved.');
+        }
+        if (fs.existsSync(userDataDir) && !fs.lstatSync(userDataDir).isDirectory()) {
+            throw new Error('Destination data root is not a regular directory; original data is preserved.');
+        }
         if (!fs.existsSync(userDataDir)) {
             fs.renameSync(legacyUserDataDir, userDataDir);
             return legacyName;
@@ -62,22 +101,7 @@ function migrateLegacyUserDataDir(userDataDir) {
         // after copying the legacy configuration but before copying the database.
         fs.writeFileSync(marker, JSON.stringify({ legacyName }) + '\n', { flag: 'wx', mode: 0o600, flush: true });
         try {
-            fs.cpSync(legacyUserDataDir, userDataDir, {
-                recursive: true,
-                force: false,
-                errorOnExist: true,
-                filter: (source) => {
-                    const relative = path.relative(legacyUserDataDir, source);
-                    const top = relative.split(path.sep)[0];
-                    if (TRANSIENT_ENTRIES.has(top)) {
-                        return false;
-                    }
-                    if (relative && fs.lstatSync(source).isSymbolicLink()) {
-                        throw new Error('Unexpected symbolic link in legacy data');
-                    }
-                    return true;
-                }
-            });
+            copyLegacyTreeWithoutOverwrite(legacyUserDataDir, userDataDir);
             // Keep the legacy directory intact as a recovery copy.
             fs.unlinkSync(marker);
             return legacyName;

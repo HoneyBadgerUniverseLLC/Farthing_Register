@@ -173,3 +173,92 @@ test('desktop seed fails closed on missing or duplicate user registration settin
         assert.equal(fs.existsSync(dest), false);
     }
 });
+
+
+test('merges existing nested directories without Electron cpSync', () => {
+    const root = createTempRoot();
+    const legacy = createInstall(root, 'Ratel Ledger', 'ratel-ledger.ini');
+    const current = path.join(root, 'Honey Ledger');
+    fs.mkdirSync(path.join(current, 'data'), { recursive: true });
+    fs.writeFileSync(path.join(current, 'data', 'unrelated.txt'), 'keep');
+    const original = fs.cpSync;
+    try {
+        // Simulate the observed Electron EEXIST on the destination root.
+        fs.cpSync = () => { throw Object.assign(new Error('existing directory'), { code: 'ERR_FS_CP_EEXIST' }); };
+        assert.equal(migrateLegacyUserDataDir(current), 'Ratel Ledger');
+        assert.equal(fs.readFileSync(path.join(current, 'data', 'ledger.db'), 'utf8'), 'sqlite');
+        assert.equal(fs.readFileSync(path.join(current, 'data', 'unrelated.txt'), 'utf8'), 'keep');
+        assert.equal(fs.readFileSync(path.join(legacy, 'data', 'ledger.db'), 'utf8'), 'sqlite');
+        assert.equal(fs.existsSync(path.join(current, MIGRATION_MARKER)), false);
+    } finally {
+        fs.cpSync = original;
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
+
+test('destination symlink is rejected and external files remain untouched', { skip: process.platform === 'win32' }, () => {
+    const root = createTempRoot();
+    try {
+        const legacy = createInstall(root, 'Ratel Ledger', 'ratel-ledger.ini');
+        const current = path.join(root, 'Honey Ledger');
+        const outside = path.join(root, 'outside');
+        fs.mkdirSync(current); fs.mkdirSync(outside);
+        fs.writeFileSync(path.join(outside, 'keep'), 'original');
+        fs.symlinkSync(outside, path.join(current, 'data'), 'dir');
+        assert.throws(() => migrateLegacyUserDataDir(current), /original data is preserved/);
+        assert.equal(fs.readFileSync(path.join(legacy, 'data', 'ledger.db'), 'utf8'), 'sqlite');
+        assert.deepEqual(fs.readdirSync(outside), ['keep']);
+        assert(fs.existsSync(path.join(current, MIGRATION_MARKER)));
+    } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('source symlink fails closed without following external data', { skip: process.platform === 'win32' }, () => {
+    const root = createTempRoot();
+    try {
+        const legacy = createInstall(root, 'Ratel Ledger', 'ratel-ledger.ini');
+        const current = path.join(root, 'Honey Ledger');
+        const outside = path.join(root, 'outside');
+        fs.writeFileSync(outside, 'original');
+        fs.symlinkSync(outside, path.join(legacy, 'data', 'link'));
+        fs.mkdirSync(current);
+        assert.throws(() => migrateLegacyUserDataDir(current), /original data is preserved/);
+        assert.equal(fs.readFileSync(outside, 'utf8'), 'original');
+        assert(fs.existsSync(path.join(current, MIGRATION_MARKER)));
+    } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('directory versus file collision preserves both originals', () => {
+    const root = createTempRoot();
+    try {
+        const legacy = createInstall(root, 'Ratel Ledger', 'ratel-ledger.ini');
+        const current = path.join(root, 'Honey Ledger');
+        fs.mkdirSync(current);
+        fs.writeFileSync(path.join(current, 'data'), 'existing');
+        assert.throws(() => migrateLegacyUserDataDir(current), /original data is preserved/);
+        assert.equal(fs.readFileSync(path.join(current, 'data'), 'utf8'), 'existing');
+        assert.equal(fs.readFileSync(path.join(legacy, 'data', 'ledger.db'), 'utf8'), 'sqlite');
+        assert(fs.existsSync(path.join(current, MIGRATION_MARKER)));
+    } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+
+test('linked migration roots are rejected before a move or marker write', { skip: process.platform === 'win32' }, () => {
+    const root = createTempRoot();
+    try {
+        const outside = createInstall(root, 'external-source', 'ratel-ledger.ini');
+        const legacy = path.join(root, 'Ratel Ledger');
+        const current = path.join(root, 'Honey Ledger');
+        fs.symlinkSync(outside, legacy, 'dir');
+        assert.throws(() => migrateLegacyUserDataDir(current), /original data is preserved/);
+        assert(fs.lstatSync(legacy).isSymbolicLink());
+        assert.equal(fs.existsSync(current), false);
+        fs.unlinkSync(legacy);
+        createInstall(root, 'Ratel Ledger', 'ratel-ledger.ini');
+        const dest = path.join(root, 'external-dest');
+        fs.mkdirSync(dest);
+        fs.symlinkSync(dest, current, 'dir');
+        assert.throws(() => migrateLegacyUserDataDir(current), /original data is preserved/);
+        assert.deepEqual(fs.readdirSync(dest), []);
+        assert.equal(fs.readFileSync(path.join(legacy, 'data', 'ledger.db'), 'utf8'), 'sqlite');
+    } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
