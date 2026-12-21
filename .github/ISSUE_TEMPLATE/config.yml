@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Frequently Asked Questions
-    url: https://github.com/James-HoneyBadger/honey-ledger/wiki/FAQ
+    url: https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/wiki/FAQ
     about: Please check whether your question has already been mentioned here.
   - name: Usage Questions
-    url: https://github.com/James-HoneyBadger/honey-ledger/discussions/categories/q-a
-    about: Questions about using Honey Ledger can be discussed in GitHub Discussions.
+    url: https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/discussions/categories/q-a
+    about: Questions about using Farthing Register can be discussed in GitHub Discussions.

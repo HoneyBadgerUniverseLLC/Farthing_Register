@@ -1,7 +1,7 @@
 {
     "global": {
         "app": {
-            "title": "Honey Ledger"
+            "title": "Farthing Register"
         }
     },
     "language": {
@@ -137,7 +137,7 @@
             "clearTransactionsInAccountTip": "Вы НЕ сможете отменить это действие. Все транзакции будут отчищеы с {account}. Пожалуйста введите пароль.",
             "accountActivationAndResendValidationEmailTip": "Ссылка для активации учетной записи была отправлена на ваш электронный адрес: {email}. Если вы не получили письмо, заполните пароль снова и нажмите кнопку ниже, чтобы отправить письмо повторно.",
             "resendValidationEmailTip": "Если вы не получили письмо, заполните пароль снова и нажмите кнопку ниже, чтобы отправить письмо повторно на: {email}",
-            "oauth2bindTip": "Вы входите как пользователь {userName} используя {providerName}. Пожалуйста введите ваш Honey Ledger пароль для подтверждения.",
+            "oauth2bindTip": "Вы входите как пользователь {userName} используя {providerName}. Пожалуйста введите ваш Farthing Register пароль для подтверждения.",
             "createdMissingItems": "Created {count} missing accounts, categories or tags.",
             "confirmImportInvalidTransactions": "{invalidCount} of the selected transactions cannot be imported and will be skipped. Import the remaining {count} transactions?"
         }
@@ -1181,10 +1181,10 @@
         "transaction has too many pictures": "Слишком много изображений в этой транзакции",
         "import file type is empty": "Тип файла для импорта пуст",
         "import file type not supported": "Тип файла для импорта не поддерживается",
-        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Honey Ledger does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
+        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Farthing Register does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
         "microsoft money data file is password protected": "Microsoft Money protected this file with a password, which scrambles the data it holds. Remove the password in Microsoft Money and import the file again.",
         "microsoft money backup file cannot be read": "This Microsoft Money backup could not be opened. It is either damaged, not a complete Microsoft Money backup, or does not contain a Microsoft Money database.",
-        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Honey Ledger will import. Check that the file is a Microsoft Money backup.",
+        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Farthing Register will import. Check that the file is a Microsoft Money backup.",
         "quicken data file cannot be read directly": "Quicken saves its data in a proprietary data file that cannot be read directly. In Quicken, choose File > Export > QIF (or QFX/OFX) and import the exported file instead.",
         "no data to import": "Нет данных для импорта",
         "cannot add transaction before balance modification transaction": "Нельзя добавить транзакцию до транзакции изменения баланса",
@@ -1699,8 +1699,8 @@
     "Change Language": "Изменить язык",
     "Date is too early": "Дата слишком ранняя",
     "User Canceled": "Пользователь отменён",
-    "Welcome to Honey Ledger": "Добро пожаловать в Honey Ledger",
-    "Please log in with your Honey Ledger account": "Пожалуйста, войдите в свою учетную запись Honey Ledger",
+    "Welcome to Farthing Register": "Добро пожаловать в Farthing Register",
+    "Please log in with your Farthing Register account": "Пожалуйста, войдите в свою учетную запись Farthing Register",
     "Unlock Application": "Разблокировать приложение",
     "Please enter your PIN code or use WebAuthn to unlock application": "Пожалуйста, введите PIN-код или используйте WebAuthn для разблокировки приложения",
     "Please enter your PIN code to unlock application": "Пожалуйста, введите PIN-код для разблокировки приложения",
@@ -2046,13 +2046,13 @@
     "Filter Description": "Описание фильтра",
     "How to import this file?": "Как импортировать этот файл?",
     "How to export this file?": "Как экспортировать этот файл?",
-    "Honey Ledger File Format": "Honey Ledger формат файлов",
+    "Farthing Register File Format": "Farthing Register формат файлов",
     "Custom File Format": "Пользовательский формат файла",
     "General Data Exchange Format": "Общий формат обмена данными",
     "General Bank Statement Format": "Общий формат банковской выписки",
     "Other Bank/Payment App Statement File": "Файл выписки из другого банка / платежного приложения",
     "Other Finance App File Format": "Формат файла другого финансового приложения",
-    "Honey Ledger Data Export File": "Файл экспорта данных Honey Ledger",
+    "Farthing Register Data Export File": "Файл экспорта данных Farthing Register",
     "Excel Workbook File": "Файл рабочей книги Excel",
     "Excel Workbook File (.xlsx)": "Excel Workbook File (.xlsx)",
     "Excel 97-2003 Workbook File (.xls)": "Excel 97-2003 Workbook File (.xls)",

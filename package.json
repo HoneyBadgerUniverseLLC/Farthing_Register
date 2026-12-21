@@ -4,12 +4,12 @@
   "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/James-HoneyBadger/honey-ledger.git"
+    "url": "git+https://github.com/HoneyBadgerUniverseLLC/Farthing_Register.git"
   },
   "author": "James Temple",
   "license": "GPL-3.0-or-later",
   "bugs": {
-    "url": "https://github.com/James-HoneyBadger/honey-ledger/issues"
+    "url": "https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/issues"
   },
   "scripts": {
     "serve": "cross-env NODE_ENV=development vite",

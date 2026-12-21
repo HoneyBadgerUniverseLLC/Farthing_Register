@@ -1,7 +1,7 @@
 {
     "global": {
         "app": {
-            "title": "Honey Ledger"
+            "title": "Farthing Register"
         }
     },
     "language": {
@@ -137,7 +137,7 @@
             "clearTransactionsInAccountTip": "您不能撤销该操作。该操作将会清除您在 {account} 账户中的交易数据。请输入您当前的密码以确认。",
             "accountActivationAndResendValidationEmailTip": "账号激活链接已经发送到您的邮箱地址：{email}，如果您没有收到邮件，请再次输入密码并点击下方的按钮重新发送验证邮件。",
             "resendValidationEmailTip": "如果您没有收到邮件，请再次输入密码并点击下方的按钮重新发送验证邮件到：{email}",
-            "oauth2bindTip": "您正在使用 {providerName} 登录 \"{userName}\" 用户，请输入你的 Honey Ledger 的密码进行验证。",
+            "oauth2bindTip": "您正在使用 {providerName} 登录 \"{userName}\" 用户，请输入你的 Farthing Register 的密码进行验证。",
             "createdMissingItems": "Created {count} missing accounts, categories or tags.",
             "confirmImportInvalidTransactions": "{invalidCount} of the selected transactions cannot be imported and will be skipped. Import the remaining {count} transactions?"
         }
@@ -1181,10 +1181,10 @@
         "transaction has too many pictures": "交易中的图片过多",
         "import file type is empty": "导入文件类型为空",
         "import file type not supported": "导入文件类型不支持",
-        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Honey Ledger does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
+        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Farthing Register does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
         "microsoft money data file is password protected": "Microsoft Money protected this file with a password, which scrambles the data it holds. Remove the password in Microsoft Money and import the file again.",
         "microsoft money backup file cannot be read": "This Microsoft Money backup could not be opened. It is either damaged, not a complete Microsoft Money backup, or does not contain a Microsoft Money database.",
-        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Honey Ledger will import. Check that the file is a Microsoft Money backup.",
+        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Farthing Register will import. Check that the file is a Microsoft Money backup.",
         "quicken data file cannot be read directly": "Quicken saves its data in a proprietary data file that cannot be read directly. In Quicken, choose File > Export > QIF (or QFX/OFX) and import the exported file instead.",
         "no data to import": "没有可以导入的数据",
         "cannot add transaction before balance modification transaction": "不能添加早于修改余额的交易",
@@ -1699,8 +1699,8 @@
     "Change Language": "修改语言",
     "Date is too early": "日期过早",
     "User Canceled": "用户已取消",
-    "Welcome to Honey Ledger": "欢迎使用 Honey Ledger",
-    "Please log in with your Honey Ledger account": "请使用您的 Honey Ledger 账号登录",
+    "Welcome to Farthing Register": "欢迎使用 Farthing Register",
+    "Please log in with your Farthing Register account": "请使用您的 Farthing Register 账号登录",
     "Unlock Application": "解锁应用",
     "Please enter your PIN code or use WebAuthn to unlock application": "请输入您的 PIN 码，或使用 WebAuthn 解锁应用",
     "Please enter your PIN code to unlock application": "请输入您的 PIN 码解锁应用",
@@ -2046,13 +2046,13 @@
     "Filter Description": "过滤描述",
     "How to import this file?": "如何导入该文件？",
     "How to export this file?": "如何导出该文件？",
-    "Honey Ledger File Format": "Honey Ledger 文件格式",
+    "Farthing Register File Format": "Farthing Register 文件格式",
     "Custom File Format": "自定义文件格式",
     "General Data Exchange Format": "通用数据交换格式",
     "General Bank Statement Format": "通用银行对账单格式",
     "Other Bank/Payment App Statement File": "其他银行/支付应用对账单文件",
     "Other Finance App File Format": "其他金融应用文件格式",
-    "Honey Ledger Data Export File": "Honey Ledger 数据导出文件",
+    "Farthing Register Data Export File": "Farthing Register 数据导出文件",
     "Excel Workbook File": "Excel 工作簿文件",
     "Excel Workbook File (.xlsx)": "Excel 工作簿文件 (.xlsx)",
     "Excel 97-2003 Workbook File (.xls)": "Excel 97-2003 工作簿文件 (.xls)",

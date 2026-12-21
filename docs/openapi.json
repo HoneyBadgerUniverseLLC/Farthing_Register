@@ -1144,8 +1144,8 @@
     }
   },
   "info": {
-    "description": "Self-hosted personal finance API exposed by the local Honey Ledger backend.",
-    "title": "Honey Ledger API",
+    "description": "Self-hosted personal finance API exposed by the local Farthing Register backend.",
+    "title": "Farthing Register API",
     "version": "2.3.2"
   },
   "openapi": "3.1.0",

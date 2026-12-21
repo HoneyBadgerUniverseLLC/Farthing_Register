@@ -6,12 +6,14 @@ const path = require('path');
 
 const { adoptLegacyConfigFile, migrateLegacyUserDataDir } = require('./userDataLayout.js');
 const { shouldAutoUpdate } = require('./updatePolicy.js');
+const { configureProfile } = require('./profileBrand.js');
 const fs = require('fs');
 const fsPromises = fs.promises;
 const { spawn } = require('child_process');
 const net = require('net');
 
-app.setName('Honey Ledger');
+// Keep Chromium storage and ledger data in the existing Honey Ledger profile.
+configureProfile(app);
 
 let mainWindow = null;
 let backendProcess = null;
@@ -178,9 +180,9 @@ function startBackend(port) {
     const backendPath = getBackendPath();
     const workingDir = getBackendWorkingDir();
 
-    console.log(`[Honey Ledger] Starting backend: ${backendPath}`);
-    console.log(`[Honey Ledger] Working directory: ${workingDir}`);
-    console.log(`[Honey Ledger] Backend port: ${port}`);
+    console.log(`[Farthing Register] Starting backend: ${backendPath}`);
+    console.log(`[Farthing Register] Working directory: ${workingDir}`);
+    console.log(`[Farthing Register] Backend port: ${port}`);
 
     backendProcess = spawn(backendPath, ['server', 'run'], {
         cwd: workingDir,
@@ -194,20 +196,20 @@ function startBackend(port) {
     });
 
     backendProcess.stdout.on('data', (data) => {
-        console.log(`[Honey Ledger Backend] ${data.toString().trim()}`);
+        console.log(`[Farthing Register Backend] ${data.toString().trim()}`);
     });
 
     backendProcess.stderr.on('data', (data) => {
-        console.error(`[Honey Ledger Backend Error] ${data.toString().trim()}`);
+        console.error(`[Farthing Register Backend Error] ${data.toString().trim()}`);
     });
 
     backendProcess.on('close', (code) => {
-        console.log(`[Honey Ledger] Backend process exited with code ${code}`);
+        console.log(`[Farthing Register] Backend process exited with code ${code}`);
         backendProcess = null;
     });
 
     backendProcess.on('error', (err) => {
-        console.error(`[Honey Ledger] Failed to start backend:`, err);
+        console.error(`[Farthing Register] Failed to start backend:`, err);
     });
 }
 
@@ -276,7 +278,7 @@ function registerProtocol() {
                 });
                 return response;
             } catch (err) {
-                console.error(`[Honey Ledger] Proxy error for ${urlPath}:`, err);
+                console.error(`[Farthing Register] Proxy error for ${urlPath}:`, err);
                 return new Response(JSON.stringify({ error: 'Backend unavailable' }), {
                     status: 502,
                     headers: { 'Content-Type': 'application/json' }
@@ -338,16 +340,16 @@ function createTray() {
         // Resize for tray (16x16 on most platforms, 22x22 on Linux)
         trayIcon = trayIcon.resize({ width: 22, height: 22 });
     } catch (err) {
-        console.error('[Honey Ledger] Failed to load tray icon:', err);
+        console.error('[Farthing Register] Failed to load tray icon:', err);
         return;
     }
 
     tray = new Tray(trayIcon);
-    tray.setToolTip('Honey Ledger');
+    tray.setToolTip('Farthing Register');
 
     const contextMenu = Menu.buildFromTemplate([
         {
-            label: 'Show Honey Ledger',
+            label: 'Show Farthing Register',
             click: () => {
                 if (mainWindow) {
                     mainWindow.show();
@@ -377,7 +379,7 @@ function createTray() {
                   { type: 'separator' }
               ]
             : [
-                  { label: 'View Releases…', click: () => shell.openExternal('https://github.com/HoneyBadgerUniverseLLC/Honey_Ledger/releases/latest') },
+                  { label: 'View Releases…', click: () => shell.openExternal('https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/releases/latest') },
                   { type: 'separator' }
               ]),
         {
@@ -404,7 +406,7 @@ function createTray() {
 }
 
 function registerGlobalShortcuts() {
-    // Ctrl+Shift+M (or Cmd+Shift+M on macOS) — Show/hide Honey Ledger
+    // Ctrl+Shift+M (or Cmd+Shift+M on macOS) — Show/hide Farthing Register
     globalShortcut.register('CommandOrControl+Shift+M', () => {
         if (mainWindow) {
             if (mainWindow.isVisible() && mainWindow.isFocused()) {
@@ -451,7 +453,7 @@ function showNotification(title, body) {
  */
 function setupAutoUpdate() {
     if (!shouldAutoUpdate({ isPackaged: app.isPackaged, platform: process.platform, env: process.env })) {
-        console.log('[Honey Ledger] Auto-update is not available for this installation type');
+        console.log('[Farthing Register] Auto-update is not available for this installation type');
         return null;
     }
 
@@ -460,7 +462,7 @@ function setupAutoUpdate() {
     try {
         ({ autoUpdater } = require('electron-updater'));
     } catch (err) {
-        console.warn('[Honey Ledger] Auto-update unavailable:', err?.message ?? err);
+        console.warn('[Farthing Register] Auto-update unavailable:', err?.message ?? err);
         return null;
     }
 
@@ -469,13 +471,13 @@ function setupAutoUpdate() {
 
     // Update problems must never affect the running application.
     autoUpdater.on('error', (err) => {
-        console.warn('[Honey Ledger] Update check failed:', err?.message ?? err);
+        console.warn('[Farthing Register] Update check failed:', err?.message ?? err);
     });
 
     autoUpdater.on('update-downloaded', (info) => {
-        console.log(`[Honey Ledger] Update ${info.version} downloaded`);
+        console.log(`[Farthing Register] Update ${info.version} downloaded`);
         showNotification(
-            'Honey Ledger update ready',
+            'Farthing Register update ready',
             `Version ${info.version} will be installed the next time you quit.`
         );
     });
@@ -562,7 +564,7 @@ function createMainWindow() {
         height: 900,
         minWidth: 800,
         minHeight: 600,
-        title: 'Honey Ledger',
+        title: 'Farthing Register',
         icon: path.join(__dirname, 'assets', 'icon.png'),
         show: false,
         webPreferences: {
@@ -576,7 +578,7 @@ function createMainWindow() {
     mainWindow.loadURL(`${CUSTOM_SCHEME}://${CUSTOM_HOST}/desktop`);
 
     mainWindow.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL) => {
-        console.error(`[Honey Ledger] Failed to load: ${validatedURL} - ${errorDescription} (${errorCode})`);
+        console.error(`[Farthing Register] Failed to load: ${validatedURL} - ${errorDescription} (${errorCode})`);
     });
 
     mainWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -617,7 +619,7 @@ function createMainWindow() {
 
 function stopBackend() {
     if (backendProcess) {
-        console.log('[Honey Ledger] Stopping backend...');
+        console.log('[Farthing Register] Stopping backend...');
         backendProcess.kill('SIGTERM');
         setTimeout(() => {
             if (backendProcess) {
@@ -629,10 +631,10 @@ function stopBackend() {
 
 // Handle uncaught errors gracefully
 process.on('uncaughtException', (error) => {
-    console.error('[Honey Ledger] Uncaught exception:', error);
+    console.error('[Farthing Register] Uncaught exception:', error);
 });
 process.on('unhandledRejection', (reason) => {
-    console.error('[Honey Ledger] Unhandled rejection:', reason);
+    console.error('[Farthing Register] Unhandled rejection:', reason);
 });
 
 // Register the custom scheme as privileged (must happen before app ready)
@@ -675,7 +677,7 @@ app.whenReady().then(async () => {
     backendPort = await findFreePort();
     backendUrl = `http://127.0.0.1:${backendPort}`;
 
-    console.log(`[Honey Ledger] Using port ${backendPort}`);
+    console.log(`[Farthing Register] Using port ${backendPort}`);
 
     // Register the custom protocol handler
     registerProtocol();
@@ -684,7 +686,7 @@ app.whenReady().then(async () => {
         // Preparing an existing data directory may refuse an unsafe migration.
         startBackend(backendPort);
         await waitForBackend(backendPort);
-        console.log('[Honey Ledger] Backend is ready');
+        console.log('[Farthing Register] Backend is ready');
 
         // Check for a newer release before building the tray menu so the
         // "Check for Updates" entry is only shown where it can work.
@@ -717,7 +719,7 @@ app.whenReady().then(async () => {
                 await fsPromises.writeFile(result.filePath, Buffer.from(data));
                 return true;
             } catch (err) {
-                console.error('[Honey Ledger] Failed to save file:', err);
+                console.error('[Farthing Register] Failed to save file:', err);
                 return false;
             }
         });
@@ -725,8 +727,8 @@ app.whenReady().then(async () => {
         createMainWindow();
         buildApplicationMenu();
     } catch (err) {
-        console.error('[Honey Ledger] Backend failed to start:', err);
-        dialog.showErrorBox('Honey Ledger could not start', err.message || String(err));
+        console.error('[Farthing Register] Backend failed to start:', err);
+        dialog.showErrorBox('Farthing Register could not start', err.message || String(err));
         app.quit();
     }
 });

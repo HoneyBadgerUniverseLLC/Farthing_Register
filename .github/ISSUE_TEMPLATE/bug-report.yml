@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug in Honey Ledger
+description: Report a bug in Farthing Register
 body:
   - type: checkboxes
     id: checkboxes
@@ -7,7 +7,7 @@ body:
       label: Before You Submit
       description: Please check whether the following items have been completed.
       options:
-        - label: I've already checked that this bug hasn't been raised in [issues](https://github.com/James-HoneyBadger/honey-ledger/issues)
+        - label: I've already checked that this bug hasn't been raised in [issues](https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/issues)
           required: true
 
   - type: textarea
@@ -33,8 +33,8 @@ body:
   - type: input
     id: honey-ledger-version
     attributes:
-      label: Honey Ledger Version
-      description: Honey Ledger version and commit hash of your instance, e.g. "v1.0.0 (20e2444)"
+      label: Farthing Register Version
+      description: Farthing Register version and commit hash of your instance, e.g. "v1.0.0 (20e2444)"
     validations:
       required: true
 
@@ -42,7 +42,7 @@ body:
     id: server-os
     attributes:
       label: Server Operating System
-      description: The operating system information you are using to deploy Honey Ledger, e.g "Debian GNU/Linux 11 amd64"
+      description: The operating system information you are using to deploy Farthing Register, e.g "Debian GNU/Linux 11 amd64"
 
   - type: input
     id: server-database
@@ -53,9 +53,9 @@ body:
   - type: dropdown
     id: reproduce-on-demo-site
     attributes:
-      label: Can you reproduce this bug on a fresh Honey Ledger instance?
+      label: Can you reproduce this bug on a fresh Farthing Register instance?
       description: |
-        Honey Ledger repository: https://github.com/James-HoneyBadger/honey-ledger
+        Farthing Register repository: https://github.com/HoneyBadgerUniverseLLC/Farthing_Register
       options:
         - "No"
         - "Yes"

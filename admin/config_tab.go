@@ -131,7 +131,7 @@ func (a *AdminApp) makeConfigTab() fyne.CanvasObject {
 				statusLabel.SetText("Saved! Backup: " + backupPath)
 				dialog.ShowInformation("Configuration Saved",
 					"Configuration saved successfully.\nBackup created at:\n"+backupPath+
-						"\n\nRestart Honey Ledger for changes to take effect.",
+						"\n\nRestart Farthing Register for changes to take effect.",
 					a.window)
 			}, a.window)
 	})

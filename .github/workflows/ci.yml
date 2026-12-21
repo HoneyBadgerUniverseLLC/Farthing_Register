@@ -121,7 +121,7 @@ jobs:
           node --check electron/updatePolicy.js
 
       - name: Test the user data migration
-        run: node --test electron/userDataLayout.test.js
+        run: node --test electron/userDataLayout.test.js electron/profileBrand.test.js
 
       - name: Test update policy
         run: node --test electron/updatePolicy.test.js

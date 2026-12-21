@@ -1,8 +1,8 @@
 {
   "name": "honey-ledger-desktop",
   "version": "2.3.2",
-  "description": "Honey Ledger — private, local-first personal finance management",
-  "homepage": "https://github.com/HoneyBadgerUniverseLLC/Honey_Ledger",
+  "description": "Farthing Register — private, local-first personal finance management",
+  "homepage": "https://github.com/HoneyBadgerUniverseLLC/Farthing_Register",
   "main": "main.js",
   "author": {
     "name": "Honey Badger Universe LLC",
@@ -30,10 +30,10 @@
       {
         "provider": "github",
         "owner": "HoneyBadgerUniverseLLC",
-        "repo": "Honey_Ledger"
+        "repo": "Farthing_Register"
       }
     ],
-    "productName": "Honey Ledger",
+    "productName": "Farthing Register",
     "artifactName": "honey-ledger-${version}-${arch}.${ext}",
     "directories": {
       "output": "dist"
@@ -42,6 +42,7 @@
       "main.js",
       "preload.js",
       "userDataLayout.js",
+      "profileBrand.js",
       "updatePolicy.js",
       "assets/**/*"
     ],

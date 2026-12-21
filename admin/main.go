@@ -102,7 +102,7 @@ func main() {
 	}
 
 	a.fyneApp = app.NewWithID("com.honeybadger.honeyledger.admin")
-	a.window = a.fyneApp.NewWindow("Honey Ledger — System Administration")
+	a.window = a.fyneApp.NewWindow("Farthing Register — System Administration")
 	a.window.Resize(fyne.NewSize(1400, 850))
 	a.window.CenterOnScreen()
 
@@ -190,7 +190,7 @@ func (a *AdminApp) loadTables() []TableInfo {
 }
 
 func (a *AdminApp) exportDatabase(w io.Writer) error {
-	fmt.Fprintf(w, "-- Honey Ledger Database Export\n")
+	fmt.Fprintf(w, "-- Farthing Register Database Export\n")
 	fmt.Fprintf(w, "-- Generated: %s\n", time.Now().Format("2006-01-02 15:04:05"))
 	fmt.Fprintf(w, "-- Database: %s\n\n", a.dbPath)
 
