@@ -1,4 +1,5 @@
-// SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC
+// SPDX-FileCopyrightText: 2020-2026 MaysWind (i@mayswind.net)
+// SPDX-FileCopyrightText: 2026 Honey Badger Universe LLC (modifications)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package cmd
@@ -50,6 +51,11 @@ var WebServer = &cli.Command{
 			Action: bindAction(startWebServer),
 		},
 	},
+}
+
+// Backup creation needs a quiescent database and object store, just like restore.
+func requiresExclusiveLedgerAccess(method, route string) bool {
+	return method == http.MethodPost && (route == "/api/v1/backups/create.json" || route == "/api/v1/backups/restore.json")
 }
 
 func startWebServer(c *core.CliContext) error {
@@ -108,6 +114,16 @@ func startWebServer(c *core.CliContext) error {
 	}
 
 	router.Use(bindMiddleware(middlewares.Recovery))
+	router.Use(func(c *gin.Context) {
+		exclusive := requiresExclusiveLedgerAccess(c.Request.Method, c.FullPath())
+		release, ok := core.TryLedgerAccess(exclusive)
+		if !ok {
+			c.AbortWithStatusJSON(http.StatusServiceUnavailable, gin.H{"error": "Ledger is busy or restore recovery is required"})
+			return
+		}
+		defer release()
+		c.Next()
+	})
 
 	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
 		_ = v.RegisterValidation("notBlank", validators.NotBlank)

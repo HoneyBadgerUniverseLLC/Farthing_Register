@@ -1,4 +1,5 @@
-// SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC
+// SPDX-FileCopyrightText: 2020-2026 MaysWind (i@mayswind.net)
+// SPDX-FileCopyrightText: 2026 Honey Badger Universe LLC (modifications)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package cmd
@@ -23,6 +24,9 @@ import (
 	"github.com/James-HoneyBadger/honey-ledger/pkg/utils"
 	"github.com/James-HoneyBadger/honey-ledger/pkg/uuid"
 )
+
+// Keep the SQLite process lock alive until the command exits.
+var sqliteProcessLock *os.File
 
 func initializeSystem(c *core.CliContext) (*settings.Config, error) {
 	var err error
@@ -80,6 +84,15 @@ func initializeSystem(c *core.CliContext) (*settings.Config, error) {
 	}
 
 	settings.SetCurrentConfig(config)
+
+	sqliteProcessLock, err = datastore.AcquireSQLiteProcessLock(config)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := services.RecoverInterruptedRestore(config); err != nil {
+		return nil, fmt.Errorf("interrupted backup restore requires recovery: %w", err)
+	}
 
 	err = datastore.InitializeDataStore(config)
 

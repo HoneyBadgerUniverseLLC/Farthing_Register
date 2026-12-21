@@ -16,6 +16,8 @@ Honey Ledger opens supported Microsoft Money `.mny` files and `.mbf` backups dir
 
 [Documentation](docs/) | [Security and privacy](SECURITY.md) | [GPL-3.0-or-later](LICENSE)
 
-Copyright (C) Honey Badger Universe LLC. See [NOTICE](NOTICE) for attribution.
+Copyright (C) 2026 Honey Badger Universe LLC (Honey Ledger contributions). Honey Ledger is an independently developed derivative of [ezBookkeeping](https://github.com/mayswind/ezbookkeeping) by MaysWind (MIT). See [NOTICE](NOTICE) for the original copyright and complete MIT license. Honey Ledger as a combined work remains GPL-3.0-or-later.
+
+Microsoft Money is a product of Microsoft Corporation. Honey Ledger and HB SunRise are independently developed applications and are not affiliated with, endorsed by, or sponsored by Microsoft Corporation. References to Microsoft Money identify compatible file formats only.
 
 [Shared decoder maintenance](docs/MONEY_ENGINE_PARITY.md)

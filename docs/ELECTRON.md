@@ -207,8 +207,8 @@ The reusable `.github/workflows/build-electron.yml` workflow builds native packa
 | Runner | Artifacts |
 |--------|-----------|
 | `ubuntu-24.04` | AppImage, `.deb`, `latest-linux.yml` |
-| `macos-latest` | `.dmg`, `latest-mac.yml` |
-| `windows-latest` | NSIS `.exe`, `latest.yml` |
+| `macos-latest` | `.dmg` |
+| `windows-latest` | NSIS `.exe` |
 
 The release workflow calls it for `v*.*.*` tags and attaches the installers to the draft GitHub release. Snapshot builds attach the same artifacts to the workflow run. macOS snapshots and local development builds use an ad-hoc signature (`npm run build:mac:local` in `electron`) and are not notarized. Public macOS releases require Developer ID signing and notarization; configure `MAC_CSC_LINK`, `MAC_CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, and `APPLE_TEAM_ID` in repository secrets. CI mounts the DMG and verifies the complete bundle signature, executable architectures, required packaged files, and, for releases, notarization and Gatekeeper acceptance. Do not remove quarantine attributes to install a failed public package.
 
@@ -246,7 +246,7 @@ Before building a distributable package:
 
 ## Updates
 
-Packaged builds check GitHub releases in the background, download a newer
+Linux AppImage builds check GitHub releases in the background, download a newer
 version, and install it the next time the app quits. The user sees a desktop
 notification when the download is ready; nothing is installed while the app is
 running.
@@ -254,9 +254,9 @@ running.
 | Install type | Behaviour |
 |--------------|-----------|
 | AppImage (Linux) | Self-updates |
-| NSIS installer (Windows) | Self-updates |
+| NSIS installer (Windows) | Manual download from official GitHub releases; no unsigned automatic update |
 | `.deb` (Linux) | Handled by the package manager; the app only logs that self-update is unavailable |
-| `.dmg` (macOS) | Disabled — self-update needs a signed and notarized bundle |
+| `.dmg` (macOS) | Manual download; no automatic update feed |
 | Development build | Disabled (only packaged builds check) |
 
 How it fits together:
@@ -264,8 +264,7 @@ How it fits together:
 - `build.publish` in `electron/package.json` points at this GitHub repository.
   `electron-builder` turns that into `resources/app-update.yml`, which
   `electron-updater` reads at runtime.
-- The release workflow uploads `latest.yml`, `latest-linux.yml`, and
-  `latest-mac.yml` alongside the installers. **The release must be published,
+- Only Linux AppImage builds emit `latest-linux.yml`. Windows and macOS do not emit automatic update metadata. Windows users upgrading from older versions must download the installer manually. **The release must be published,
   not left as a draft** — `electron-updater` cannot see draft releases.
 - Update failures are logged as warnings and never affect the running app.
 
@@ -276,7 +275,7 @@ HONEY_DISABLE_UPDATE_CHECK=1
 ```
 
 The tray menu gains a **Check for Updates** entry on platforms where
-self-update is supported.
+self-update is supported; otherwise the tray provides a link to official releases.
 
 ---
 
@@ -293,7 +292,7 @@ The Electron app uses `conf/honey-ledger.ini` for configuration. On first launch
   storage/
 ```
 
-Subsequent launches reuse the existing files, so generated secrets and user data survive upgrades. On first launch after the rename, a pre-rename user-data directory (`Ratel Ledger` or `HB Moxie`) and its config file (`conf/ratel-ledger.ini` or `conf/hbmoxie.ini`) are migrated automatically, so an upgrade keeps the accounts, transactions, and settings. The backend binary itself remains in `resources/backend/`.
+Subsequent launches reuse the existing files, so generated secrets and user data survive upgrades. On first launch after the rename, a pre-rename user-data directory (`Ratel Ledger` or `HB Moxie`) and its config file (`conf/ratel-ledger.ini` or `conf/hbmoxie.ini`) are migrated automatically, so an upgrade keeps the accounts, transactions, and settings. The backend binary itself remains in `resources/backend/`. If Electron has already created the destination, migration copies without overwriting existing files and retains the complete legacy directory as a recovery copy. Transient Chromium caches and runtime locks are left behind. An interrupted or conflicting merge blocks startup and keeps both directories; do not delete either directory or remove the incomplete-migration marker before reviewing or restoring the data from a verified backup.
 
 ---
 

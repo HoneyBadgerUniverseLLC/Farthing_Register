@@ -1,4 +1,5 @@
-// SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC
+// SPDX-FileCopyrightText: 2020-2026 MaysWind (i@mayswind.net)
+// SPDX-FileCopyrightText: 2026 Honey Badger Universe LLC (modifications)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package cron
@@ -39,14 +40,15 @@ var CreateScheduledTransactionJob = &CronJob{
 // NewAutoBackupJob creates a new auto-backup cron job with the given config
 func NewAutoBackupJob(config *settings.Config) *CronJob {
 	return &CronJob{
-		Name:        "AutoBackup",
-		Description: "Periodically create backups and prune old ones.",
+		Name:                  "AutoBackup",
+		ExclusiveLedgerAccess: true,
+		Description:           "Periodically create backups and prune old ones.",
 		Period: CronJobIntervalPeriod{
 			Interval: time.Duration(config.AutoBackupIntervalHours) * time.Hour,
 		},
 		Run: func(c *core.CronContext) error {
 			// Create a new backup
-			backup, err := services.Backups.CreateBackup(c)
+			backup, err := services.Backups.CreateAutomaticBackup(c)
 
 			if err != nil {
 				return err
@@ -63,12 +65,19 @@ func NewAutoBackupJob(config *settings.Config) *CronJob {
 			}
 
 			maxCount := int(config.AutoBackupMaxCount)
+			if maxCount < 1 {
+				return nil
+			}
 
-			if len(backups) > maxCount {
-				// backups are sorted newest-first by ListBackups
-				toDelete := backups[maxCount:]
-
-				for _, old := range toDelete {
+			// Only explicitly marked scheduled snapshots can be pruned.
+			// Old unmarked copies may have been created manually.
+			automaticCount := 0
+			for _, old := range backups {
+				if !services.IsAutomaticBackupName(old.FileName) {
+					continue
+				}
+				automaticCount++
+				if automaticCount > maxCount {
 					if delErr := services.Backups.DeleteBackup(c, old.FileName); delErr != nil {
 						log.Warnf(c, "[cron_jobs.AutoBackup] failed to delete old backup \"%s\": %s", old.FileName, delErr.Error())
 					} else {

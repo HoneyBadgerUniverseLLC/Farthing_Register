@@ -1,4 +1,5 @@
-// SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC
+// SPDX-FileCopyrightText: 2020-2026 MaysWind (i@mayswind.net)
+// SPDX-FileCopyrightText: 2026 Honey Badger Universe LLC (modifications)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package cron
@@ -15,13 +16,19 @@ import (
 
 // CronJob represents the cron job instance
 type CronJob struct {
-	Name        string
-	Description string
-	Period      CronJobPeriod
-	Run         func(*core.CronContext) error
+	Name                  string
+	Description           string
+	ExclusiveLedgerAccess bool
+	Period                CronJobPeriod
+	Run                   func(*core.CronContext) error
 }
 
 func (j *CronJob) doRun() {
+	release, ok := core.TryLedgerAccess(j.ExclusiveLedgerAccess)
+	if !ok {
+		return
+	}
+	defer release()
 	start := time.Now()
 	c := core.NewCronJobContext(j.Name, j.Period.GetInterval())
 

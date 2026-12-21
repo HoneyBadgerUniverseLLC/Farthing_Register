@@ -1,4 +1,5 @@
-// SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC
+// SPDX-FileCopyrightText: 2020-2026 MaysWind (i@mayswind.net)
+// SPDX-FileCopyrightText: 2026 Honey Badger Universe LLC (modifications)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package services
@@ -146,6 +147,11 @@ func (s *UserService) GetFirstUser(c core.Context) (*models.User, error) {
 // GetTotalUndeletedUserCount returns the count of non-deleted users
 func (s *UserService) GetTotalUndeletedUserCount(c core.Context) (int64, error) {
 	return s.UserDB().NewSession(c).Where("deleted=?", false).Count(&models.User{})
+}
+
+// GetTotalUserCount includes deleted users, whose records can remain in full backups.
+func (s *UserService) GetTotalUserCount(c core.Context) (int64, error) {
+	return s.UserDB().NewSession(c).Count(&models.User{})
 }
 
 // GetUserByUsername returns the user model according to user name

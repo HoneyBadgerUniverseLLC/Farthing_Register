@@ -71,6 +71,23 @@ jobs:
       - name: Unit tests
         run: go test -short -race ./...
 
+  restore-platforms:
+    name: Restore recovery (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CGO_ENABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: Verify restore and storage lifecycle
+        run: go test -count=1 ./pkg/services ./pkg/storage ./pkg/core ./pkg/datastore ./pkg/api ./cmd
+
   frontend:
     name: Frontend (lint, test, build)
     runs-on: ubuntu-24.04
@@ -101,9 +118,13 @@ jobs:
           node --check electron/main.js
           node --check electron/preload.js
           node --check electron/userDataLayout.js
+          node --check electron/updatePolicy.js
 
       - name: Test the user data migration
         run: node --test electron/userDataLayout.test.js
+
+      - name: Test update policy
+        run: node --test electron/updatePolicy.test.js
 
   vulncheck:
     name: Vulnerability scan

@@ -1,4 +1,5 @@
-// SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC
+// SPDX-FileCopyrightText: 2020-2026 MaysWind (i@mayswind.net)
+// SPDX-FileCopyrightText: 2026 Honey Badger Universe LLC (modifications)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package cron
@@ -97,7 +98,7 @@ func (c *CronJobSchedulerContainer) registerAllJobs(ctx core.Context, config *se
 		Container.registerIntervalJob(ctx, CreateScheduledTransactionJob)
 	}
 
-	if config.EnableAutoBackup {
+	if config.EnableAutoBackup && config.EnableBackup {
 		if config.DatabaseConfig != nil && config.DatabaseConfig.DatabaseType == settings.Sqlite3DbType {
 			Container.registerIntervalJob(ctx, NewAutoBackupJob(config))
 		} else {

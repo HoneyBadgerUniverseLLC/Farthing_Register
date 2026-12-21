@@ -1,0 +1,2741 @@
+{
+  "upstreamCommit": "1336377598fe8f053d3f909d222ae95dea3f3840",
+  "files": {
+    "cmd/base.go": {
+      "upstreamPath": "cmd/base.go",
+      "unmodified": false
+    },
+    "cmd/cron_jobs.go": {
+      "upstreamPath": "cmd/cron_jobs.go",
+      "unmodified": false
+    },
+    "cmd/database.go": {
+      "upstreamPath": "cmd/database.go",
+      "unmodified": false
+    },
+    "cmd/initializer.go": {
+      "upstreamPath": "cmd/initializer.go",
+      "unmodified": false
+    },
+    "cmd/security.go": {
+      "upstreamPath": "cmd/security.go",
+      "unmodified": false
+    },
+    "cmd/user_data.go": {
+      "upstreamPath": "cmd/user_data.go",
+      "unmodified": false
+    },
+    "cmd/utility.go": {
+      "upstreamPath": "cmd/utility.go",
+      "unmodified": false
+    },
+    "cmd/webserver.go": {
+      "upstreamPath": "cmd/webserver.go",
+      "unmodified": false
+    },
+    "eslint.config.mjs": {
+      "upstreamPath": "eslint.config.mjs",
+      "unmodified": false
+    },
+    "jest.config.ts": {
+      "upstreamPath": "jest.config.ts",
+      "unmodified": true
+    },
+    "main.go": {
+      "upstreamPath": "ezbookkeeping.go",
+      "unmodified": false
+    },
+    "pkg/api/accounts.go": {
+      "upstreamPath": "pkg/api/accounts.go",
+      "unmodified": false
+    },
+    "pkg/api/amap_api_proxies.go": {
+      "upstreamPath": "pkg/api/amap_api_proxies.go",
+      "unmodified": false
+    },
+    "pkg/api/authorizations.go": {
+      "upstreamPath": "pkg/api/authorizations.go",
+      "unmodified": false
+    },
+    "pkg/api/base.go": {
+      "upstreamPath": "pkg/api/base.go",
+      "unmodified": false
+    },
+    "pkg/api/data_managements.go": {
+      "upstreamPath": "pkg/api/data_managements.go",
+      "unmodified": false
+    },
+    "pkg/api/default.go": {
+      "upstreamPath": "pkg/api/default.go",
+      "unmodified": false
+    },
+    "pkg/api/exchange_rates.go": {
+      "upstreamPath": "pkg/api/exchange_rates.go",
+      "unmodified": false
+    },
+    "pkg/api/explorers.go": {
+      "upstreamPath": "pkg/api/explorers.go",
+      "unmodified": false
+    },
+    "pkg/api/forget_passwords.go": {
+      "upstreamPath": "pkg/api/forget_passwords.go",
+      "unmodified": false
+    },
+    "pkg/api/healths.go": {
+      "upstreamPath": "pkg/api/healths.go",
+      "unmodified": false
+    },
+    "pkg/api/map_image_proxies.go": {
+      "upstreamPath": "pkg/api/map_image_proxies.go",
+      "unmodified": false
+    },
+    "pkg/api/model_context_protocols.go": {
+      "upstreamPath": "pkg/api/model_context_protocols.go",
+      "unmodified": false
+    },
+    "pkg/api/oauth2_authentications.go": {
+      "upstreamPath": "pkg/api/oauth2_authentications.go",
+      "unmodified": false
+    },
+    "pkg/api/server_settings.go": {
+      "upstreamPath": "pkg/api/server_settings.go",
+      "unmodified": false
+    },
+    "pkg/api/systems.go": {
+      "upstreamPath": "pkg/api/systems.go",
+      "unmodified": false
+    },
+    "pkg/api/tokens.go": {
+      "upstreamPath": "pkg/api/tokens.go",
+      "unmodified": false
+    },
+    "pkg/api/transaction_categories.go": {
+      "upstreamPath": "pkg/api/transaction_categories.go",
+      "unmodified": false
+    },
+    "pkg/api/transaction_pictures.go": {
+      "upstreamPath": "pkg/api/transaction_pictures.go",
+      "unmodified": false
+    },
+    "pkg/api/transaction_tag_groups.go": {
+      "upstreamPath": "pkg/api/transaction_tag_groups.go",
+      "unmodified": false
+    },
+    "pkg/api/transaction_tags.go": {
+      "upstreamPath": "pkg/api/transaction_tags.go",
+      "unmodified": false
+    },
+    "pkg/api/transaction_templates.go": {
+      "upstreamPath": "pkg/api/transaction_templates.go",
+      "unmodified": false
+    },
+    "pkg/api/transactions.go": {
+      "upstreamPath": "pkg/api/transactions.go",
+      "unmodified": false
+    },
+    "pkg/api/twofactor_authorizations.go": {
+      "upstreamPath": "pkg/api/twofactor_authorizations.go",
+      "unmodified": false
+    },
+    "pkg/api/user_app_cloud_settings.go": {
+      "upstreamPath": "pkg/api/user_app_cloud_settings.go",
+      "unmodified": false
+    },
+    "pkg/api/user_external_auths.go": {
+      "upstreamPath": "pkg/api/user_external_auths.go",
+      "unmodified": false
+    },
+    "pkg/api/users.go": {
+      "upstreamPath": "pkg/api/users.go",
+      "unmodified": false
+    },
+    "pkg/auth/oauth2/data/oauth2_user_info.go": {
+      "upstreamPath": "pkg/auth/oauth2/data/oauth2_user_info.go",
+      "unmodified": false
+    },
+    "pkg/auth/oauth2/oauth2_authentication.go": {
+      "upstreamPath": "pkg/auth/oauth2/oauth2_authentication.go",
+      "unmodified": false
+    },
+    "pkg/auth/oauth2/oauth2_context.go": {
+      "upstreamPath": "pkg/auth/oauth2/oauth2_context.go",
+      "unmodified": false
+    },
+    "pkg/auth/oauth2/provider/common/common_oauth2_provider.go": {
+      "upstreamPath": "pkg/auth/oauth2/provider/common/common_oauth2_provider.go",
+      "unmodified": false
+    },
+    "pkg/auth/oauth2/provider/gitea/gitea_oauth2_datasource.go": {
+      "upstreamPath": "pkg/auth/oauth2/provider/gitea/gitea_oauth2_datasource.go",
+      "unmodified": false
+    },
+    "pkg/auth/oauth2/provider/gitea/gitea_oauth2_datasource_test.go": {
+      "upstreamPath": "pkg/auth/oauth2/provider/gitea/gitea_oauth2_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/auth/oauth2/provider/github/github_oauth2_provider.go": {
+      "upstreamPath": "pkg/auth/oauth2/provider/github/github_oauth2_provider.go",
+      "unmodified": false
+    },
+    "pkg/auth/oauth2/provider/github/github_oauth2_provider_test.go": {
+      "upstreamPath": "pkg/auth/oauth2/provider/github/github_oauth2_provider_test.go",
+      "unmodified": false
+    },
+    "pkg/auth/oauth2/provider/nextcloud/nextcloud_oauth2_datasource.go": {
+      "upstreamPath": "pkg/auth/oauth2/provider/nextcloud/nextcloud_oauth2_datasource.go",
+      "unmodified": false
+    },
+    "pkg/auth/oauth2/provider/nextcloud/nextcloud_oauth2_datasource_test.go": {
+      "upstreamPath": "pkg/auth/oauth2/provider/nextcloud/nextcloud_oauth2_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/auth/oauth2/provider/oauth2_provider.go": {
+      "upstreamPath": "pkg/auth/oauth2/provider/oauth2_provider.go",
+      "unmodified": false
+    },
+    "pkg/auth/oauth2/provider/oidc/oidc_provider.go": {
+      "upstreamPath": "pkg/auth/oauth2/provider/oidc/oidc_provider.go",
+      "unmodified": false
+    },
+    "pkg/avatars/avatar_provider.go": {
+      "upstreamPath": "pkg/avatars/avatar_provider.go",
+      "unmodified": false
+    },
+    "pkg/avatars/avatar_provider_container.go": {
+      "upstreamPath": "pkg/avatars/avatar_provider_container.go",
+      "unmodified": false
+    },
+    "pkg/avatars/gravatar_provider.go": {
+      "upstreamPath": "pkg/avatars/gravatar_provider.go",
+      "unmodified": false
+    },
+    "pkg/avatars/gravatar_provider_test.go": {
+      "upstreamPath": "pkg/avatars/gravatar_provider_test.go",
+      "unmodified": false
+    },
+    "pkg/avatars/internal_storage_provider.go": {
+      "upstreamPath": "pkg/avatars/internal_storage_provider.go",
+      "unmodified": false
+    },
+    "pkg/avatars/internal_storage_provider_test.go": {
+      "upstreamPath": "pkg/avatars/internal_storage_provider_test.go",
+      "unmodified": false
+    },
+    "pkg/avatars/null_avatar_provider.go": {
+      "upstreamPath": "pkg/avatars/null_avatar_provider.go",
+      "unmodified": false
+    },
+    "pkg/avatars/null_avatar_provider_test.go": {
+      "upstreamPath": "pkg/avatars/null_avatar_provider_test.go",
+      "unmodified": false
+    },
+    "pkg/cli/base.go": {
+      "upstreamPath": "pkg/cli/base.go",
+      "unmodified": false
+    },
+    "pkg/cli/user_data.go": {
+      "upstreamPath": "pkg/cli/user_data.go",
+      "unmodified": false
+    },
+    "pkg/converters/alipay/alipay_app_transaction_data_csv_file_importer.go": {
+      "upstreamPath": "pkg/converters/alipay/alipay_app_transaction_data_csv_file_importer.go",
+      "unmodified": true
+    },
+    "pkg/converters/alipay/alipay_transaction_data_csv_file_importer.go": {
+      "upstreamPath": "pkg/converters/alipay/alipay_transaction_data_csv_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/alipay/alipay_transaction_data_csv_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/alipay/alipay_transaction_data_csv_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/alipay/alipay_transaction_data_extrator.go": {
+      "upstreamPath": "pkg/converters/alipay/alipay_transaction_data_extrator.go",
+      "unmodified": false
+    },
+    "pkg/converters/alipay/alipay_transaction_data_row_parser.go": {
+      "upstreamPath": "pkg/converters/alipay/alipay_transaction_data_row_parser.go",
+      "unmodified": false
+    },
+    "pkg/converters/alipay/alipay_web_transaction_data_csv_file_importer.go": {
+      "upstreamPath": "pkg/converters/alipay/alipay_web_transaction_data_csv_file_importer.go",
+      "unmodified": true
+    },
+    "pkg/converters/beancount/beancount_amount_expression_evaluator.go": {
+      "upstreamPath": "pkg/converters/beancount/beancount_amount_expression_evaluator.go",
+      "unmodified": false
+    },
+    "pkg/converters/beancount/beancount_amount_expression_evaluator_test.go": {
+      "upstreamPath": "pkg/converters/beancount/beancount_amount_expression_evaluator_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/beancount/beancount_data.go": {
+      "upstreamPath": "pkg/converters/beancount/beancount_data.go",
+      "unmodified": true
+    },
+    "pkg/converters/beancount/beancount_data_reader.go": {
+      "upstreamPath": "pkg/converters/beancount/beancount_data_reader.go",
+      "unmodified": false
+    },
+    "pkg/converters/beancount/beancount_data_reader_test.go": {
+      "upstreamPath": "pkg/converters/beancount/beancount_data_reader_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/beancount/beancount_data_test.go": {
+      "upstreamPath": "pkg/converters/beancount/beancount_data_test.go",
+      "unmodified": true
+    },
+    "pkg/converters/beancount/beancount_transaction_data_file_importer.go": {
+      "upstreamPath": "pkg/converters/beancount/beancount_transaction_data_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/beancount/beancount_transaction_data_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/beancount/beancount_transaction_data_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/beancount/beancount_transaction_data_table.go": {
+      "upstreamPath": "pkg/converters/beancount/beancount_transaction_data_table.go",
+      "unmodified": false
+    },
+    "pkg/converters/camt/camt_data.go": {
+      "upstreamPath": "pkg/converters/camt/camt_data.go",
+      "unmodified": true
+    },
+    "pkg/converters/camt/camt_data_reader.go": {
+      "upstreamPath": "pkg/converters/camt/camt_data_reader.go",
+      "unmodified": false
+    },
+    "pkg/converters/camt/camt_statement_transaction_data_table.go": {
+      "upstreamPath": "pkg/converters/camt/camt_statement_transaction_data_table.go",
+      "unmodified": false
+    },
+    "pkg/converters/camt/camt_transaction_data_file_importer.go": {
+      "upstreamPath": "pkg/converters/camt/camt_transaction_data_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/camt/camt_transaction_data_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/camt/camt_transaction_data_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/converter/data_table_transaction_data_exporter.go": {
+      "upstreamPath": "pkg/converters/converter/data_table_transaction_data_exporter.go",
+      "unmodified": false
+    },
+    "pkg/converters/converter/data_table_transaction_data_importer.go": {
+      "upstreamPath": "pkg/converters/converter/data_table_transaction_data_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/converter/transaction_data_converter.go": {
+      "upstreamPath": "pkg/converters/converter/transaction_data_converter.go",
+      "unmodified": false
+    },
+    "pkg/converters/converter/transaction_data_importer_options.go": {
+      "upstreamPath": "pkg/converters/converter/transaction_data_importer_options.go",
+      "unmodified": true
+    },
+    "pkg/converters/converter/transaction_data_importer_options_test.go": {
+      "upstreamPath": "pkg/converters/converter/transaction_data_importer_options_test.go",
+      "unmodified": true
+    },
+    "pkg/converters/csv/csv_file_basic_data_table.go": {
+      "upstreamPath": "pkg/converters/csv/csv_file_basic_data_table.go",
+      "unmodified": false
+    },
+    "pkg/converters/csv/csv_file_basic_data_table_test.go": {
+      "upstreamPath": "pkg/converters/csv/csv_file_basic_data_table_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/custom/custom_data_parser.go": {
+      "upstreamPath": "pkg/converters/custom/custom_data_parser.go",
+      "unmodified": false
+    },
+    "pkg/converters/custom/custom_transaction_data_dsv_file_importer.go": {
+      "upstreamPath": "pkg/converters/custom/custom_transaction_data_dsv_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/custom/custom_transaction_data_dsv_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/custom/custom_transaction_data_dsv_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/custom/custom_transaction_data_excel_file_importer.go": {
+      "upstreamPath": "pkg/converters/custom/custom_transaction_data_excel_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/custom/custom_transaction_data_excel_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/custom/custom_transaction_data_excel_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/custom/custom_transaction_plain_text_data_table.go": {
+      "upstreamPath": "pkg/converters/custom/custom_transaction_plain_text_data_table.go",
+      "unmodified": false
+    },
+    "pkg/converters/datatable/basic_data_table.go": {
+      "upstreamPath": "pkg/converters/datatable/basic_data_table.go",
+      "unmodified": true
+    },
+    "pkg/converters/datatable/basic_data_table_test.go": {
+      "upstreamPath": "pkg/converters/datatable/basic_data_table_test.go",
+      "unmodified": true
+    },
+    "pkg/converters/datatable/basic_data_table_to_common_data_table_wrapper.go": {
+      "upstreamPath": "pkg/converters/datatable/basic_data_table_to_common_data_table_wrapper.go",
+      "unmodified": true
+    },
+    "pkg/converters/datatable/basic_data_table_to_common_data_table_wrapper_test.go": {
+      "upstreamPath": "pkg/converters/datatable/basic_data_table_to_common_data_table_wrapper_test.go",
+      "unmodified": true
+    },
+    "pkg/converters/datatable/basic_data_table_to_transaction_data_table_wrapper.go": {
+      "upstreamPath": "pkg/converters/datatable/basic_data_table_to_transaction_data_table_wrapper.go",
+      "unmodified": false
+    },
+    "pkg/converters/datatable/basic_data_table_to_transaction_data_table_wrapper_test.go": {
+      "upstreamPath": "pkg/converters/datatable/basic_data_table_to_transaction_data_table_wrapper_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/datatable/common_data_table.go": {
+      "upstreamPath": "pkg/converters/datatable/common_data_table.go",
+      "unmodified": true
+    },
+    "pkg/converters/datatable/common_data_table_to_transaction_data_table_wrapper.go": {
+      "upstreamPath": "pkg/converters/datatable/common_data_table_to_transaction_data_table_wrapper.go",
+      "unmodified": false
+    },
+    "pkg/converters/datatable/common_data_table_to_transaction_data_table_wrapper_test.go": {
+      "upstreamPath": "pkg/converters/datatable/common_data_table_to_transaction_data_table_wrapper_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/datatable/sub_basic_data_table.go": {
+      "upstreamPath": "pkg/converters/datatable/sub_basic_data_table.go",
+      "unmodified": true
+    },
+    "pkg/converters/datatable/sub_basic_data_table_test.go": {
+      "upstreamPath": "pkg/converters/datatable/sub_basic_data_table_test.go",
+      "unmodified": true
+    },
+    "pkg/converters/datatable/transaction_data_table.go": {
+      "upstreamPath": "pkg/converters/datatable/transaction_data_table.go",
+      "unmodified": false
+    },
+    "pkg/converters/datatable/writable_transaction_data_table.go": {
+      "upstreamPath": "pkg/converters/datatable/writable_transaction_data_table.go",
+      "unmodified": false
+    },
+    "pkg/converters/datatable/writable_transaction_data_table_test.go": {
+      "upstreamPath": "pkg/converters/datatable/writable_transaction_data_table_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/default/default_transaction_data_csv_file_converter.go": {
+      "upstreamPath": "pkg/converters/default/default_transaction_data_csv_file_converter.go",
+      "unmodified": false
+    },
+    "pkg/converters/default/default_transaction_data_json_file_importer.go": {
+      "upstreamPath": "pkg/converters/default/default_transaction_data_json_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/default/default_transaction_data_plain_text_converter.go": {
+      "upstreamPath": "pkg/converters/default/default_transaction_data_plain_text_converter.go",
+      "unmodified": false
+    },
+    "pkg/converters/default/default_transaction_data_plain_text_converter_test.go": {
+      "upstreamPath": "pkg/converters/default/default_transaction_data_plain_text_converter_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/default/default_transaction_data_tsv_file_converter.go": {
+      "upstreamPath": "pkg/converters/default/default_transaction_data_tsv_file_converter.go",
+      "unmodified": false
+    },
+    "pkg/converters/default/default_transaction_plain_text_data_table.go": {
+      "upstreamPath": "pkg/converters/default/default_transaction_plain_text_data_table.go",
+      "unmodified": false
+    },
+    "pkg/converters/excel/excel_mscfb_file_basic_data_table.go": {
+      "upstreamPath": "pkg/converters/excel/excel_mscfb_file_basic_data_table.go",
+      "unmodified": false
+    },
+    "pkg/converters/excel/excel_mscfb_file_basic_data_table_test.go": {
+      "upstreamPath": "pkg/converters/excel/excel_mscfb_file_basic_data_table_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/excel/excel_ooxml_file_basic_data_table.go": {
+      "upstreamPath": "pkg/converters/excel/excel_ooxml_file_basic_data_table.go",
+      "unmodified": false
+    },
+    "pkg/converters/excel/excel_ooxml_file_basic_data_table_test.go": {
+      "upstreamPath": "pkg/converters/excel/excel_ooxml_file_basic_data_table_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/feidee/feidee_mymoney_app_transaction_data_csv_file_importer.go": {
+      "upstreamPath": "pkg/converters/feidee/feidee_mymoney_app_transaction_data_csv_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/feidee/feidee_mymoney_app_transaction_data_csv_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/feidee/feidee_mymoney_app_transaction_data_csv_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/feidee/feidee_mymoney_app_transaction_data_extrator.go": {
+      "upstreamPath": "pkg/converters/feidee/feidee_mymoney_app_transaction_data_extrator.go",
+      "unmodified": false
+    },
+    "pkg/converters/feidee/feidee_mymoney_elecloud_transaction_data_row_parser.go": {
+      "upstreamPath": "pkg/converters/feidee/feidee_mymoney_elecloud_transaction_data_row_parser.go",
+      "unmodified": false
+    },
+    "pkg/converters/feidee/feidee_mymoney_elecloud_transaction_data_xlsx_file_importer.go": {
+      "upstreamPath": "pkg/converters/feidee/feidee_mymoney_elecloud_transaction_data_xlsx_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/feidee/feidee_mymoney_elecloud_transaction_data_xlsx_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/feidee/feidee_mymoney_elecloud_transaction_data_xlsx_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/feidee/feidee_mymoney_transaction_data_row_parser.go": {
+      "upstreamPath": "pkg/converters/feidee/feidee_mymoney_transaction_data_row_parser.go",
+      "unmodified": false
+    },
+    "pkg/converters/feidee/feidee_mymoney_web_transaction_data_xls_file_importer.go": {
+      "upstreamPath": "pkg/converters/feidee/feidee_mymoney_web_transaction_data_xls_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/feidee/feidee_mymoney_web_transaction_data_xls_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/feidee/feidee_mymoney_web_transaction_data_xls_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/fireflyIII/fireflyiii_transaction_data_csv_file_importer.go": {
+      "upstreamPath": "pkg/converters/fireflyIII/fireflyiii_transaction_data_csv_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/fireflyIII/fireflyiii_transaction_data_csv_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/fireflyIII/fireflyiii_transaction_data_csv_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/fireflyIII/fireflyiii_transaction_data_row_parser.go": {
+      "upstreamPath": "pkg/converters/fireflyIII/fireflyiii_transaction_data_row_parser.go",
+      "unmodified": false
+    },
+    "pkg/converters/gnucash/gnucash_data.go": {
+      "upstreamPath": "pkg/converters/gnucash/gnucash_data.go",
+      "unmodified": true
+    },
+    "pkg/converters/gnucash/gnucash_data_reader.go": {
+      "upstreamPath": "pkg/converters/gnucash/gnucash_data_reader.go",
+      "unmodified": false
+    },
+    "pkg/converters/gnucash/gnucash_transaction_data_file_importer.go": {
+      "upstreamPath": "pkg/converters/gnucash/gnucash_transaction_data_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/gnucash/gnucash_transaction_data_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/gnucash/gnucash_transaction_data_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/gnucash/gnucash_transaction_data_table.go": {
+      "upstreamPath": "pkg/converters/gnucash/gnucash_transaction_data_table.go",
+      "unmodified": false
+    },
+    "pkg/converters/iif/iif_data.go": {
+      "upstreamPath": "pkg/converters/iif/iif_data.go",
+      "unmodified": true
+    },
+    "pkg/converters/iif/iif_data_reader.go": {
+      "upstreamPath": "pkg/converters/iif/iif_data_reader.go",
+      "unmodified": false
+    },
+    "pkg/converters/iif/iif_transaction_data_file_importer.go": {
+      "upstreamPath": "pkg/converters/iif/iif_transaction_data_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/iif/iif_transaction_data_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/iif/iif_transaction_data_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/iif/iif_transaction_data_table.go": {
+      "upstreamPath": "pkg/converters/iif/iif_transaction_data_table.go",
+      "unmodified": false
+    },
+    "pkg/converters/jdcom/jdcom_finance_transaction_data_csv_file_importer.go": {
+      "upstreamPath": "pkg/converters/jdcom/jdcom_finance_transaction_data_csv_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/jdcom/jdcom_finance_transaction_data_csv_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/jdcom/jdcom_finance_transaction_data_csv_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/jdcom/jdcom_finance_transaction_data_extrator.go": {
+      "upstreamPath": "pkg/converters/jdcom/jdcom_finance_transaction_data_extrator.go",
+      "unmodified": false
+    },
+    "pkg/converters/jdcom/jdcom_finance_transaction_data_row_parser.go": {
+      "upstreamPath": "pkg/converters/jdcom/jdcom_finance_transaction_data_row_parser.go",
+      "unmodified": false
+    },
+    "pkg/converters/mt/mt_data.go": {
+      "upstreamPath": "pkg/converters/mt/mt_data.go",
+      "unmodified": true
+    },
+    "pkg/converters/mt/mt_data_reader.go": {
+      "upstreamPath": "pkg/converters/mt/mt_data_reader.go",
+      "unmodified": false
+    },
+    "pkg/converters/mt/mt_data_reader_test.go": {
+      "upstreamPath": "pkg/converters/mt/mt_data_reader_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/mt/mt_data_test.go": {
+      "upstreamPath": "pkg/converters/mt/mt_data_test.go",
+      "unmodified": true
+    },
+    "pkg/converters/mt/mt_transaction_data_file_importer.go": {
+      "upstreamPath": "pkg/converters/mt/mt_transaction_data_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/mt/mt_transaction_data_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/mt/mt_transaction_data_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/mt/mt_transaction_data_table.go": {
+      "upstreamPath": "pkg/converters/mt/mt_transaction_data_table.go",
+      "unmodified": false
+    },
+    "pkg/converters/ofx/ofx_data.go": {
+      "upstreamPath": "pkg/converters/ofx/ofx_data.go",
+      "unmodified": false
+    },
+    "pkg/converters/ofx/ofx_data_reader.go": {
+      "upstreamPath": "pkg/converters/ofx/ofx_data_reader.go",
+      "unmodified": false
+    },
+    "pkg/converters/ofx/ofx_data_reader_test.go": {
+      "upstreamPath": "pkg/converters/ofx/ofx_data_reader_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/ofx/ofx_transaction_data_file_importer.go": {
+      "upstreamPath": "pkg/converters/ofx/ofx_transaction_data_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/ofx/ofx_transaction_data_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/ofx/ofx_transaction_data_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/ofx/ofx_transaction_data_table.go": {
+      "upstreamPath": "pkg/converters/ofx/ofx_transaction_data_table.go",
+      "unmodified": false
+    },
+    "pkg/converters/qif/qif_data.go": {
+      "upstreamPath": "pkg/converters/qif/qif_data.go",
+      "unmodified": true
+    },
+    "pkg/converters/qif/qif_data_reader.go": {
+      "upstreamPath": "pkg/converters/qif/qif_data_reader.go",
+      "unmodified": false
+    },
+    "pkg/converters/qif/qif_data_reader_test.go": {
+      "upstreamPath": "pkg/converters/qif/qif_data_reader_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/qif/qif_transaction_data_file_importer.go": {
+      "upstreamPath": "pkg/converters/qif/qif_transaction_data_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/qif/qif_transaction_data_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/qif/qif_transaction_data_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/qif/qif_transaction_data_table.go": {
+      "upstreamPath": "pkg/converters/qif/qif_transaction_data_table.go",
+      "unmodified": false
+    },
+    "pkg/converters/sgml/sgml_decoder.go": {
+      "upstreamPath": "pkg/converters/sgml/sgml_decoder.go",
+      "unmodified": false
+    },
+    "pkg/converters/sgml/sgml_decoder_test.go": {
+      "upstreamPath": "pkg/converters/sgml/sgml_decoder_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/transaction_data_converters.go": {
+      "upstreamPath": "pkg/converters/transaction_data_converters.go",
+      "unmodified": false
+    },
+    "pkg/converters/wechat/wechat_pay_transaction_data_csv_file_importer.go": {
+      "upstreamPath": "pkg/converters/wechat/wechat_pay_transaction_data_csv_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/converters/wechat/wechat_pay_transaction_data_csv_file_importer_test.go": {
+      "upstreamPath": "pkg/converters/wechat/wechat_pay_transaction_data_csv_file_importer_test.go",
+      "unmodified": false
+    },
+    "pkg/converters/wechat/wechat_pay_transaction_data_extrator.go": {
+      "upstreamPath": "pkg/converters/wechat/wechat_pay_transaction_data_extrator.go",
+      "unmodified": false
+    },
+    "pkg/converters/wechat/wechat_pay_transaction_data_row_parser.go": {
+      "upstreamPath": "pkg/converters/wechat/wechat_pay_transaction_data_row_parser.go",
+      "unmodified": false
+    },
+    "pkg/converters/wechat/wechat_pay_transaction_data_xlsx_file_importer.go": {
+      "upstreamPath": "pkg/converters/wechat/wechat_pay_transaction_data_xlsx_file_importer.go",
+      "unmodified": false
+    },
+    "pkg/core/application.go": {
+      "upstreamPath": "pkg/core/application.go",
+      "unmodified": false
+    },
+    "pkg/core/calendar.go": {
+      "upstreamPath": "pkg/core/calendar.go",
+      "unmodified": false
+    },
+    "pkg/core/common_types.go": {
+      "upstreamPath": "pkg/core/common_types.go",
+      "unmodified": true
+    },
+    "pkg/core/context.go": {
+      "upstreamPath": "pkg/core/context.go",
+      "unmodified": false
+    },
+    "pkg/core/context_cli.go": {
+      "upstreamPath": "pkg/core/context_cli.go",
+      "unmodified": true
+    },
+    "pkg/core/context_cron.go": {
+      "upstreamPath": "pkg/core/context_cron.go",
+      "unmodified": true
+    },
+    "pkg/core/context_null.go": {
+      "upstreamPath": "pkg/core/context_null.go",
+      "unmodified": true
+    },
+    "pkg/core/context_web.go": {
+      "upstreamPath": "pkg/core/context_web.go",
+      "unmodified": false
+    },
+    "pkg/core/coordinate.go": {
+      "upstreamPath": "pkg/core/coordinate.go",
+      "unmodified": true
+    },
+    "pkg/core/currency.go": {
+      "upstreamPath": "pkg/core/currency.go",
+      "unmodified": true
+    },
+    "pkg/core/datetime.go": {
+      "upstreamPath": "pkg/core/datetime.go",
+      "unmodified": true
+    },
+    "pkg/core/fiscalyear.go": {
+      "upstreamPath": "pkg/core/fiscalyear.go",
+      "unmodified": false
+    },
+    "pkg/core/fiscalyear_test.go": {
+      "upstreamPath": "pkg/core/fiscalyear_test.go",
+      "unmodified": false
+    },
+    "pkg/core/handler.go": {
+      "upstreamPath": "pkg/core/handler.go",
+      "unmodified": false
+    },
+    "pkg/core/ip_pattern.go": {
+      "upstreamPath": "pkg/core/ip_pattern.go",
+      "unmodified": false
+    },
+    "pkg/core/ip_pattern_test.go": {
+      "upstreamPath": "pkg/core/ip_pattern_test.go",
+      "unmodified": false
+    },
+    "pkg/core/json_rpc.go": {
+      "upstreamPath": "pkg/core/json_rpc.go",
+      "unmodified": true
+    },
+    "pkg/core/numeral.go": {
+      "upstreamPath": "pkg/core/numeral.go",
+      "unmodified": true
+    },
+    "pkg/core/task_process.go": {
+      "upstreamPath": "pkg/core/task_process.go",
+      "unmodified": true
+    },
+    "pkg/core/token_claims.go": {
+      "upstreamPath": "pkg/core/token_claims.go",
+      "unmodified": true
+    },
+    "pkg/core/user_avatar_provider_type.go": {
+      "upstreamPath": "pkg/core/user_avatar_provider_type.go",
+      "unmodified": true
+    },
+    "pkg/core/user_external_auth_type.go": {
+      "upstreamPath": "pkg/core/user_external_auth_type.go",
+      "unmodified": true
+    },
+    "pkg/core/user_feature_restriction.go": {
+      "upstreamPath": "pkg/core/user_feature_restriction.go",
+      "unmodified": true
+    },
+    "pkg/core/user_feature_restriction_test.go": {
+      "upstreamPath": "pkg/core/user_feature_restriction_test.go",
+      "unmodified": true
+    },
+    "pkg/cron/cron_container.go": {
+      "upstreamPath": "pkg/cron/cron_container.go",
+      "unmodified": false
+    },
+    "pkg/cron/cron_container_test.go": {
+      "upstreamPath": "pkg/cron/cron_container_test.go",
+      "unmodified": false
+    },
+    "pkg/cron/cron_job.go": {
+      "upstreamPath": "pkg/cron/cron_job.go",
+      "unmodified": false
+    },
+    "pkg/cron/cron_job_period.go": {
+      "upstreamPath": "pkg/cron/cron_job_period.go",
+      "unmodified": true
+    },
+    "pkg/cron/cron_job_period_test.go": {
+      "upstreamPath": "pkg/cron/cron_job_period_test.go",
+      "unmodified": false
+    },
+    "pkg/cron/cron_jobs.go": {
+      "upstreamPath": "pkg/cron/cron_jobs.go",
+      "unmodified": false
+    },
+    "pkg/cron/cron_log.go": {
+      "upstreamPath": "pkg/cron/cron_log.go",
+      "unmodified": false
+    },
+    "pkg/datastore/database.go": {
+      "upstreamPath": "pkg/datastore/database.go",
+      "unmodified": false
+    },
+    "pkg/datastore/datastore.go": {
+      "upstreamPath": "pkg/datastore/datastore.go",
+      "unmodified": false
+    },
+    "pkg/datastore/datastore_container.go": {
+      "upstreamPath": "pkg/datastore/datastore_container.go",
+      "unmodified": false
+    },
+    "pkg/datastore/datastore_container_test.go": {
+      "upstreamPath": "pkg/datastore/datastore_container_test.go",
+      "unmodified": false
+    },
+    "pkg/datastore/query_context.go": {
+      "upstreamPath": "pkg/datastore/query_context.go",
+      "unmodified": false
+    },
+    "pkg/datastore/query_log.go": {
+      "upstreamPath": "pkg/datastore/query_log.go",
+      "unmodified": false
+    },
+    "pkg/duplicatechecker/duplicate_checker.go": {
+      "upstreamPath": "pkg/duplicatechecker/duplicate_checker.go",
+      "unmodified": true
+    },
+    "pkg/duplicatechecker/duplicate_checker_container.go": {
+      "upstreamPath": "pkg/duplicatechecker/duplicate_checker_container.go",
+      "unmodified": false
+    },
+    "pkg/duplicatechecker/duplicate_checker_type.go": {
+      "upstreamPath": "pkg/duplicatechecker/duplicate_checker_type.go",
+      "unmodified": true
+    },
+    "pkg/duplicatechecker/in_memory_duplicate_checker.go": {
+      "upstreamPath": "pkg/duplicatechecker/in_memory_duplicate_checker.go",
+      "unmodified": false
+    },
+    "pkg/duplicatechecker/in_memory_duplicate_checker_test.go": {
+      "upstreamPath": "pkg/duplicatechecker/in_memory_duplicate_checker_test.go",
+      "unmodified": false
+    },
+    "pkg/errs/account.go": {
+      "upstreamPath": "pkg/errs/account.go",
+      "unmodified": true
+    },
+    "pkg/errs/converter.go": {
+      "upstreamPath": "pkg/errs/converter.go",
+      "unmodified": true
+    },
+    "pkg/errs/cron.go": {
+      "upstreamPath": "pkg/errs/cron.go",
+      "unmodified": true
+    },
+    "pkg/errs/data_managements.go": {
+      "upstreamPath": "pkg/errs/data_managements.go",
+      "unmodified": true
+    },
+    "pkg/errs/database.go": {
+      "upstreamPath": "pkg/errs/database.go",
+      "unmodified": true
+    },
+    "pkg/errs/error.go": {
+      "upstreamPath": "pkg/errs/error.go",
+      "unmodified": false
+    },
+    "pkg/errs/error_test.go": {
+      "upstreamPath": "pkg/errs/error_test.go",
+      "unmodified": true
+    },
+    "pkg/errs/explorer.go": {
+      "upstreamPath": "pkg/errs/explorer.go",
+      "unmodified": true
+    },
+    "pkg/errs/external_auth.go": {
+      "upstreamPath": "pkg/errs/external_auth.go",
+      "unmodified": true
+    },
+    "pkg/errs/global.go": {
+      "upstreamPath": "pkg/errs/global.go",
+      "unmodified": true
+    },
+    "pkg/errs/logging.go": {
+      "upstreamPath": "pkg/errs/logging.go",
+      "unmodified": true
+    },
+    "pkg/errs/mail.go": {
+      "upstreamPath": "pkg/errs/mail.go",
+      "unmodified": true
+    },
+    "pkg/errs/map_image_proxy.go": {
+      "upstreamPath": "pkg/errs/map_image_proxy.go",
+      "unmodified": true
+    },
+    "pkg/errs/mcp.go": {
+      "upstreamPath": "pkg/errs/mcp.go",
+      "unmodified": true
+    },
+    "pkg/errs/oauth2.go": {
+      "upstreamPath": "pkg/errs/oauth2.go",
+      "unmodified": true
+    },
+    "pkg/errs/setting.go": {
+      "upstreamPath": "pkg/errs/setting.go",
+      "unmodified": false
+    },
+    "pkg/errs/system.go": {
+      "upstreamPath": "pkg/errs/system.go",
+      "unmodified": true
+    },
+    "pkg/errs/token.go": {
+      "upstreamPath": "pkg/errs/token.go",
+      "unmodified": true
+    },
+    "pkg/errs/transaction.go": {
+      "upstreamPath": "pkg/errs/transaction.go",
+      "unmodified": false
+    },
+    "pkg/errs/transaction_category.go": {
+      "upstreamPath": "pkg/errs/transaction_category.go",
+      "unmodified": true
+    },
+    "pkg/errs/transaction_picture.go": {
+      "upstreamPath": "pkg/errs/transaction_picture.go",
+      "unmodified": true
+    },
+    "pkg/errs/transaction_tag.go": {
+      "upstreamPath": "pkg/errs/transaction_tag.go",
+      "unmodified": true
+    },
+    "pkg/errs/transaction_tag_group.go": {
+      "upstreamPath": "pkg/errs/transaction_tag_group.go",
+      "unmodified": true
+    },
+    "pkg/errs/transaction_template.go": {
+      "upstreamPath": "pkg/errs/transaction_template.go",
+      "unmodified": true
+    },
+    "pkg/errs/twofactor_authorization.go": {
+      "upstreamPath": "pkg/errs/twofactor_authorization.go",
+      "unmodified": true
+    },
+    "pkg/errs/user.go": {
+      "upstreamPath": "pkg/errs/user.go",
+      "unmodified": false
+    },
+    "pkg/errs/user_custom_exchange_rate.go": {
+      "upstreamPath": "pkg/errs/user_custom_exchange_rate.go",
+      "unmodified": true
+    },
+    "pkg/exchangerates/bank_of_canada_datasource.go": {
+      "upstreamPath": "pkg/exchangerates/bank_of_canada_datasource.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/bank_of_canada_datasource_test.go": {
+      "upstreamPath": "pkg/exchangerates/bank_of_canada_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/bank_of_israel_datasource.go": {
+      "upstreamPath": "pkg/exchangerates/bank_of_israel_datasource.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/bank_of_israel_datasource_test.go": {
+      "upstreamPath": "pkg/exchangerates/bank_of_israel_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/bank_of_russia_datasource.go": {
+      "upstreamPath": "pkg/exchangerates/bank_of_russia_datasource.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/bank_of_russia_datasource_test.go": {
+      "upstreamPath": "pkg/exchangerates/bank_of_russia_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/central_bank_of_hungary_datasource.go": {
+      "upstreamPath": "pkg/exchangerates/central_bank_of_hungary_datasource.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/central_bank_of_hungary_datasource_test.go": {
+      "upstreamPath": "pkg/exchangerates/central_bank_of_hungary_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/central_bank_of_myanmar_datasource.go": {
+      "upstreamPath": "pkg/exchangerates/central_bank_of_myanmar_datasource.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/central_bank_of_myanmar_datasource_test.go": {
+      "upstreamPath": "pkg/exchangerates/central_bank_of_myanmar_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/central_bank_of_uzbekistan_datasource.go": {
+      "upstreamPath": "pkg/exchangerates/central_bank_of_uzbekistan_datasource.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/central_bank_of_uzbekistan_datasource_test.go": {
+      "upstreamPath": "pkg/exchangerates/central_bank_of_uzbekistan_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/common_http_exchange_rates_data_provider.go": {
+      "upstreamPath": "pkg/exchangerates/common_http_exchange_rates_data_provider.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/common_http_exchange_rates_data_provider_test.go": {
+      "upstreamPath": "pkg/exchangerates/common_http_exchange_rates_data_provider_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/czech_national_bank_datasource.go": {
+      "upstreamPath": "pkg/exchangerates/czech_national_bank_datasource.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/czech_national_bank_datasource_test.go": {
+      "upstreamPath": "pkg/exchangerates/czech_national_bank_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/danmarks_national_bank_datasource.go": {
+      "upstreamPath": "pkg/exchangerates/danmarks_national_bank_datasource.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/danmarks_national_bank_datasource_test.go": {
+      "upstreamPath": "pkg/exchangerates/danmarks_national_bank_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/euro_central_bank_datasource.go": {
+      "upstreamPath": "pkg/exchangerates/euro_central_bank_datasource.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/euro_central_bank_datasource_test.go": {
+      "upstreamPath": "pkg/exchangerates/euro_central_bank_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/exchange_rates_data_provider.go": {
+      "upstreamPath": "pkg/exchangerates/exchange_rates_data_provider.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/exchange_rates_data_provider_container.go": {
+      "upstreamPath": "pkg/exchangerates/exchange_rates_data_provider_container.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/national_bank_of_georgia_datasource.go": {
+      "upstreamPath": "pkg/exchangerates/national_bank_of_georgia_datasource.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/national_bank_of_georgia_datasource_test.go": {
+      "upstreamPath": "pkg/exchangerates/national_bank_of_georgia_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/national_bank_of_poland_datasource.go": {
+      "upstreamPath": "pkg/exchangerates/national_bank_of_poland_datasource.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/national_bank_of_poland_datasource_test.go": {
+      "upstreamPath": "pkg/exchangerates/national_bank_of_poland_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/national_bank_of_romania_datasource.go": {
+      "upstreamPath": "pkg/exchangerates/national_bank_of_romania_datasource.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/national_bank_of_romania_datasource_test.go": {
+      "upstreamPath": "pkg/exchangerates/national_bank_of_romania_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/national_bank_of_ukraine_datasource.go": {
+      "upstreamPath": "pkg/exchangerates/national_bank_of_ukraine_datasource.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/national_bank_of_ukraine_datasource_test.go": {
+      "upstreamPath": "pkg/exchangerates/national_bank_of_ukraine_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/norges_bank_datasource.go": {
+      "upstreamPath": "pkg/exchangerates/norges_bank_datasource.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/norges_bank_datasource_test.go": {
+      "upstreamPath": "pkg/exchangerates/norges_bank_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/swiss_national_bank_datasource.go": {
+      "upstreamPath": "pkg/exchangerates/swiss_national_bank_datasource.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/swiss_national_bank_datasource_test.go": {
+      "upstreamPath": "pkg/exchangerates/swiss_national_bank_datasource_test.go",
+      "unmodified": false
+    },
+    "pkg/exchangerates/user_custom_data_provider.go": {
+      "upstreamPath": "pkg/exchangerates/user_custom_data_provider.go",
+      "unmodified": false
+    },
+    "pkg/httpclient/http_client.go": {
+      "upstreamPath": "pkg/httpclient/http_client.go",
+      "unmodified": false
+    },
+    "pkg/httpclient/http_request_context.go": {
+      "upstreamPath": "pkg/httpclient/http_request_context.go",
+      "unmodified": false
+    },
+    "pkg/locales/all_locales.go": {
+      "upstreamPath": "pkg/locales/all_locales.go",
+      "unmodified": false
+    },
+    "pkg/locales/base.go": {
+      "upstreamPath": "pkg/locales/base.go",
+      "unmodified": false
+    },
+    "pkg/locales/de.go": {
+      "upstreamPath": "pkg/locales/de.go",
+      "unmodified": false
+    },
+    "pkg/locales/en.go": {
+      "upstreamPath": "pkg/locales/en.go",
+      "unmodified": false
+    },
+    "pkg/locales/es.go": {
+      "upstreamPath": "pkg/locales/es.go",
+      "unmodified": false
+    },
+    "pkg/locales/fr.go": {
+      "upstreamPath": "pkg/locales/fr.go",
+      "unmodified": false
+    },
+    "pkg/locales/helpers.go": {
+      "upstreamPath": "pkg/locales/helpers.go",
+      "unmodified": false
+    },
+    "pkg/locales/it.go": {
+      "upstreamPath": "pkg/locales/it.go",
+      "unmodified": false
+    },
+    "pkg/locales/ja.go": {
+      "upstreamPath": "pkg/locales/ja.go",
+      "unmodified": false
+    },
+    "pkg/locales/kn.go": {
+      "upstreamPath": "pkg/locales/kn.go",
+      "unmodified": false
+    },
+    "pkg/locales/ko.go": {
+      "upstreamPath": "pkg/locales/ko.go",
+      "unmodified": false
+    },
+    "pkg/locales/locale_info.go": {
+      "upstreamPath": "pkg/locales/locale_info.go",
+      "unmodified": true
+    },
+    "pkg/locales/nl.go": {
+      "upstreamPath": "pkg/locales/nl.go",
+      "unmodified": false
+    },
+    "pkg/locales/pt_br.go": {
+      "upstreamPath": "pkg/locales/pt_br.go",
+      "unmodified": false
+    },
+    "pkg/locales/ru.go": {
+      "upstreamPath": "pkg/locales/ru.go",
+      "unmodified": false
+    },
+    "pkg/locales/sl.go": {
+      "upstreamPath": "pkg/locales/sl.go",
+      "unmodified": false
+    },
+    "pkg/locales/ta.go": {
+      "upstreamPath": "pkg/locales/ta.go",
+      "unmodified": false
+    },
+    "pkg/locales/th.go": {
+      "upstreamPath": "pkg/locales/th.go",
+      "unmodified": false
+    },
+    "pkg/locales/tr.go": {
+      "upstreamPath": "pkg/locales/tr.go",
+      "unmodified": false
+    },
+    "pkg/locales/uk.go": {
+      "upstreamPath": "pkg/locales/uk.go",
+      "unmodified": false
+    },
+    "pkg/locales/vi.go": {
+      "upstreamPath": "pkg/locales/vi.go",
+      "unmodified": false
+    },
+    "pkg/locales/zh_hans.go": {
+      "upstreamPath": "pkg/locales/zh_hans.go",
+      "unmodified": false
+    },
+    "pkg/locales/zh_hant.go": {
+      "upstreamPath": "pkg/locales/zh_hant.go",
+      "unmodified": false
+    },
+    "pkg/log/formatter.go": {
+      "upstreamPath": "pkg/log/formatter.go",
+      "unmodified": false
+    },
+    "pkg/log/logger.go": {
+      "upstreamPath": "pkg/log/logger.go",
+      "unmodified": false
+    },
+    "pkg/log/rotate_file_writer.go": {
+      "upstreamPath": "pkg/log/rotate_file_writer.go",
+      "unmodified": false
+    },
+    "pkg/mail/default_mailer.go": {
+      "upstreamPath": "pkg/mail/default_mailer.go",
+      "unmodified": false
+    },
+    "pkg/mail/mail_message.go": {
+      "upstreamPath": "pkg/mail/mail_message.go",
+      "unmodified": true
+    },
+    "pkg/mail/mailer.go": {
+      "upstreamPath": "pkg/mail/mailer.go",
+      "unmodified": true
+    },
+    "pkg/mail/mailer_container.go": {
+      "upstreamPath": "pkg/mail/mailer_container.go",
+      "unmodified": false
+    },
+    "pkg/mcp/add_transaction_tool_handler.go": {
+      "upstreamPath": "pkg/mcp/add_transaction_tool_handler.go",
+      "unmodified": false
+    },
+    "pkg/mcp/handler.go": {
+      "upstreamPath": "pkg/mcp/handler.go",
+      "unmodified": false
+    },
+    "pkg/mcp/mcp_container.go": {
+      "upstreamPath": "pkg/mcp/mcp_container.go",
+      "unmodified": false
+    },
+    "pkg/mcp/model_context_protocol.go": {
+      "upstreamPath": "pkg/mcp/model_context_protocol.go",
+      "unmodified": true
+    },
+    "pkg/mcp/query_all_accounts_balance_tool_handler.go": {
+      "upstreamPath": "pkg/mcp/query_all_accounts_balance_tool_handler.go",
+      "unmodified": false
+    },
+    "pkg/mcp/query_all_accounts_tool_handler.go": {
+      "upstreamPath": "pkg/mcp/query_all_accounts_tool_handler.go",
+      "unmodified": false
+    },
+    "pkg/mcp/query_all_transaction_categories_tool_handler.go": {
+      "upstreamPath": "pkg/mcp/query_all_transaction_categories_tool_handler.go",
+      "unmodified": false
+    },
+    "pkg/mcp/query_all_transaction_tags_tool_handler.go": {
+      "upstreamPath": "pkg/mcp/query_all_transaction_tags_tool_handler.go",
+      "unmodified": false
+    },
+    "pkg/mcp/query_latest_exchange_rates_tool_handler.go": {
+      "upstreamPath": "pkg/mcp/query_latest_exchange_rates_tool_handler.go",
+      "unmodified": false
+    },
+    "pkg/mcp/query_transactions_tool_handler.go": {
+      "upstreamPath": "pkg/mcp/query_transactions_tool_handler.go",
+      "unmodified": false
+    },
+    "pkg/middlewares/amap_api_proxy_auth_cookie.go": {
+      "upstreamPath": "pkg/middlewares/amap_api_proxy_auth_cookie.go",
+      "unmodified": false
+    },
+    "pkg/middlewares/api_token_ip_limit.go": {
+      "upstreamPath": "pkg/middlewares/api_token_ip_limit.go",
+      "unmodified": false
+    },
+    "pkg/middlewares/authorization.go": {
+      "upstreamPath": "pkg/middlewares/authorization.go",
+      "unmodified": false
+    },
+    "pkg/middlewares/mcp_server_ip_limit.go": {
+      "upstreamPath": "pkg/middlewares/mcp_server_ip_limit.go",
+      "unmodified": false
+    },
+    "pkg/middlewares/recovery.go": {
+      "upstreamPath": "pkg/middlewares/recovery.go",
+      "unmodified": false
+    },
+    "pkg/middlewares/request_id.go": {
+      "upstreamPath": "pkg/middlewares/request_id.go",
+      "unmodified": false
+    },
+    "pkg/middlewares/request_log.go": {
+      "upstreamPath": "pkg/middlewares/request_log.go",
+      "unmodified": false
+    },
+    "pkg/models/account.go": {
+      "upstreamPath": "pkg/models/account.go",
+      "unmodified": true
+    },
+    "pkg/models/account_test.go": {
+      "upstreamPath": "pkg/models/account_test.go",
+      "unmodified": true
+    },
+    "pkg/models/auth_response.go": {
+      "upstreamPath": "pkg/models/auth_response.go",
+      "unmodified": true
+    },
+    "pkg/models/data_management.go": {
+      "upstreamPath": "pkg/models/data_management.go",
+      "unmodified": false
+    },
+    "pkg/models/exchange_rate.go": {
+      "upstreamPath": "pkg/models/exchange_rate.go",
+      "unmodified": false
+    },
+    "pkg/models/exchange_rate_test.go": {
+      "upstreamPath": "pkg/models/exchange_rate_test.go",
+      "unmodified": true
+    },
+    "pkg/models/explorer.go": {
+      "upstreamPath": "pkg/models/explorer.go",
+      "unmodified": true
+    },
+    "pkg/models/explorer_test.go": {
+      "upstreamPath": "pkg/models/explorer_test.go",
+      "unmodified": true
+    },
+    "pkg/models/forget_password.go": {
+      "upstreamPath": "pkg/models/forget_password.go",
+      "unmodified": true
+    },
+    "pkg/models/imported_transaction.go": {
+      "upstreamPath": "pkg/models/imported_transaction.go",
+      "unmodified": false
+    },
+    "pkg/models/imported_transaction_test.go": {
+      "upstreamPath": "pkg/models/imported_transaction_test.go",
+      "unmodified": true
+    },
+    "pkg/models/oauth2.go": {
+      "upstreamPath": "pkg/models/oauth2.go",
+      "unmodified": true
+    },
+    "pkg/models/token_record.go": {
+      "upstreamPath": "pkg/models/token_record.go",
+      "unmodified": false
+    },
+    "pkg/models/token_record_test.go": {
+      "upstreamPath": "pkg/models/token_record_test.go",
+      "unmodified": false
+    },
+    "pkg/models/transaction.go": {
+      "upstreamPath": "pkg/models/transaction.go",
+      "unmodified": false
+    },
+    "pkg/models/transaction_category.go": {
+      "upstreamPath": "pkg/models/transaction_category.go",
+      "unmodified": true
+    },
+    "pkg/models/transaction_category_test.go": {
+      "upstreamPath": "pkg/models/transaction_category_test.go",
+      "unmodified": true
+    },
+    "pkg/models/transaction_picture_info.go": {
+      "upstreamPath": "pkg/models/transaction_picture_info.go",
+      "unmodified": true
+    },
+    "pkg/models/transaction_picture_info_test.go": {
+      "upstreamPath": "pkg/models/transaction_picture_info_test.go",
+      "unmodified": true
+    },
+    "pkg/models/transaction_tag.go": {
+      "upstreamPath": "pkg/models/transaction_tag.go",
+      "unmodified": true
+    },
+    "pkg/models/transaction_tag_group.go": {
+      "upstreamPath": "pkg/models/transaction_tag_group.go",
+      "unmodified": true
+    },
+    "pkg/models/transaction_tag_index.go": {
+      "upstreamPath": "pkg/models/transaction_tag_index.go",
+      "unmodified": true
+    },
+    "pkg/models/transaction_tag_index_test.go": {
+      "upstreamPath": "pkg/models/transaction_tag_index_test.go",
+      "unmodified": true
+    },
+    "pkg/models/transaction_tag_test.go": {
+      "upstreamPath": "pkg/models/transaction_tag_test.go",
+      "unmodified": true
+    },
+    "pkg/models/transaction_template.go": {
+      "upstreamPath": "pkg/models/transaction_template.go",
+      "unmodified": false
+    },
+    "pkg/models/transaction_template_test.go": {
+      "upstreamPath": "pkg/models/transaction_template_test.go",
+      "unmodified": true
+    },
+    "pkg/models/transaction_test.go": {
+      "upstreamPath": "pkg/models/transaction_test.go",
+      "unmodified": false
+    },
+    "pkg/models/two_factor.go": {
+      "upstreamPath": "pkg/models/two_factor.go",
+      "unmodified": true
+    },
+    "pkg/models/two_factor_recovery_code.go": {
+      "upstreamPath": "pkg/models/two_factor_recovery_code.go",
+      "unmodified": true
+    },
+    "pkg/models/user.go": {
+      "upstreamPath": "pkg/models/user.go",
+      "unmodified": false
+    },
+    "pkg/models/user_app_cloud_setting.go": {
+      "upstreamPath": "pkg/models/user_app_cloud_setting.go",
+      "unmodified": false
+    },
+    "pkg/models/user_external_auth.go": {
+      "upstreamPath": "pkg/models/user_external_auth.go",
+      "unmodified": false
+    },
+    "pkg/models/user_external_auth_test.go": {
+      "upstreamPath": "pkg/models/user_external_auth_test.go",
+      "unmodified": false
+    },
+    "pkg/models/user_test.go": {
+      "upstreamPath": "pkg/models/user_test.go",
+      "unmodified": false
+    },
+    "pkg/requestid/default_request_id_generator.go": {
+      "upstreamPath": "pkg/requestid/default_request_id_generator.go",
+      "unmodified": false
+    },
+    "pkg/requestid/default_request_id_generator_test.go": {
+      "upstreamPath": "pkg/requestid/default_request_id_generator_test.go",
+      "unmodified": false
+    },
+    "pkg/requestid/request_id_container.go": {
+      "upstreamPath": "pkg/requestid/request_id_container.go",
+      "unmodified": false
+    },
+    "pkg/requestid/request_id_generator.go": {
+      "upstreamPath": "pkg/requestid/request_id_generator.go",
+      "unmodified": true
+    },
+    "pkg/services/accounts.go": {
+      "upstreamPath": "pkg/services/accounts.go",
+      "unmodified": false
+    },
+    "pkg/services/accounts_test.go": {
+      "upstreamPath": "pkg/services/accounts_test.go",
+      "unmodified": false
+    },
+    "pkg/services/base.go": {
+      "upstreamPath": "pkg/services/base.go",
+      "unmodified": false
+    },
+    "pkg/services/explorer.go": {
+      "upstreamPath": "pkg/services/explorer.go",
+      "unmodified": false
+    },
+    "pkg/services/forget_passwords.go": {
+      "upstreamPath": "pkg/services/forget_passwords.go",
+      "unmodified": false
+    },
+    "pkg/services/tokens.go": {
+      "upstreamPath": "pkg/services/tokens.go",
+      "unmodified": false
+    },
+    "pkg/services/transaction_categories.go": {
+      "upstreamPath": "pkg/services/transaction_categories.go",
+      "unmodified": false
+    },
+    "pkg/services/transaction_categories_test.go": {
+      "upstreamPath": "pkg/services/transaction_categories_test.go",
+      "unmodified": false
+    },
+    "pkg/services/transaction_pictures.go": {
+      "upstreamPath": "pkg/services/transaction_pictures.go",
+      "unmodified": false
+    },
+    "pkg/services/transaction_tag_groups.go": {
+      "upstreamPath": "pkg/services/transaction_tag_groups.go",
+      "unmodified": false
+    },
+    "pkg/services/transaction_tags.go": {
+      "upstreamPath": "pkg/services/transaction_tags.go",
+      "unmodified": false
+    },
+    "pkg/services/transaction_tags_test.go": {
+      "upstreamPath": "pkg/services/transaction_tags_test.go",
+      "unmodified": false
+    },
+    "pkg/services/transaction_templates.go": {
+      "upstreamPath": "pkg/services/transaction_templates.go",
+      "unmodified": false
+    },
+    "pkg/services/transactions.go": {
+      "upstreamPath": "pkg/services/transactions.go",
+      "unmodified": false
+    },
+    "pkg/services/twofactor_authorizations.go": {
+      "upstreamPath": "pkg/services/twofactor_authorizations.go",
+      "unmodified": false
+    },
+    "pkg/services/user_app_cloud_settings.go": {
+      "upstreamPath": "pkg/services/user_app_cloud_settings.go",
+      "unmodified": false
+    },
+    "pkg/services/user_custom_exchange_rates.go": {
+      "upstreamPath": "pkg/services/user_custom_exchange_rates.go",
+      "unmodified": false
+    },
+    "pkg/services/user_external_auths.go": {
+      "upstreamPath": "pkg/services/user_external_auths.go",
+      "unmodified": false
+    },
+    "pkg/services/users.go": {
+      "upstreamPath": "pkg/services/users.go",
+      "unmodified": false
+    },
+    "pkg/settings/setting.go": {
+      "upstreamPath": "pkg/settings/setting.go",
+      "unmodified": false
+    },
+    "pkg/settings/setting_container.go": {
+      "upstreamPath": "pkg/settings/setting_container.go",
+      "unmodified": true
+    },
+    "pkg/storage/bytes_slice_object.go": {
+      "upstreamPath": "pkg/storage/bytes_slice_object.go",
+      "unmodified": true
+    },
+    "pkg/storage/local_filesystem_storage.go": {
+      "upstreamPath": "pkg/storage/local_filesystem_storage.go",
+      "unmodified": false
+    },
+    "pkg/storage/minio_storage.go": {
+      "upstreamPath": "pkg/storage/minio_storage.go",
+      "unmodified": false
+    },
+    "pkg/storage/object_in_storage.go": {
+      "upstreamPath": "pkg/storage/object_in_storage.go",
+      "unmodified": true
+    },
+    "pkg/storage/storage.go": {
+      "upstreamPath": "pkg/storage/storage.go",
+      "unmodified": false
+    },
+    "pkg/storage/storage_container.go": {
+      "upstreamPath": "pkg/storage/storage_container.go",
+      "unmodified": false
+    },
+    "pkg/storage/webdav_storage.go": {
+      "upstreamPath": "pkg/storage/webdav_storage.go",
+      "unmodified": false
+    },
+    "pkg/templates/known_template.go": {
+      "upstreamPath": "pkg/templates/known_template.go",
+      "unmodified": false
+    },
+    "pkg/templates/template_cache.go": {
+      "upstreamPath": "pkg/templates/template_cache.go",
+      "unmodified": false
+    },
+    "pkg/utils/api.go": {
+      "upstreamPath": "pkg/utils/api.go",
+      "unmodified": false
+    },
+    "pkg/utils/converter.go": {
+      "upstreamPath": "pkg/utils/converter.go",
+      "unmodified": false
+    },
+    "pkg/utils/converter_test.go": {
+      "upstreamPath": "pkg/utils/converter_test.go",
+      "unmodified": true
+    },
+    "pkg/utils/datetimes.go": {
+      "upstreamPath": "pkg/utils/datetimes.go",
+      "unmodified": false
+    },
+    "pkg/utils/datetimes_test.go": {
+      "upstreamPath": "pkg/utils/datetimes_test.go",
+      "unmodified": false
+    },
+    "pkg/utils/io.go": {
+      "upstreamPath": "pkg/utils/io.go",
+      "unmodified": false
+    },
+    "pkg/utils/io_test.go": {
+      "upstreamPath": "pkg/utils/io_test.go",
+      "unmodified": true
+    },
+    "pkg/utils/network.go": {
+      "upstreamPath": "pkg/utils/network.go",
+      "unmodified": false
+    },
+    "pkg/utils/numbers.go": {
+      "upstreamPath": "pkg/utils/numbers.go",
+      "unmodified": true
+    },
+    "pkg/utils/numbers_test.go": {
+      "upstreamPath": "pkg/utils/numbers_test.go",
+      "unmodified": true
+    },
+    "pkg/utils/object.go": {
+      "upstreamPath": "pkg/utils/object.go",
+      "unmodified": true
+    },
+    "pkg/utils/object_test.go": {
+      "upstreamPath": "pkg/utils/object_test.go",
+      "unmodified": false
+    },
+    "pkg/utils/slices.go": {
+      "upstreamPath": "pkg/utils/slices.go",
+      "unmodified": true
+    },
+    "pkg/utils/slices_test.go": {
+      "upstreamPath": "pkg/utils/slices_test.go",
+      "unmodified": true
+    },
+    "pkg/utils/strings.go": {
+      "upstreamPath": "pkg/utils/strings.go",
+      "unmodified": false
+    },
+    "pkg/utils/strings_test.go": {
+      "upstreamPath": "pkg/utils/strings_test.go",
+      "unmodified": false
+    },
+    "pkg/utils/validators.go": {
+      "upstreamPath": "pkg/utils/validators.go",
+      "unmodified": true
+    },
+    "pkg/utils/validators_test.go": {
+      "upstreamPath": "pkg/utils/validators_test.go",
+      "unmodified": true
+    },
+    "pkg/uuid/internal_generator.go": {
+      "upstreamPath": "pkg/uuid/internal_generator.go",
+      "unmodified": false
+    },
+    "pkg/uuid/internal_generator_test.go": {
+      "upstreamPath": "pkg/uuid/internal_generator_test.go",
+      "unmodified": false
+    },
+    "pkg/uuid/uuid_container.go": {
+      "upstreamPath": "pkg/uuid/uuid_container.go",
+      "unmodified": false
+    },
+    "pkg/uuid/uuid_generator.go": {
+      "upstreamPath": "pkg/uuid/uuid_generator.go",
+      "unmodified": true
+    },
+    "pkg/uuid/uuid_type.go": {
+      "upstreamPath": "pkg/uuid/uuid_type.go",
+      "unmodified": true
+    },
+    "pkg/validators/amount_filter.go": {
+      "upstreamPath": "pkg/validators/amount_filter.go",
+      "unmodified": false
+    },
+    "pkg/validators/amount_filter_test.go": {
+      "upstreamPath": "pkg/validators/amount_filter_test.go",
+      "unmodified": true
+    },
+    "pkg/validators/currency.go": {
+      "upstreamPath": "pkg/validators/currency.go",
+      "unmodified": true
+    },
+    "pkg/validators/currency_test.go": {
+      "upstreamPath": "pkg/validators/currency_test.go",
+      "unmodified": true
+    },
+    "pkg/validators/email.go": {
+      "upstreamPath": "pkg/validators/email.go",
+      "unmodified": false
+    },
+    "pkg/validators/email_test.go": {
+      "upstreamPath": "pkg/validators/email_test.go",
+      "unmodified": true
+    },
+    "pkg/validators/fiscal_year_start_date.go": {
+      "upstreamPath": "pkg/validators/fiscal_year_start_date.go",
+      "unmodified": false
+    },
+    "pkg/validators/fiscal_year_start_date_test.go": {
+      "upstreamPath": "pkg/validators/fiscal_year_start_date_test.go",
+      "unmodified": false
+    },
+    "pkg/validators/hex_rgb_color.go": {
+      "upstreamPath": "pkg/validators/hex_rgb_color.go",
+      "unmodified": false
+    },
+    "pkg/validators/hex_rgb_color_test.go": {
+      "upstreamPath": "pkg/validators/hex_rgb_color_test.go",
+      "unmodified": true
+    },
+    "pkg/validators/nickname.go": {
+      "upstreamPath": "pkg/validators/nickname.go",
+      "unmodified": false
+    },
+    "pkg/validators/nickname_test.go": {
+      "upstreamPath": "pkg/validators/nickname_test.go",
+      "unmodified": true
+    },
+    "pkg/validators/not_blank.go": {
+      "upstreamPath": "pkg/validators/not_blank.go",
+      "unmodified": true
+    },
+    "pkg/validators/not_blank_test.go": {
+      "upstreamPath": "pkg/validators/not_blank_test.go",
+      "unmodified": true
+    },
+    "pkg/validators/tag_filter.go": {
+      "upstreamPath": "pkg/validators/tag_filter.go",
+      "unmodified": false
+    },
+    "pkg/validators/tag_filter_test.go": {
+      "upstreamPath": "pkg/validators/tag_filter_test.go",
+      "unmodified": true
+    },
+    "pkg/validators/username.go": {
+      "upstreamPath": "pkg/validators/username.go",
+      "unmodified": false
+    },
+    "pkg/validators/username_test.go": {
+      "upstreamPath": "pkg/validators/username_test.go",
+      "unmodified": true
+    },
+    "scripts/build.bat": {
+      "upstreamPath": "build.bat",
+      "unmodified": false
+    },
+    "scripts/build.ps1": {
+      "upstreamPath": "build.ps1",
+      "unmodified": false
+    },
+    "scripts/build.sh": {
+      "upstreamPath": "build.sh",
+      "unmodified": false
+    },
+    "scripts/honeytools.ps1": {
+      "upstreamPath": "scripts/ebktools.ps1",
+      "unmodified": false
+    },
+    "scripts/honeytools.sh": {
+      "upstreamPath": "scripts/ebktools.sh",
+      "unmodified": false
+    },
+    "src/DesktopApp.vue": {
+      "upstreamPath": "src/DesktopApp.vue",
+      "unmodified": false
+    },
+    "src/components/base/AccountBalanceTrendsChartBase.ts": {
+      "upstreamPath": "src/components/base/AccountBalanceTrendsChartBase.ts",
+      "unmodified": true
+    },
+    "src/components/base/CommonNumberInputBase.ts": {
+      "upstreamPath": "src/components/base/CommonNumberInputBase.ts",
+      "unmodified": true
+    },
+    "src/components/base/DateRangeSelectionBase.ts": {
+      "upstreamPath": "src/components/base/DateRangeSelectionBase.ts",
+      "unmodified": true
+    },
+    "src/components/base/DateTimeSelectionBase.ts": {
+      "upstreamPath": "src/components/base/DateTimeSelectionBase.ts",
+      "unmodified": true
+    },
+    "src/components/base/FiscalYearStartSelectionBase.ts": {
+      "upstreamPath": "src/components/base/FiscalYearStartSelectionBase.ts",
+      "unmodified": true
+    },
+    "src/components/base/ItemIconBase.ts": {
+      "upstreamPath": "src/components/base/ItemIconBase.ts",
+      "unmodified": false
+    },
+    "src/components/base/LanguageSelectBase.ts": {
+      "upstreamPath": "src/components/base/LanguageSelectBase.ts",
+      "unmodified": true
+    },
+    "src/components/base/MonthRangeSelectionBase.ts": {
+      "upstreamPath": "src/components/base/MonthRangeSelectionBase.ts",
+      "unmodified": true
+    },
+    "src/components/base/MonthlyTrendsChartBase.ts": {
+      "upstreamPath": "src/components/base/MonthlyTrendsChartBase.ts",
+      "unmodified": true
+    },
+    "src/components/base/NumberInputBase.ts": {
+      "upstreamPath": "src/components/base/NumberInputBase.ts",
+      "unmodified": true
+    },
+    "src/components/base/PieChartBase.ts": {
+      "upstreamPath": "src/components/base/PieChartBase.ts",
+      "unmodified": true
+    },
+    "src/components/base/ScheduleFrequencySelectionBase.ts": {
+      "upstreamPath": "src/components/base/ScheduleFrequencySelectionBase.ts",
+      "unmodified": true
+    },
+    "src/components/base/TransactionTagSelectionBase.ts": {
+      "upstreamPath": "src/components/base/TransactionTagSelectionBase.ts",
+      "unmodified": true
+    },
+    "src/components/base/TrendsChartBase.ts": {
+      "upstreamPath": "src/components/base/TrendsChartBase.ts",
+      "unmodified": true
+    },
+    "src/components/base/TwoColumnListItemSelectionBase.ts": {
+      "upstreamPath": "src/components/base/TwoColumnListItemSelectionBase.ts",
+      "unmodified": true
+    },
+    "src/components/base/TwoLevelItemSelectionBase.ts": {
+      "upstreamPath": "src/components/base/TwoLevelItemSelectionBase.ts",
+      "unmodified": true
+    },
+    "src/components/common/DateTimePicker.vue": {
+      "upstreamPath": "src/components/common/DateTimePicker.vue",
+      "unmodified": true
+    },
+    "src/components/common/MapView.vue": {
+      "upstreamPath": "src/components/common/MapView.vue",
+      "unmodified": true
+    },
+    "src/components/common/MonthPicker.vue": {
+      "upstreamPath": "src/components/common/MonthPicker.vue",
+      "unmodified": true
+    },
+    "src/components/common/PinCodeInput.vue": {
+      "upstreamPath": "src/components/common/PinCodeInput.vue",
+      "unmodified": false
+    },
+    "src/components/common/TransactionCalendar.vue": {
+      "upstreamPath": "src/components/common/TransactionCalendar.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/AccountAndCategorySankeyChart.vue": {
+      "upstreamPath": "src/components/desktop/AccountAndCategorySankeyChart.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/AccountBalanceTrendsChart.vue": {
+      "upstreamPath": "src/components/desktop/AccountBalanceTrendsChart.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/AmountInput.vue": {
+      "upstreamPath": "src/components/desktop/AmountInput.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/AmountInputDialog.vue": {
+      "upstreamPath": "src/components/desktop/AmountInputDialog.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/AxisChart.vue": {
+      "upstreamPath": "src/components/desktop/AxisChart.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/BtnVerticalGroup.vue": {
+      "upstreamPath": "src/components/desktop/BtnVerticalGroup.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/ColorSelect.vue": {
+      "upstreamPath": "src/components/desktop/ColorSelect.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/ConfirmDialog.vue": {
+      "upstreamPath": "src/components/desktop/ConfirmDialog.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/CurrencySelect.vue": {
+      "upstreamPath": "src/components/desktop/CurrencySelect.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/DateRangeSelectionDialog.vue": {
+      "upstreamPath": "src/components/desktop/DateRangeSelectionDialog.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/DateSelect.vue": {
+      "upstreamPath": "src/components/desktop/DateSelect.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/DateTimeSelect.vue": {
+      "upstreamPath": "src/components/desktop/DateTimeSelect.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/FiscalYearStartSelect.vue": {
+      "upstreamPath": "src/components/desktop/FiscalYearStartSelect.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/IconSelect.vue": {
+      "upstreamPath": "src/components/desktop/IconSelect.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/ItemIcon.vue": {
+      "upstreamPath": "src/components/desktop/ItemIcon.vue",
+      "unmodified": false
+    },
+    "src/components/desktop/LanguageSelect.vue": {
+      "upstreamPath": "src/components/desktop/LanguageSelect.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/LanguageSelectButton.vue": {
+      "upstreamPath": "src/components/desktop/LanguageSelectButton.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/MonthRangeSelectionDialog.vue": {
+      "upstreamPath": "src/components/desktop/MonthRangeSelectionDialog.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/MonthSelectionDialog.vue": {
+      "upstreamPath": "src/components/desktop/MonthSelectionDialog.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/NumberInput.vue": {
+      "upstreamPath": "src/components/desktop/NumberInput.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/PaginationButtons.vue": {
+      "upstreamPath": "src/components/desktop/PaginationButtons.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/PieChart.vue": {
+      "upstreamPath": "src/components/desktop/PieChart.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/RadarChart.vue": {
+      "upstreamPath": "src/components/desktop/RadarChart.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/RenameDialog.vue": {
+      "upstreamPath": "src/components/desktop/RenameDialog.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/ScheduleFrequencySelect.vue": {
+      "upstreamPath": "src/components/desktop/ScheduleFrequencySelect.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/SnackBar.vue": {
+      "upstreamPath": "src/components/desktop/SnackBar.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/StepsBar.vue": {
+      "upstreamPath": "src/components/desktop/StepsBar.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/TransactionTagAutoComplete.vue": {
+      "upstreamPath": "src/components/desktop/TransactionTagAutoComplete.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/TrendsChart.vue": {
+      "upstreamPath": "src/components/desktop/TrendsChart.vue",
+      "unmodified": true
+    },
+    "src/components/desktop/TwoColumnSelect.vue": {
+      "upstreamPath": "src/components/desktop/TwoColumnSelect.vue",
+      "unmodified": true
+    },
+    "src/consts/api.ts": {
+      "upstreamPath": "src/consts/api.ts",
+      "unmodified": false
+    },
+    "src/consts/asset.ts": {
+      "upstreamPath": "src/consts/asset.ts",
+      "unmodified": false
+    },
+    "src/consts/category.ts": {
+      "upstreamPath": "src/consts/category.ts",
+      "unmodified": true
+    },
+    "src/consts/color.ts": {
+      "upstreamPath": "src/consts/color.ts",
+      "unmodified": true
+    },
+    "src/consts/currency.ts": {
+      "upstreamPath": "src/consts/currency.ts",
+      "unmodified": true
+    },
+    "src/consts/exchange_rate.ts": {
+      "upstreamPath": "src/consts/exchange_rate.ts",
+      "unmodified": true
+    },
+    "src/consts/file.ts": {
+      "upstreamPath": "src/consts/file.ts",
+      "unmodified": false
+    },
+    "src/consts/icon.ts": {
+      "upstreamPath": "src/consts/icon.ts",
+      "unmodified": true
+    },
+    "src/consts/import_transaction.ts": {
+      "upstreamPath": "src/consts/import_transaction.ts",
+      "unmodified": false
+    },
+    "src/consts/map.ts": {
+      "upstreamPath": "src/consts/map.ts",
+      "unmodified": true
+    },
+    "src/consts/numeral.ts": {
+      "upstreamPath": "src/consts/numeral.ts",
+      "unmodified": true
+    },
+    "src/consts/oauth2.ts": {
+      "upstreamPath": "src/consts/oauth2.ts",
+      "unmodified": true
+    },
+    "src/consts/tag.ts": {
+      "upstreamPath": "src/consts/tag.ts",
+      "unmodified": true
+    },
+    "src/consts/timezone.ts": {
+      "upstreamPath": "src/consts/timezone.ts",
+      "unmodified": true
+    },
+    "src/consts/transaction.ts": {
+      "upstreamPath": "src/consts/transaction.ts",
+      "unmodified": true
+    },
+    "src/core/account.ts": {
+      "upstreamPath": "src/core/account.ts",
+      "unmodified": true
+    },
+    "src/core/api.ts": {
+      "upstreamPath": "src/core/api.ts",
+      "unmodified": true
+    },
+    "src/core/base.ts": {
+      "upstreamPath": "src/core/base.ts",
+      "unmodified": true
+    },
+    "src/core/calendar.ts": {
+      "upstreamPath": "src/core/calendar.ts",
+      "unmodified": false
+    },
+    "src/core/category.ts": {
+      "upstreamPath": "src/core/category.ts",
+      "unmodified": true
+    },
+    "src/core/color.ts": {
+      "upstreamPath": "src/core/color.ts",
+      "unmodified": true
+    },
+    "src/core/coordinate.ts": {
+      "upstreamPath": "src/core/coordinate.ts",
+      "unmodified": true
+    },
+    "src/core/currency.ts": {
+      "upstreamPath": "src/core/currency.ts",
+      "unmodified": true
+    },
+    "src/core/datetime.ts": {
+      "upstreamPath": "src/core/datetime.ts",
+      "unmodified": false
+    },
+    "src/core/explorer.ts": {
+      "upstreamPath": "src/core/explorer.ts",
+      "unmodified": true
+    },
+    "src/core/file.ts": {
+      "upstreamPath": "src/core/file.ts",
+      "unmodified": true
+    },
+    "src/core/fiscalyear.ts": {
+      "upstreamPath": "src/core/fiscalyear.ts",
+      "unmodified": true
+    },
+    "src/core/font.ts": {
+      "upstreamPath": "src/core/font.ts",
+      "unmodified": true
+    },
+    "src/core/icon.ts": {
+      "upstreamPath": "src/core/icon.ts",
+      "unmodified": true
+    },
+    "src/core/import_transaction.ts": {
+      "upstreamPath": "src/core/import_transaction.ts",
+      "unmodified": false
+    },
+    "src/core/numeral.ts": {
+      "upstreamPath": "src/core/numeral.ts",
+      "unmodified": true
+    },
+    "src/core/setting.ts": {
+      "upstreamPath": "src/core/setting.ts",
+      "unmodified": false
+    },
+    "src/core/statistics.ts": {
+      "upstreamPath": "src/core/statistics.ts",
+      "unmodified": true
+    },
+    "src/core/template.ts": {
+      "upstreamPath": "src/core/template.ts",
+      "unmodified": true
+    },
+    "src/core/text.ts": {
+      "upstreamPath": "src/core/text.ts",
+      "unmodified": true
+    },
+    "src/core/theme.ts": {
+      "upstreamPath": "src/core/theme.ts",
+      "unmodified": true
+    },
+    "src/core/timezone.ts": {
+      "upstreamPath": "src/core/timezone.ts",
+      "unmodified": true
+    },
+    "src/core/transaction.ts": {
+      "upstreamPath": "src/core/transaction.ts",
+      "unmodified": true
+    },
+    "src/core/version.ts": {
+      "upstreamPath": "src/core/version.ts",
+      "unmodified": true
+    },
+    "src/desktop-main.ts": {
+      "upstreamPath": "src/desktop-main.ts",
+      "unmodified": false
+    },
+    "src/directives/desktop/textfieldAutoWidth.ts": {
+      "upstreamPath": "src/directives/desktop/textfieldAutoWidth.ts",
+      "unmodified": true
+    },
+    "src/global.d.ts": {
+      "upstreamPath": "src/global.d.ts",
+      "unmodified": false
+    },
+    "src/icons/desktop/extend_mdi_icons.ts": {
+      "upstreamPath": "src/icons/desktop/extend_mdi_icons.ts",
+      "unmodified": true
+    },
+    "src/lib/__tests__/fiscal_year.ts": {
+      "upstreamPath": "src/lib/__tests__/fiscal_year.ts",
+      "unmodified": true
+    },
+    "src/lib/account.ts": {
+      "upstreamPath": "src/lib/account.ts",
+      "unmodified": true
+    },
+    "src/lib/category.ts": {
+      "upstreamPath": "src/lib/category.ts",
+      "unmodified": true
+    },
+    "src/lib/color.ts": {
+      "upstreamPath": "src/lib/color.ts",
+      "unmodified": true
+    },
+    "src/lib/common.ts": {
+      "upstreamPath": "src/lib/common.ts",
+      "unmodified": true
+    },
+    "src/lib/coordinate.ts": {
+      "upstreamPath": "src/lib/coordinate.ts",
+      "unmodified": true
+    },
+    "src/lib/currency.ts": {
+      "upstreamPath": "src/lib/currency.ts",
+      "unmodified": true
+    },
+    "src/lib/datetime.ts": {
+      "upstreamPath": "src/lib/datetime.ts",
+      "unmodified": false
+    },
+    "src/lib/evaluator.ts": {
+      "upstreamPath": "src/lib/evaluator.ts",
+      "unmodified": true
+    },
+    "src/lib/file.ts": {
+      "upstreamPath": "src/lib/file.ts",
+      "unmodified": true
+    },
+    "src/lib/icon.ts": {
+      "upstreamPath": "src/lib/icon.ts",
+      "unmodified": true
+    },
+    "src/lib/licenses.ts": {
+      "upstreamPath": "src/lib/licenses.ts",
+      "unmodified": false
+    },
+    "src/lib/logger.ts": {
+      "upstreamPath": "src/lib/logger.ts",
+      "unmodified": false
+    },
+    "src/lib/map/amap.ts": {
+      "upstreamPath": "src/lib/map/amap.ts",
+      "unmodified": true
+    },
+    "src/lib/map/baidumap.ts": {
+      "upstreamPath": "src/lib/map/baidumap.ts",
+      "unmodified": true
+    },
+    "src/lib/map/base.ts": {
+      "upstreamPath": "src/lib/map/base.ts",
+      "unmodified": true
+    },
+    "src/lib/map/googlemap.ts": {
+      "upstreamPath": "src/lib/map/googlemap.ts",
+      "unmodified": true
+    },
+    "src/lib/map/index.ts": {
+      "upstreamPath": "src/lib/map/index.ts",
+      "unmodified": true
+    },
+    "src/lib/map/leaflet.ts": {
+      "upstreamPath": "src/lib/map/leaflet.ts",
+      "unmodified": true
+    },
+    "src/lib/misc.ts": {
+      "upstreamPath": "src/lib/misc.ts",
+      "unmodified": false
+    },
+    "src/lib/numeral.ts": {
+      "upstreamPath": "src/lib/numeral.ts",
+      "unmodified": true
+    },
+    "src/lib/server_settings.ts": {
+      "upstreamPath": "src/lib/server_settings.ts",
+      "unmodified": false
+    },
+    "src/lib/services.ts": {
+      "upstreamPath": "src/lib/services.ts",
+      "unmodified": false
+    },
+    "src/lib/session.ts": {
+      "upstreamPath": "src/lib/session.ts",
+      "unmodified": true
+    },
+    "src/lib/settings.ts": {
+      "upstreamPath": "src/lib/settings.ts",
+      "unmodified": false
+    },
+    "src/lib/statistics.ts": {
+      "upstreamPath": "src/lib/statistics.ts",
+      "unmodified": true
+    },
+    "src/lib/tag.ts": {
+      "upstreamPath": "src/lib/tag.ts",
+      "unmodified": true
+    },
+    "src/lib/template.ts": {
+      "upstreamPath": "src/lib/template.ts",
+      "unmodified": true
+    },
+    "src/lib/transaction.ts": {
+      "upstreamPath": "src/lib/transaction.ts",
+      "unmodified": true
+    },
+    "src/lib/ui/common.ts": {
+      "upstreamPath": "src/lib/ui/common.ts",
+      "unmodified": false
+    },
+    "src/lib/ui/desktop.ts": {
+      "upstreamPath": "src/lib/ui/desktop.ts",
+      "unmodified": true
+    },
+    "src/lib/userstate.ts": {
+      "upstreamPath": "src/lib/userstate.ts",
+      "unmodified": false
+    },
+    "src/lib/version.ts": {
+      "upstreamPath": "src/lib/version.ts",
+      "unmodified": false
+    },
+    "src/lib/web.ts": {
+      "upstreamPath": "src/lib/web.ts",
+      "unmodified": false
+    },
+    "src/lib/webauthn.ts": {
+      "upstreamPath": "src/lib/webauthn.ts",
+      "unmodified": true
+    },
+    "src/locales/helpers.ts": {
+      "upstreamPath": "src/locales/helpers.ts",
+      "unmodified": false
+    },
+    "src/locales/index.ts": {
+      "upstreamPath": "src/locales/index.ts",
+      "unmodified": false
+    },
+    "src/models/account.ts": {
+      "upstreamPath": "src/models/account.ts",
+      "unmodified": true
+    },
+    "src/models/auth_response.ts": {
+      "upstreamPath": "src/models/auth_response.ts",
+      "unmodified": true
+    },
+    "src/models/data_management.ts": {
+      "upstreamPath": "src/models/data_management.ts",
+      "unmodified": false
+    },
+    "src/models/exchange_rate.ts": {
+      "upstreamPath": "src/models/exchange_rate.ts",
+      "unmodified": true
+    },
+    "src/models/explorer.ts": {
+      "upstreamPath": "src/models/explorer.ts",
+      "unmodified": true
+    },
+    "src/models/forget_password.ts": {
+      "upstreamPath": "src/models/forget_password.ts",
+      "unmodified": true
+    },
+    "src/models/imported_transaction.ts": {
+      "upstreamPath": "src/models/imported_transaction.ts",
+      "unmodified": false
+    },
+    "src/models/oauth2.ts": {
+      "upstreamPath": "src/models/oauth2.ts",
+      "unmodified": true
+    },
+    "src/models/token.ts": {
+      "upstreamPath": "src/models/token.ts",
+      "unmodified": true
+    },
+    "src/models/transaction.ts": {
+      "upstreamPath": "src/models/transaction.ts",
+      "unmodified": false
+    },
+    "src/models/transaction_category.ts": {
+      "upstreamPath": "src/models/transaction_category.ts",
+      "unmodified": true
+    },
+    "src/models/transaction_picture_info.ts": {
+      "upstreamPath": "src/models/transaction_picture_info.ts",
+      "unmodified": true
+    },
+    "src/models/transaction_tag.ts": {
+      "upstreamPath": "src/models/transaction_tag.ts",
+      "unmodified": true
+    },
+    "src/models/transaction_tag_group.ts": {
+      "upstreamPath": "src/models/transaction_tag_group.ts",
+      "unmodified": true
+    },
+    "src/models/transaction_template.ts": {
+      "upstreamPath": "src/models/transaction_template.ts",
+      "unmodified": true
+    },
+    "src/models/two_factor.ts": {
+      "upstreamPath": "src/models/two_factor.ts",
+      "unmodified": true
+    },
+    "src/models/user.ts": {
+      "upstreamPath": "src/models/user.ts",
+      "unmodified": true
+    },
+    "src/models/user_app_cloud_setting.ts": {
+      "upstreamPath": "src/models/user_app_cloud_setting.ts",
+      "unmodified": true
+    },
+    "src/models/user_external_auth.ts": {
+      "upstreamPath": "src/models/user_external_auth.ts",
+      "unmodified": true
+    },
+    "src/router/desktop.ts": {
+      "upstreamPath": "src/router/desktop.ts",
+      "unmodified": false
+    },
+    "src/stores/account.ts": {
+      "upstreamPath": "src/stores/account.ts",
+      "unmodified": true
+    },
+    "src/stores/desktopPage.ts": {
+      "upstreamPath": "src/stores/desktopPage.ts",
+      "unmodified": false
+    },
+    "src/stores/exchangeRates.ts": {
+      "upstreamPath": "src/stores/exchangeRates.ts",
+      "unmodified": false
+    },
+    "src/stores/explorer.ts": {
+      "upstreamPath": "src/stores/explorer.ts",
+      "unmodified": true
+    },
+    "src/stores/index.ts": {
+      "upstreamPath": "src/stores/index.ts",
+      "unmodified": false
+    },
+    "src/stores/overview.ts": {
+      "upstreamPath": "src/stores/overview.ts",
+      "unmodified": true
+    },
+    "src/stores/setting.ts": {
+      "upstreamPath": "src/stores/setting.ts",
+      "unmodified": false
+    },
+    "src/stores/statistics.ts": {
+      "upstreamPath": "src/stores/statistics.ts",
+      "unmodified": true
+    },
+    "src/stores/system.ts": {
+      "upstreamPath": "src/stores/system.ts",
+      "unmodified": false
+    },
+    "src/stores/token.ts": {
+      "upstreamPath": "src/stores/token.ts",
+      "unmodified": true
+    },
+    "src/stores/transaction.ts": {
+      "upstreamPath": "src/stores/transaction.ts",
+      "unmodified": false
+    },
+    "src/stores/transactionCategory.ts": {
+      "upstreamPath": "src/stores/transactionCategory.ts",
+      "unmodified": true
+    },
+    "src/stores/transactionTag.ts": {
+      "upstreamPath": "src/stores/transactionTag.ts",
+      "unmodified": true
+    },
+    "src/stores/transactionTemplate.ts": {
+      "upstreamPath": "src/stores/transactionTemplate.ts",
+      "unmodified": true
+    },
+    "src/stores/twoFactorAuth.ts": {
+      "upstreamPath": "src/stores/twoFactorAuth.ts",
+      "unmodified": true
+    },
+    "src/stores/user.ts": {
+      "upstreamPath": "src/stores/user.ts",
+      "unmodified": false
+    },
+    "src/stores/userExternalAuth.ts": {
+      "upstreamPath": "src/stores/userExternalAuth.ts",
+      "unmodified": true
+    },
+    "src/views/base/AboutPageBase.ts": {
+      "upstreamPath": "src/views/base/AboutPageBase.ts",
+      "unmodified": false
+    },
+    "src/views/base/ExchangeRatesPageBase.ts": {
+      "upstreamPath": "src/views/base/ExchangeRatesPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/HomePageBase.ts": {
+      "upstreamPath": "src/views/base/HomePageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/LoginPageBase.ts": {
+      "upstreamPath": "src/views/base/LoginPageBase.ts",
+      "unmodified": false
+    },
+    "src/views/base/SignupPageBase.ts": {
+      "upstreamPath": "src/views/base/SignupPageBase.ts",
+      "unmodified": false
+    },
+    "src/views/base/UnlockPageBase.ts": {
+      "upstreamPath": "src/views/base/UnlockPageBase.ts",
+      "unmodified": false
+    },
+    "src/views/base/accounts/AccountEditPageBase.ts": {
+      "upstreamPath": "src/views/base/accounts/AccountEditPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/accounts/AccountListPageBase.ts": {
+      "upstreamPath": "src/views/base/accounts/AccountListPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/accounts/MoveAllTransactionsPageBase.ts": {
+      "upstreamPath": "src/views/base/accounts/MoveAllTransactionsPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/accounts/ReconciliationStatementPageBase.ts": {
+      "upstreamPath": "src/views/base/accounts/ReconciliationStatementPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/categories/CategoryEditPageBase.ts": {
+      "upstreamPath": "src/views/base/categories/CategoryEditPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/categories/CategoryListPageBase.ts": {
+      "upstreamPath": "src/views/base/categories/CategoryListPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/settings/AccountCategoryDisplayOrderSettingsPageBase.ts": {
+      "upstreamPath": "src/views/base/settings/AccountCategoryDisplayOrderSettingsPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/settings/AccountFilterSettingPageBase.ts": {
+      "upstreamPath": "src/views/base/settings/AccountFilterSettingPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/settings/AppCloudSyncPageBase.ts": {
+      "upstreamPath": "src/views/base/settings/AppCloudSyncPageBase.ts",
+      "unmodified": false
+    },
+    "src/views/base/settings/AppLockPageBase.ts": {
+      "upstreamPath": "src/views/base/settings/AppLockPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/settings/AppSettingsPageBase.ts": {
+      "upstreamPath": "src/views/base/settings/AppSettingsPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/settings/CategoryFilterSettingPageBase.ts": {
+      "upstreamPath": "src/views/base/settings/CategoryFilterSettingPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/settings/TransactionTagFilterSettingPageBase.ts": {
+      "upstreamPath": "src/views/base/settings/TransactionTagFilterSettingPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/statistics/StatisticsSettingPageBase.ts": {
+      "upstreamPath": "src/views/base/statistics/StatisticsSettingPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/statistics/StatisticsTransactionPageBase.ts": {
+      "upstreamPath": "src/views/base/statistics/StatisticsTransactionPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/tags/TagListPageBase.ts": {
+      "upstreamPath": "src/views/base/tags/TagListPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/transactions/TransactionEditPageBase.ts": {
+      "upstreamPath": "src/views/base/transactions/TransactionEditPageBase.ts",
+      "unmodified": false
+    },
+    "src/views/base/transactions/TransactionListPageBase.ts": {
+      "upstreamPath": "src/views/base/transactions/TransactionListPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/users/DataManagementPageBase.ts": {
+      "upstreamPath": "src/views/base/users/DataManagementPageBase.ts",
+      "unmodified": true
+    },
+    "src/views/base/users/UserProfilePageBase.ts": {
+      "upstreamPath": "src/views/base/users/UserProfilePageBase.ts",
+      "unmodified": true
+    },
+    "src/views/desktop/AboutPage.vue": {
+      "upstreamPath": "src/views/desktop/AboutPage.vue",
+      "unmodified": false
+    },
+    "src/views/desktop/HomePage.vue": {
+      "upstreamPath": "src/views/desktop/HomePage.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/MainLayout.vue": {
+      "upstreamPath": "src/views/desktop/MainLayout.vue",
+      "unmodified": false
+    },
+    "src/views/desktop/UnlockPage.vue": {
+      "upstreamPath": "src/views/desktop/UnlockPage.vue",
+      "unmodified": false
+    },
+    "src/views/desktop/VerifyEmailPage.vue": {
+      "upstreamPath": "src/views/desktop/VerifyEmailPage.vue",
+      "unmodified": false
+    },
+    "src/views/desktop/accounts/ListPage.vue": {
+      "upstreamPath": "src/views/desktop/accounts/ListPage.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/accounts/list/dialogs/ClearAllTransactionsDialog.vue": {
+      "upstreamPath": "src/views/desktop/accounts/list/dialogs/ClearAllTransactionsDialog.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/accounts/list/dialogs/EditDialog.vue": {
+      "upstreamPath": "src/views/desktop/accounts/list/dialogs/EditDialog.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/accounts/list/dialogs/MoveAllTransactionsDialog.vue": {
+      "upstreamPath": "src/views/desktop/accounts/list/dialogs/MoveAllTransactionsDialog.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/accounts/list/dialogs/ReconciliationStatementDialog.vue": {
+      "upstreamPath": "src/views/desktop/accounts/list/dialogs/ReconciliationStatementDialog.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/app/AppSettingsPage.vue": {
+      "upstreamPath": "src/views/desktop/app/AppSettingsPage.vue",
+      "unmodified": false
+    },
+    "src/views/desktop/app/settings/dialogs/AccountCategoryDisplayOrderDialog.vue": {
+      "upstreamPath": "src/views/desktop/app/settings/dialogs/AccountCategoryDisplayOrderDialog.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/app/settings/tabs/AppBasicSettingTab.vue": {
+      "upstreamPath": "src/views/desktop/app/settings/tabs/AppBasicSettingTab.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/app/settings/tabs/AppLockSettingTab.vue": {
+      "upstreamPath": "src/views/desktop/app/settings/tabs/AppLockSettingTab.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/app/settings/tabs/AppStatisticsSettingTab.vue": {
+      "upstreamPath": "src/views/desktop/app/settings/tabs/AppStatisticsSettingTab.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/categories/ListPage.vue": {
+      "upstreamPath": "src/views/desktop/categories/ListPage.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/categories/list/dialogs/EditDialog.vue": {
+      "upstreamPath": "src/views/desktop/categories/list/dialogs/EditDialog.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/categories/list/dialogs/PresetDialog.vue": {
+      "upstreamPath": "src/views/desktop/categories/list/dialogs/PresetDialog.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/common/cards/AccountFilterSettingsCard.vue": {
+      "upstreamPath": "src/views/desktop/common/cards/AccountFilterSettingsCard.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/common/cards/CategoryFilterSettingsCard.vue": {
+      "upstreamPath": "src/views/desktop/common/cards/CategoryFilterSettingsCard.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/common/cards/TransactionTagFilterSettingsCard.vue": {
+      "upstreamPath": "src/views/desktop/common/cards/TransactionTagFilterSettingsCard.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/exchangerates/ListPage.vue": {
+      "upstreamPath": "src/views/desktop/exchangerates/ListPage.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/exchangerates/list/dialogs/UpdateDialog.vue": {
+      "upstreamPath": "src/views/desktop/exchangerates/list/dialogs/UpdateDialog.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/insights/ExplorerPage.vue": {
+      "upstreamPath": "src/views/desktop/insights/ExplorerPage.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/insights/dialogs/ExplorerChangeDisplayOrderDialog.vue": {
+      "upstreamPath": "src/views/desktop/insights/dialogs/ExplorerChangeDisplayOrderDialog.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/insights/tabs/ExplorerChartTab.vue": {
+      "upstreamPath": "src/views/desktop/insights/tabs/ExplorerChartTab.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/insights/tabs/ExplorerDataTableTab.vue": {
+      "upstreamPath": "src/views/desktop/insights/tabs/ExplorerDataTableTab.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/insights/tabs/ExplorerQueryTab.vue": {
+      "upstreamPath": "src/views/desktop/insights/tabs/ExplorerQueryTab.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/overview/cards/IncomeExpenseOverviewCard.vue": {
+      "upstreamPath": "src/views/desktop/overview/cards/IncomeExpenseOverviewCard.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/overview/cards/MonthlyIncomeAndExpenseCard.vue": {
+      "upstreamPath": "src/views/desktop/overview/cards/MonthlyIncomeAndExpenseCard.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/statistics/TransactionPage.vue": {
+      "upstreamPath": "src/views/desktop/statistics/TransactionPage.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/statistics/transaction/dialogs/ExportDialog.vue": {
+      "upstreamPath": "src/views/desktop/statistics/transaction/dialogs/ExportDialog.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/tags/ListPage.vue": {
+      "upstreamPath": "src/views/desktop/tags/ListPage.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/tags/dialog/TagGroupChangeDisplayOrderDialog.vue": {
+      "upstreamPath": "src/views/desktop/tags/dialog/TagGroupChangeDisplayOrderDialog.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/templates/ListPage.vue": {
+      "upstreamPath": "src/views/desktop/templates/ListPage.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/transactions/ListPage.vue": {
+      "upstreamPath": "src/views/desktop/transactions/ListPage.vue",
+      "unmodified": false
+    },
+    "src/views/desktop/transactions/import/ImportDialog.vue": {
+      "upstreamPath": "src/views/desktop/transactions/import/ImportDialog.vue",
+      "unmodified": false
+    },
+    "src/views/desktop/transactions/import/dialogs/BatchCreateDialog.vue": {
+      "upstreamPath": "src/views/desktop/transactions/import/dialogs/BatchCreateDialog.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/transactions/import/dialogs/BatchReplaceAllTypesDialog.vue": {
+      "upstreamPath": "src/views/desktop/transactions/import/dialogs/BatchReplaceAllTypesDialog.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/transactions/import/dialogs/BatchReplaceDialog.vue": {
+      "upstreamPath": "src/views/desktop/transactions/import/dialogs/BatchReplaceDialog.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/transactions/import/tabs/ImportTransactionCheckDataTab.vue": {
+      "upstreamPath": "src/views/desktop/transactions/import/tabs/ImportTransactionCheckDataTab.vue",
+      "unmodified": false
+    },
+    "src/views/desktop/transactions/import/tabs/ImportTransactionDefineColumnTab.vue": {
+      "upstreamPath": "src/views/desktop/transactions/import/tabs/ImportTransactionDefineColumnTab.vue",
+      "unmodified": false
+    },
+    "src/views/desktop/transactions/import/tabs/ImportTransactionExecuteCustomScriptTab.vue": {
+      "upstreamPath": "src/views/desktop/transactions/import/tabs/ImportTransactionExecuteCustomScriptTab.vue",
+      "unmodified": false
+    },
+    "src/views/desktop/transactions/list/dialogs/EditDialog.vue": {
+      "upstreamPath": "src/views/desktop/transactions/list/dialogs/EditDialog.vue",
+      "unmodified": false
+    },
+    "src/views/desktop/user/UserSettingsPage.vue": {
+      "upstreamPath": "src/views/desktop/user/UserSettingsPage.vue",
+      "unmodified": false
+    },
+    "src/views/desktop/user/settings/dialogs/UnlinkThirdPartyLoginDialog.vue": {
+      "upstreamPath": "src/views/desktop/user/settings/dialogs/UnlinkThirdPartyLoginDialog.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/user/settings/dialogs/UserGenerateTokenDialog.vue": {
+      "upstreamPath": "src/views/desktop/user/settings/dialogs/UserGenerateTokenDialog.vue",
+      "unmodified": false
+    },
+    "src/views/desktop/user/settings/tabs/UserBasicSettingTab.vue": {
+      "upstreamPath": "src/views/desktop/user/settings/tabs/UserBasicSettingTab.vue",
+      "unmodified": false
+    },
+    "src/views/desktop/user/settings/tabs/UserDataManagementSettingTab.vue": {
+      "upstreamPath": "src/views/desktop/user/settings/tabs/UserDataManagementSettingTab.vue",
+      "unmodified": false
+    },
+    "src/views/desktop/user/settings/tabs/UserSecuritySettingTab.vue": {
+      "upstreamPath": "src/views/desktop/user/settings/tabs/UserSecuritySettingTab.vue",
+      "unmodified": true
+    },
+    "src/views/desktop/user/settings/tabs/UserTwoFactorAuthSettingTab.vue": {
+      "upstreamPath": "src/views/desktop/user/settings/tabs/UserTwoFactorAuthSettingTab.vue",
+      "unmodified": true
+    },
+    "src/vue-shim.d.ts": {
+      "upstreamPath": "src/vue-shim.d.ts",
+      "unmodified": true
+    },
+    "vite.config.ts": {
+      "upstreamPath": "vite.config.ts",
+      "unmodified": false
+    }
+  }
+}

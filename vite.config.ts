@@ -1,4 +1,5 @@
-// SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC
+// SPDX-FileCopyrightText: 2020-2026 MaysWind (i@mayswind.net)
+// SPDX-FileCopyrightText: 2026 Honey Badger Universe LLC (modifications)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import fs from 'fs';
@@ -26,7 +27,7 @@ const PUBLIC_DIR = resolve(__dirname, './public');
 const BUILD_DIR = resolve(__dirname, './dist',);
 
 export default defineConfig(() => {
-    const licenseContent = fs.readFileSync('./LICENSE', { encoding: 'utf-8' });
+    const licenseContent = fs.readFileSync('./LICENSE', { encoding: 'utf-8' }) + '\n\n' + fs.readFileSync('./NOTICE', { encoding: 'utf-8' });
     const buildUnixTime = process.env['buildUnixTime'] || '';
 
     const options: UserConfig = {

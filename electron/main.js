@@ -5,6 +5,7 @@ const { app, BrowserWindow, dialog, protocol, shell, net: electronNet, session, 
 const path = require('path');
 
 const { adoptLegacyConfigFile, migrateLegacyUserDataDir } = require('./userDataLayout.js');
+const { shouldAutoUpdate } = require('./updatePolicy.js');
 const fs = require('fs');
 const fsPromises = fs.promises;
 const { spawn } = require('child_process');
@@ -375,7 +376,10 @@ function createTray() {
                   },
                   { type: 'separator' }
               ]
-            : []),
+            : [
+                  { label: 'View Releases…', click: () => shell.openExternal('https://github.com/HoneyBadgerUniverseLLC/Honey_Ledger/releases/latest') },
+                  { type: 'separator' }
+              ]),
         {
             label: 'Quit',
             click: () => {
@@ -442,17 +446,11 @@ function showNotification(title, body) {
 /**
  * Check GitHub releases in the background and install a downloaded update on
  * quit. Only the AppImage build can replace itself: .deb packages are updated
- * by the system package manager, and macOS self-update requires a signed and
- * notarized bundle, which this project does not ship yet.
+ * by the system package manager. Windows and macOS use explicit manual
+ * downloads until a verified signed update feed is qualified.
  */
 function setupAutoUpdate() {
-    if (!app.isPackaged || process.env.HONEY_DISABLE_UPDATE_CHECK === '1' || process.env.RATEL_DISABLE_UPDATE_CHECK === '1') {
-        return null;
-    }
-
-    const isAppImage = process.platform === 'linux' && !!process.env.APPIMAGE;
-
-    if (!isAppImage && process.platform !== 'win32') {
+    if (!shouldAutoUpdate({ isPackaged: app.isPackaged, platform: process.platform, env: process.env })) {
         console.log('[Honey Ledger] Auto-update is not available for this installation type');
         return null;
     }
@@ -682,10 +680,9 @@ app.whenReady().then(async () => {
     // Register the custom protocol handler
     registerProtocol();
 
-    // Start the Go backend on the chosen port
-    startBackend(backendPort);
-
     try {
+        // Preparing an existing data directory may refuse an unsafe migration.
+        startBackend(backendPort);
         await waitForBackend(backendPort);
         console.log('[Honey Ledger] Backend is ready');
 
@@ -729,6 +726,7 @@ app.whenReady().then(async () => {
         buildApplicationMenu();
     } catch (err) {
         console.error('[Honey Ledger] Backend failed to start:', err);
+        dialog.showErrorBox('Honey Ledger could not start', err.message || String(err));
         app.quit();
     }
 });

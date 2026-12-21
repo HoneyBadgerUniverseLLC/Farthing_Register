@@ -1,4 +1,5 @@
-// SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC
+// SPDX-FileCopyrightText: 2020-2026 MaysWind (i@mayswind.net)
+// SPDX-FileCopyrightText: 2026 Honey Badger Universe LLC (modifications)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package api
@@ -48,7 +49,7 @@ func (a *ServerSettingsApi) ServerSettingsJavascriptHandler(c *core.WebContext) 
 	a.appendBooleanSetting(builder, "s", config.EnableScheduledTransaction)
 	a.appendBooleanSetting(builder, "e", config.EnableDataExport)
 	a.appendBooleanSetting(builder, "i", config.EnableDataImport)
-	a.appendBooleanSetting(builder, "b", config.EnableBackup)
+	a.appendBooleanSetting(builder, "b", config.EnableBackup && !config.EnableUserRegister)
 
 	if config.EnableDesktopAutoLogin {
 		a.appendBooleanSetting(builder, "dal", config.EnableDesktopAutoLogin)
