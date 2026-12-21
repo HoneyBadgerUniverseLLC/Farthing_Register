@@ -171,12 +171,20 @@ if(platform==='darwin'){
   const sandbox=find(path.join(unpack,'squashfs-root'),i=>i.isFile()&&i.name==='chrome-sandbox');
   if(sandbox){cmd('sudo',['chown','root:root',sandbox]);cmd('sudo',['chmod','4755',sandbox]);}
   await qualify(executable,'appimage-extracted');
-  const deb=path.join(root,'deb');fs.mkdirSync(deb);
-  cmd('dpkg-deb',['-x',pick('.deb'),deb]);
-  const binary=find(deb,(i,p)=>i.isFile()&&i.name==='honey-ledger'&&p.includes('/opt/'));
-  assert(binary,'Missing deb installed program');
-  const debSandbox=find(deb,i=>i.isFile()&&i.name==='chrome-sandbox');
-  if(debSandbox){cmd('sudo',['chown','root:root',debSandbox]);cmd('sudo',['chmod','4755',debSandbox]);}
-  await qualify(binary,'deb-extracted');
+  // Test a real Debian installation on the disposable GitHub-hosted runner only.
+  assert.equal(process.env.GITHUB_ACTIONS,'true','Never install into an engineering host');
+  const debPackage=pick('.deb');
+  cmd('sudo',['apt-get','install','-y',debPackage]);
+  const packageName=execFileSync('dpkg-deb',['--field',debPackage,'Package'],{encoding:'utf8'}).trim();
+  const installed=execFileSync('dpkg-query',['-L',packageName],{encoding:'utf8'}).split(/\r?\n/);
+  const desktopEntry=installed.find(p=>p.endsWith('.desktop')&&p.startsWith('/usr/share/applications/'));
+  assert(desktopEntry,'Installed package did not register desktop launcher');
+  const execLine=fs.readFileSync(desktopEntry,'utf8').split(/\r?\n/).find(line=>line.startsWith('Exec='));
+  const match=execLine?.match(/^Exec=(?:"([^"]+)"|(\S+))/);
+  assert(match,'Could not resolve installed desktop entry executable');
+  let binary=match[1]||match[2];
+  if(!path.isAbsolute(binary)) binary=installed.find(p=>p.startsWith('/opt/')&&path.basename(p)===binary&&!p.includes('/resources/'));
+  assert(binary&&binary.startsWith('/opt/')&&!binary.includes('/resources/')&&fs.existsSync(binary),'Installed desktop entry must resolve to the Electron executable, not its backend');
+  await qualify(binary,'deb-installed');
 }else throw Error('Unsupported host');
 
