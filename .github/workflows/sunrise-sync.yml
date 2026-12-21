@@ -34,6 +34,7 @@ jobs:
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
           if [[ "$sha" == "$(cat apps/sunrise.upstream)" ]]; then
             scripts/sync-sunrise.sh verify
+            echo "SunRise snapshot $sha is already current; no promotion needed."
             exit 0
           fi
           # A change is eligible only after the exact upstream main commit passes CI.
@@ -72,4 +73,5 @@ jobs:
           [[ "$(git rev-parse origin/main)" == "$base" ]] || { echo "Main advanced; retry on next schedule."; exit 0; }
           [[ "$(git ls-remote "https://github.com/$upstream.git" refs/heads/main | cut -f1)" == "$sha" ]] || { echo "Upstream advanced; retry on next schedule."; exit 0; }
           git push origin "HEAD:refs/heads/main"
-          git push origin --delete "$branch"
+          # Repository rules retain qualification branches as audit evidence.
+          printf '::notice title=SunRise promotion::Promoted %s (upstream %s) to main; retained qualification branch %s.\n' "$candidate" "$sha" "$branch"
