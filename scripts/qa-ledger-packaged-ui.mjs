@@ -84,7 +84,7 @@ async function qualify(binary, label) {
     };
     let ui;
     for(let i=0;i<30;i++){
-      ui=await evaluate("({title:document.title,text:document.body.innerText.trim(),controls:[...document.querySelectorAll('input,button,a,[role=button]')].filter(x=>x.getBoundingClientRect().width>0&&x.getBoundingClientRect().height>0).length,ready:document.readyState})");
+      ui=await evaluate("({title:document.title,text:(document.body?.innerText||'').trim(),controls:[...document.querySelectorAll('input,button,a,[role=button]')].filter(x=>x.getBoundingClientRect().width>0&&x.getBoundingClientRect().height>0).length,ready:document.readyState})");
       if(ui.ready==='complete' && ui.text.length>=12 && ui.controls>0) break;
       await delay(1000);
     }
@@ -102,7 +102,7 @@ async function qualify(binary, label) {
     }
     const clicked=await evaluate("(()=>{const a=[...document.querySelectorAll('a[href]')].find(e=>e.getAttribute('href').includes('/account/list')&&e.getBoundingClientRect().width>0);if(!a)return false;a.click();return true})()");
     assert(clicked,'Visible Accounts navigation link');
-    await until("location.hash.includes('/account/list') && document.body.innerText.includes('Account List')",'Account List view did not open');
+    await until("location.hash.includes('/account/list') && (document.body?.innerText||'').includes('Account List')",'Account List view did not open');
     const clickedAdd=await evaluate("(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.innerText.trim()==='Add'&&!e.disabled&&e.getBoundingClientRect().width>0);if(!b)return false;b.click();return true})()");
     assert(clickedAdd,'Visible Account List Add button');
     const nameField="[...document.querySelectorAll('input')].find(e=>e.placeholder==='Your account name'&&e.getBoundingClientRect().width>0)";
@@ -113,9 +113,9 @@ async function qualify(binary, label) {
     const buttonExpr="(()=>{const input="+nameField+";const dialog=input?.closest('[role=dialog]')||input?.closest('.v-card');return [...(dialog?.querySelectorAll('button')||[])].find(e=>e.innerText.trim()==='Add'&&!e.disabled)})()";
     await until("!!("+buttonExpr+")",'Account form never became valid');
     assert(await evaluate("(()=>{const b="+buttonExpr+";if(!b)return false;b.click();return true})()"),'Submit synthetic account');
-    await until("document.body.innerText.includes('QA Synthetic Ledger 232') && !("+nameField+")",'Saved synthetic account not visible');
+    await until("(document.body?.innerText||'').includes('QA Synthetic Ledger 232') && !("+nameField+")",'Saved synthetic account not visible');
     await api.send('Page.reload');
-    await until("document.body.innerText.includes('QA Synthetic Ledger 232')",'Synthetic account did not survive renderer reload');
+    await until("(document.body?.innerText||'').includes('QA Synthetic Ledger 232')",'Synthetic account did not survive renderer reload');
     const input=true;
     const shot=await api.send('Page.captureScreenshot',{format:'png'});
     fs.writeFileSync(path.join(evidence,label+'.png'),Buffer.from(shot.data,'base64'));
