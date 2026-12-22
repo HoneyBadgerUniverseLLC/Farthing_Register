@@ -57,6 +57,10 @@ export interface TransferView {
 }
 
 export interface SplitView {
+  parentHandle: string
+  sourceHandle: string
+  sourceAmount: string
+  currency: string
   date: string
   account: string
   category: string
@@ -77,6 +81,7 @@ export interface FindingView {
 
 export interface DiagnosticsView {
   CorruptRows: number
+  RowAliases: number
   UnresolvedRows: number
   CorruptDefinitions: number
   UnknownCatalogEntries: number

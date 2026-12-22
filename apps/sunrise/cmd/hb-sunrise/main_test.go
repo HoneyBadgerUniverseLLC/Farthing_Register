@@ -234,7 +234,7 @@ func TestRunPrintsValidationReport(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	assert.Equal(t, 0, run([]string{"-validate", "-dry-run", input}, strings.NewReader(""), &stdout, &stderr))
-	assert.Contains(t, stdout.String(), "Validation: 1 confirmed")
+	assert.Contains(t, stdout.String(), "Validation: 0 confirmed")
 	assert.Contains(t, stdout.String(), "duplicate_transaction")
 }
 

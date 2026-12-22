@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"encoding/csv"
 	"encoding/json"
+	"io"
 	"strings"
 	"testing"
 	"time"
@@ -225,4 +226,24 @@ func TestRegistryListsEveryWriter(t *testing.T) {
 
 	err := Write("pdf", &out, "test", sampleData())
 	assert.Error(t, err)
+}
+
+func TestQIFPreservesKnownCrossCurrencyReceivingAmount(t *testing.T) {
+	data := sampleData()
+	data.Transactions[2].TransferCurrency = "EUR"
+	data.Transactions[2].TransferAmount = 9160
+	var out bytes.Buffer
+	require.NoError(t, WriteQIF(&out, data))
+	assert.Contains(t, out.String(), "T-100.00\nL[Savings]")
+	assert.Contains(t, out.String(), "T91.60\nL[Checking]")
+}
+
+func TestCompatibilityExportsRejectUnresolvedCrossCurrencyAmount(t *testing.T) {
+	data := sampleData()
+	data.Transactions[2].TransferCurrency = "EUR"
+	for _, writer := range []func(io.Writer, *msmoney.ExtractedData) error{WriteQIF, WriteHoneyLedgerCSV} {
+		var out bytes.Buffer
+		require.ErrorContains(t, writer(&out, data), "unresolved cross-currency")
+		assert.Empty(t, out.String(), "reject before emitting any rows")
+	}
 }

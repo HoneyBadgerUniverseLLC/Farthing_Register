@@ -44,3 +44,7 @@ export function ExportFiltered(arg1,arg2,arg3,arg4) {
 export function SetPrivateSession(arg1) {
   return window['go']['main']['App']['SetPrivateSession'](arg1);
 }
+
+export function AnonymousDiagnostic(arg1) {
+  return window['go']['main']['App']['AnonymousDiagnostic'](arg1);
+}

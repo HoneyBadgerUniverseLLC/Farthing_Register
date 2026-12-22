@@ -308,12 +308,17 @@ func TestEachRowFollowsRelocatedRows(t *testing.T) {
 
 	pointer := make([]byte, 4)
 	putU32(pointer, 0, 3<<8) // page 3, row 0
-	slot := packRow(1, []byte{0x01}, pointer, nil)
-	data := buildDataPage(1, [][]byte{slot})
+	data := buildDataPage(1, [][]byte{pointer})
 	start, _ := readU16(data, rowStartTable)
 	putU16(data, rowStartTable, start|rowLookupFlag)
 
-	pages = append(pages, data, overflow)
+	// A second pointer to the same row is an alias, not a second payment.
+	alias := buildDataPage(1, [][]byte{pointer})
+	offset, _ := readU16(alias, rowStartTable)
+	putU16(alias, rowStartTable, offset|rowLookupFlag)
+	// A distinct physical row that happens to contain identical bytes is real evidence.
+	distinct := buildDataPage(1, [][]byte{packRow(1, []byte{0x01}, []byte{42, 0, 0, 0}, nil)})
+	pages = append(pages, data, overflow, alias, distinct)
 	database, err := Open(buildDatabaseFromPages(pages...))
 	require.NoError(t, err)
 
@@ -321,6 +326,8 @@ func TestEachRowFollowsRelocatedRows(t *testing.T) {
 	require.NoError(t, err)
 
 	var amounts []int64
+	diagnostics := &Diagnostics{}
+	database.SetDiagnostics(diagnostics)
 
 	err = database.EachRow(context.Background(), definition, func(fields []Field) error {
 		amount, ok := database.Int(fields[0])
@@ -332,7 +339,9 @@ func TestEachRowFollowsRelocatedRows(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	assert.Equal(t, []int64{42}, amounts)
+	assert.Equal(t, []int64{42, 42}, amounts)
+	assert.Equal(t, 2, diagnostics.RowAliases)
+	assert.Zero(t, diagnostics.UnresolvedRows)
 }
 
 func TestValueDecoding(t *testing.T) {
@@ -727,4 +736,38 @@ func TestCatalogPageIsNotCorruptAndCorruptDefinitionsCountOnce(t *testing.T) {
 	assert.Equal(t, 1, diagnostics.CorruptDefinitions)
 	assert.Len(t, diagnostics.DefinitionSamples, 1)
 	assert.Equal(t, 3, diagnostics.DefinitionSamples[0].Page)
+}
+
+func TestRelocationChainsAndInvalidTargets(t *testing.T) {
+	pointerPage := func(owner, page int) []byte {
+		pointer := make([]byte, 4)
+		putU32(pointer, 0, uint32(page<<8))
+		data := buildDataPage(owner, [][]byte{pointer})
+		offset, _ := readU16(data, rowStartTable)
+		putU16(data, rowStartTable, offset|rowLookupFlag)
+		return data
+	}
+	pages := definitionPages(1, 2, []testColumn{{name: "amount", kind: ColumnTypeLongInt, fixed: true, offset: 0, size: 4}})
+	payload := buildDataPage(1, [][]byte{packRow(1, []byte{1}, []byte{42, 0, 0, 0}, nil)})
+	off, _ := readU16(payload, rowStartTable)
+	putU16(payload, rowStartTable, off|rowDeletedFlag)
+	otherTable := buildDataPage(9, [][]byte{packRow(1, []byte{1}, []byte{99, 0, 0, 0}, nil)})
+	// 2 -> 3 -> 4; 5 -> 5 cycle; 6 -> 7 cross-table.
+	pages = append(pages, pointerPage(1, 3), pointerPage(1, 4), payload, pointerPage(1, 5), pointerPage(1, 7), otherTable)
+	database, err := Open(buildDatabaseFromPages(pages...))
+	require.NoError(t, err)
+	definition, err := database.Definition(1)
+	require.NoError(t, err)
+	diagnostics := &Diagnostics{}
+	database.SetDiagnostics(diagnostics)
+	var values []int64
+	require.NoError(t, database.EachRow(context.Background(), definition, func(fields []Field) error {
+		value, ok := database.Int(fields[0])
+		require.True(t, ok)
+		values = append(values, value)
+		return nil
+	}))
+	assert.Equal(t, []int64{42}, values)
+	assert.Equal(t, 1, diagnostics.RowAliases)
+	assert.Equal(t, 2, diagnostics.UnresolvedRows)
 }

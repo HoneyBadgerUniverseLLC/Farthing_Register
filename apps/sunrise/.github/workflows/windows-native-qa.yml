@@ -1,0 +1,150 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Native Windows qualification
+on:
+  push:
+    branches: [qa/windows-arm64-x64-20261222]
+permissions:
+  contents: read
+jobs:
+  native:
+    name: Windows ${{ matrix.goarch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-11-arm
+            goarch: arm64
+            nodearch: arm64
+            machine: 43620
+          - runner: windows-latest
+            goarch: amd64
+            nodearch: x64
+            machine: 34404
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GOARCH: ${{ matrix.goarch }}
+      GOOS: windows
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.5'
+          architecture: ${{ matrix.nodearch }}
+          cache: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          architecture: ${{ matrix.nodearch }}
+      - name: Verify native runner and toolchains
+        env:
+          EXPECTED_NODE: ${{ matrix.nodearch }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $osArch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
+          if ($osArch -ne $env:EXPECTED_NODE) { throw "Wrong native operating system: $osArch" }
+          $hostArch = go env GOHOSTARCH
+          if ($hostArch -ne $env:GOARCH) { throw "Wrong Go host architecture: $hostArch" }
+          $nodeArch = node -p 'process.arch'
+          if ($nodeArch -ne $env:EXPECTED_NODE) { throw "Wrong Node architecture: $nodeArch" }
+          go version
+          node --version
+      - name: CLI tests and native build
+        env:
+          PE_MACHINE: ${{ matrix.machine }}
+          CGO_ENABLED: '0'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          go vet ./...
+          go test -count=1 -v ./...
+          $binary = Join-Path $env:RUNNER_TEMP 'hb-sunrise.exe'
+          go build -trimpath -o $binary ./cmd/hb-sunrise
+          .\scripts\assert-pe-machine.ps1 -Path $binary -Machine $env:PE_MACHINE
+          $version = & $binary -version
+          if (($version -join ' ') -ne 'HB SunRise dev') { throw 'Unexpected CLI product identity' }
+          Write-Host $version
+      - name: Frontend tests and build
+        working-directory: desktop
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm --prefix frontend ci --no-audit --no-fund
+          node --experimental-strip-types --test frontend/tests/ledger.test.mjs
+          npm --prefix frontend run build
+      - name: Verify and stage pinned portable NSIS
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $package = Join-Path $env:RUNNER_TEMP 'nsis-package.zip'
+          $stage = Join-Path $env:RUNNER_TEMP 'nsis-package'
+          Invoke-WebRequest 'https://community.chocolatey.org/api/v2/package/nsis.portable/3.13.0' -OutFile $package
+          Expand-Archive -LiteralPath $package -DestinationPath $stage
+          $archive = Join-Path $stage 'tools/nsis-3.13.zip'
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne 'BA63DFFC4410EE89193E1CB5A41989991BD77C61068DA17E3156D136B7B0B3D8') { throw 'NSIS archive hash mismatch' }
+          $destination = Join-Path $env:RUNNER_TEMP 'verified-nsis'
+          Expand-Archive -LiteralPath $archive -DestinationPath $destination
+          $bin = Join-Path $destination 'nsis-3.13'
+          $version = & (Join-Path $bin 'makensis.exe') /VERSION
+          if (($version -join ' ').Trim() -ne 'v3.13') { throw 'Unexpected NSIS version' }
+          $bin >> $env:GITHUB_PATH
+      - name: Wails native desktop build and tests
+        working-directory: desktop
+        env:
+          PE_MACHINE: ${{ matrix.machine }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          # Use the reviewed bindings: generation changes decimal strings into JS numbers.
+          go vet ./...
+          go test -count=1 -v ./...
+          go run github.com/wailsapp/wails/v2/cmd/wails@v2.17.1 build -platform "windows/$env:GOARCH" -skipbindings -nsis -installscope user
+          ..\scripts\assert-pe-machine.ps1 -Path build/bin/hb-sunrise.exe -Machine $env:PE_MACHINE
+          Get-FileHash build/bin/hb-sunrise.exe
+          git diff --exit-code -- frontend/wailsjs/go/models.ts frontend/wailsjs/go/main/App.d.ts frontend/wailsjs/go/main/App.js build/appicon.png build/windows/info.json
+          $installers = @(Get-ChildItem build/bin -File -Filter '*-installer.exe')
+          if ($installers.Count -ne 1) { throw 'Expected one architecture-specific installer' }
+          foreach ($file in @((Get-Item build/bin/hb-sunrise.exe), $installers[0])) {
+            $file.VersionInfo | Format-List FileName,CompanyName,ProductName,ProductVersion,FileVersion,Language,LegalCopyright
+            if ($file.VersionInfo.CompanyName -cne 'Honey Badger Universe LLC') { throw "Wrong publisher metadata: $($file.Name)" }
+            if ($file.VersionInfo.ProductName -cne 'HB SunRise') { throw "Wrong product metadata: $($file.Name)" }
+            if ($file.VersionInfo.ProductVersion -notmatch '^1\.4\.0(\.0)?$') { throw "Wrong product version: $($file.Name)" }
+          }
+          Get-FileHash $installers[0].FullName
+      - name: Validate unsigned MSIX payload (synthetic identity)
+        env:
+          STORE_ARCH: ${{ matrix.nodearch }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          python --version
+          python -B -m unittest discover -s packaging/windows/msix -p test_stage.py -v
+          $sdkRoot = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Windows Kits\10\bin'
+          $sdkDirs = Get-ChildItem -LiteralPath $sdkRoot -Directory | Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' } | Sort-Object { [version]$_.Name } -Descending
+          $makeappx = $sdkDirs | ForEach-Object { Join-Path $_.FullName "$env:STORE_ARCH\makeappx.exe" } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+          if (!$makeappx) { throw "Native MakeAppx unavailable: $env:STORE_ARCH" }
+          if ((Get-AuthenticodeSignature -LiteralPath $makeappx).Status -ne 'Valid') { throw 'MakeAppx signature is invalid' }
+          Write-Host "Using SDK: $makeappx"
+          $payload = (Get-Item -LiteralPath 'desktop/build/bin/hb-sunrise.exe').FullName
+          $stage = Join-Path $env:RUNNER_TEMP 'qa-msix-stage'
+          $package = Join-Path $env:RUNNER_TEMP 'qa-unsigned.msix'
+          $unpacked = Join-Path $env:RUNNER_TEMP 'qa-msix-unpacked'
+          # These are synthetic manifest values, not actual Partner Center identity/version.
+          python -B packaging/windows/msix/stage.py --payload $payload --output $stage --arch $env:STORE_ARCH --identity-name 'HBU.QA.HBSunRise' --publisher 'CN=HBU QA Test Only' --publisher-display-name 'HBU QA Test Only' --version 1.0.0.0 --max-version-tested 10.0.26100.0
+          & $makeappx pack /d $stage /p $package
+          Get-FileHash -LiteralPath $package -Algorithm SHA256
+          & $makeappx unpack /p $package /d $unpacked
+          foreach ($file in (Get-ChildItem -LiteralPath $stage -Recurse -File)) {
+            $relative = [IO.Path]::GetRelativePath($stage, $file.FullName)
+            $copy = Join-Path $unpacked $relative
+            if (!(Test-Path -LiteralPath $copy -PathType Leaf)) { throw "Missing round-trip payload: $relative" }
+            if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $copy).Hash) { throw "Round-trip payload mismatch: $relative" }
+          }
+          Write-Host "Unsigned synthetic-identity MSIX round trip passed; no install/sign/publish."

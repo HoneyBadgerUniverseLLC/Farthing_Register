@@ -62,6 +62,10 @@ type ExtractedTransaction struct {
 	splitParent int64
 }
 
+// SplitParentHandle returns the source parent handle for a split fragment.
+// Zero means no parent is known. It is not an inferred grouping key.
+func (t ExtractedTransaction) SplitParentHandle() int64 { return t.splitParent }
+
 // SkippedBreakdown counts, by reason, the rows that cannot become a
 // transaction, so a skipped row is never just part of an opaque total. Every
 // field is a reason; Total is their sum.
@@ -74,6 +78,10 @@ type SkippedBreakdown struct {
 	Investments int
 	// NoAmount counts rows whose amount is zero, which move no money.
 	NoAmount int
+	// NoSourceHandle counts decoded rows without a usable transaction ID.
+	NoSourceHandle int
+	// UnreadableAmount counts missing/malformed amounts, distinct from true zero.
+	UnreadableAmount int
 	// NoAccountOrDate counts rows whose account or date is missing.
 	NoAccountOrDate int
 	// TransferReceivingSide counts the receiving rows of transfers; the
@@ -86,7 +94,7 @@ type SkippedBreakdown struct {
 
 // Total returns the number of rows that cannot become a transaction.
 func (s SkippedBreakdown) Total() int {
-	return s.SplitTotals + s.Investments + s.NoAmount + s.NoAccountOrDate +
+	return s.SplitTotals + s.Investments + s.NoAmount + s.NoAccountOrDate + s.NoSourceHandle + s.UnreadableAmount +
 		s.TransferReceivingSide + s.TransferWithoutAccount
 }
 
@@ -102,7 +110,9 @@ func (s SkippedBreakdown) Reasons() []string {
 	entries := []entry{
 		{s.SplitTotals, "1 split total", "%d split totals"},
 		{s.Investments, "1 investment row", "%d investment rows"},
-		{s.NoAmount, "1 row without an amount", "%d rows without an amount"},
+		{s.NoAmount, "1 row with zero amount", "%d rows with zero amount"},
+		{s.NoSourceHandle, "1 row without a source handle", "%d rows without source handles"},
+		{s.UnreadableAmount, "1 row with unreadable amount", "%d rows with unreadable amounts"},
 		{s.NoAccountOrDate, "1 row without an account or date", "%d rows without an account or date"},
 		{s.TransferReceivingSide, "1 receiving side of a transfer", "%d receiving sides of transfers"},
 		{s.TransferWithoutAccount, "1 transfer whose receiving account is unknown", "%d transfers whose receiving account is unknown"},
@@ -132,10 +142,11 @@ type ExtractedData struct {
 	// rows, definitions and catalog entries that could not be decoded. An
 	// empty report means everything that was found decoded cleanly.
 	Diagnostics ExtractedDiagnostics
-	// splitTotals and splitReferencesWithoutRows stay inside the engine so
+	// splitChecks and splitReferencesWithoutRows stay inside the engine so
 	// validation can check the file's split links against its rows.
-	splitTotals                map[int64]int64
+	splitChecks                map[int64]*splitIntegrityCheck
 	splitReferencesWithoutRows int
+	splitInvalidLinks          int
 }
 
 // ExtractedDiagnostics summarizes the decoding problems found while reading a
@@ -143,6 +154,7 @@ type ExtractedData struct {
 // problems found, for humans.
 type ExtractedDiagnostics struct {
 	CorruptRows           int
+	RowAliases            int
 	UnresolvedRows        int
 	CorruptDefinitions    int
 	UnknownCatalogEntries int
@@ -151,7 +163,7 @@ type ExtractedDiagnostics struct {
 
 // IsEmpty reports whether no decoding problem was found.
 func (d ExtractedDiagnostics) IsEmpty() bool {
-	return d.CorruptRows == 0 && d.UnresolvedRows == 0 && d.CorruptDefinitions == 0 && d.UnknownCatalogEntries == 0
+	return d.CorruptRows == 0 && d.UnresolvedRows == 0 && d.CorruptDefinitions == 0 && d.UnknownCatalogEntries == 0 && d.RowAliases == 0
 }
 
 // Summary returns a one line human-readable description of the decoding
@@ -161,8 +173,8 @@ func (d ExtractedDiagnostics) Summary() string {
 		return ""
 	}
 
-	return fmt.Sprintf("%d rows undecodable, %d rows unresolved, %d definitions undecodable, %d catalog entries unreadable",
-		d.CorruptRows, d.UnresolvedRows, d.CorruptDefinitions, d.UnknownCatalogEntries)
+	return fmt.Sprintf("%d rows undecodable, %d rows unresolved, %d definitions undecodable, %d catalog entries unreadable, %d repeated storage references suppressed",
+		d.CorruptRows, d.UnresolvedRows, d.CorruptDefinitions, d.UnknownCatalogEntries, d.RowAliases)
 }
 
 // Progress describes one step of an extraction, for a progress display.
@@ -218,8 +230,9 @@ func ExtractMicrosoftMoneyDataWithOptions(ctx Context, data []byte, options Extr
 		Transactions:               make([]ExtractedTransaction, 0, len(moneyData.Transactions)),
 		Skipped:                    moneyData.Skipped,
 		Diagnostics:                moneyData.Diagnostics,
-		splitTotals:                moneyData.SplitTotals,
+		splitChecks:                moneyData.SplitChecks,
 		splitReferencesWithoutRows: moneyData.SplitReferencesWithoutRows,
+		splitInvalidLinks:          moneyData.SplitInvalidLinks,
 	}
 
 	for _, account := range moneyData.Accounts {
