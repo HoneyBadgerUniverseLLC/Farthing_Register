@@ -10,6 +10,8 @@ Farthing Register opens supported Microsoft Money `.mny` files and `.mbf` backup
 
 [Downloads](https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/releases) | [Installation](docs/INSTALLATION.md) | [User guide](docs/USER_GUIDE.md)
 
+Historical releases may retain the Honey Ledger name and filenames. Install a release explicitly identified as Farthing Register for its separate desktop profile and update channel.
+
 ```sh
 ./run.sh
 ```
