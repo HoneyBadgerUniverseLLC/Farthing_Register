@@ -279,7 +279,7 @@ func TestTransactionReviewFindingsCarryDismissKeys(t *testing.T) {
 	duplicates := detectDuplicateTransactions(transactions, models.TransactionReviewDefaultOptions())
 
 	assert.Len(t, duplicates, 1)
-	assert.Equal(t, "1:3:1500", duplicates[0].Key, "account, type and amount identify the finding")
+	assert.Equal(t, transactionReviewDuplicateKey(1, models.TRANSACTION_DB_TYPE_EXPENSE, 1500, transactions), duplicates[0].Key, "exact group membership identifies the finding")
 	assert.Equal(t, models.TRANSACTION_DB_TYPE_EXPENSE, duplicates[0].Transactions[0].Type, "the type lets a finding open its transaction")
 }
 
@@ -292,7 +292,7 @@ func TestBuildTransactionReviewDropsDismissedFindings(t *testing.T) {
 	}
 
 	response := buildTransactionReview(transactions, 0, 0, models.TransactionReviewDefaultOptions(), map[string]bool{
-		models.TransactionReviewDismissalKindDuplicate + "\x00" + transactionReviewDuplicateKey(1, models.TRANSACTION_DB_TYPE_EXPENSE, 1500): true,
+		models.TransactionReviewDismissalKindDuplicate + "\x00" + transactionReviewDuplicateKey(1, models.TRANSACTION_DB_TYPE_EXPENSE, 1500, transactions[:2]): true,
 	})
 
 	assert.Len(t, response.Duplicates, 1, "only the dismissed group is hidden")
@@ -336,4 +336,27 @@ func TestTransactionReviewServiceIgnoresOutOfRangeThresholds(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, models.TransactionReviewUnusualZScoreThreshold, response.ZScoreThreshold, "an out of range value falls back to the default")
 	assert.Equal(t, int32(models.TransactionReviewDuplicateMaxBucketSize), response.DuplicateMaxBucket)
+}
+
+func TestDuplicateDismissalDoesNotHideSeparateSameAmountGroup(t *testing.T) {
+	rows := []*models.Transaction{
+		reviewTestTransaction(1, 0, models.TRANSACTION_DB_TYPE_EXPENSE, 1250, 1, 2, "Coffee"),
+		reviewTestTransaction(2, 1, models.TRANSACTION_DB_TYPE_EXPENSE, 1250, 1, 2, "Coffee"),
+		reviewTestTransaction(3, 30, models.TRANSACTION_DB_TYPE_EXPENSE, 1250, 1, 2, "Coffee"),
+		reviewTestTransaction(4, 31, models.TRANSACTION_DB_TYPE_EXPENSE, 1250, 1, 2, "Coffee"),
+	}
+	opts := models.TransactionReviewDefaultOptions()
+	groups := detectDuplicateTransactions(rows, opts)
+	if !assert.Len(t, groups, 2) {
+		return
+	}
+	assert.NotEqual(t, groups[0].Key, groups[1].Key)
+	response := buildTransactionReview(rows, 0, 0, opts, map[string]bool{models.TransactionReviewDismissalKindDuplicate + "\x00" + groups[0].Key: true})
+	if assert.Len(t, response.Duplicates, 1) {
+		assert.Equal(t, groups[1].Key, response.Duplicates[0].Key)
+	}
+	assert.Equal(t, int32(4), response.TotalTransactions)
+	oldKey := transactionReviewDuplicateKey(1, models.TRANSACTION_DB_TYPE_EXPENSE, 1250, rows[:2])
+	assert.Equal(t, oldKey, transactionReviewDuplicateKey(1, models.TRANSACTION_DB_TYPE_EXPENSE, 1250, []*models.Transaction{rows[1], rows[0]}))
+	assert.NotEqual(t, oldKey, transactionReviewDuplicateKey(1, models.TRANSACTION_DB_TYPE_EXPENSE, 1250, rows[:3]))
 }

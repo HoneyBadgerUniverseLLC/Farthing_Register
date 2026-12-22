@@ -4,10 +4,14 @@
 package services
 
 import (
+	"math"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
+	"github.com/James-HoneyBadger/honey-ledger/pkg/datastore"
+	"github.com/James-HoneyBadger/honey-ledger/pkg/errs"
 	"github.com/James-HoneyBadger/honey-ledger/pkg/models"
 )
 
@@ -52,7 +56,8 @@ func TestSummarizeSharedExpenses(t *testing.T) {
 		{TransactionId: 5, PersonName: "Carol", Currency: "USD", Amount: 700, Direction: models.SPLIT_DIRECTION_THEY_OWE_ME, CreatedUnixTime: 500},
 	}
 
-	summary := summarizeSharedExpenses(splits, nil, map[int64]bool{5: true})
+	summary, err := summarizeSharedExpenses(splits, nil, map[int64]bool{5: true})
+	assert.NoError(t, err)
 
 	assert.Len(t, summary, 3)
 
@@ -83,7 +88,8 @@ func TestSummarizeSharedExpensesNetsDirectionsAndSettlements(t *testing.T) {
 		{PersonName: "Priya", Currency: "USD", Amount: 1000, CreatedUnixTime: 300},
 	}
 
-	summary := summarizeSharedExpenses(splits, settlements, nil)
+	summary, err := summarizeSharedExpenses(splits, settlements, nil)
+	assert.NoError(t, err)
 
 	assert.Len(t, summary, 1)
 	assert.Equal(t, int64(5000), summary[0].OwedToMe)
@@ -102,7 +108,9 @@ func TestSummarizeSharedExpensesHidesSettledPeople(t *testing.T) {
 		{PersonName: "Sam", Currency: "USD", Amount: 3000},
 	}
 
-	assert.Empty(t, summarizeSharedExpenses(splits, settlements, nil), "a fully settled person needs no tracking")
+	summary, err := summarizeSharedExpenses(splits, settlements, nil)
+	assert.NoError(t, err)
+	assert.Empty(t, summary, "a fully settled person needs no tracking")
 }
 
 func TestSummarizeSharedExpensesKeepsDebtsOwedByUser(t *testing.T) {
@@ -110,14 +118,17 @@ func TestSummarizeSharedExpensesKeepsDebtsOwedByUser(t *testing.T) {
 		{TransactionId: 1, PersonName: "Ines", Currency: "USD", Amount: 4200, Direction: models.SPLIT_DIRECTION_I_OWE_THEM, CreatedUnixTime: 100},
 	}
 
-	summary := summarizeSharedExpenses(splits, nil, nil)
+	summary, err := summarizeSharedExpenses(splits, nil, nil)
+	assert.NoError(t, err)
 
 	assert.Len(t, summary, 1)
 	assert.Equal(t, int64(-4200), summary[0].Total, "negative means the user owes the person")
 }
 
 func TestSummarizeSharedExpensesWithoutSplits(t *testing.T) {
-	assert.Empty(t, summarizeSharedExpenses(nil, nil, nil))
+	summary, err := summarizeSharedExpenses(nil, nil, nil)
+	assert.NoError(t, err)
+	assert.Empty(t, summary)
 }
 
 func manySplitItems(count int) []models.TransactionSplitRequestItem {
@@ -157,4 +168,83 @@ func TestBuildSharedTransactionSubCondition(t *testing.T) {
 		assert.Empty(t, condition)
 		assert.Empty(t, params)
 	})
+}
+
+func TestSplitAmountsWithinTransactionExact(t *testing.T) {
+	cases := []struct {
+		cost    int64
+		amounts []int64
+		want    bool
+	}{
+		{100, []int64{50, 50}, true},
+		{100, []int64{50, 51}, false},
+		{-100, []int64{100}, true},
+		{100, []int64{math.MaxInt64, math.MaxInt64}, false},
+		{math.MinInt64, []int64{math.MaxInt64, 1}, true},
+		{math.MinInt64, []int64{math.MaxInt64, 2}, false},
+		{9007199254740993, []int64{9007199254740993}, true},
+		{100, []int64{-1}, false},
+	}
+	for _, c := range cases {
+		rows := make([]models.TransactionSplitRequestItem, 0, len(c.amounts))
+		for _, a := range c.amounts {
+			rows = append(rows, models.TransactionSplitRequestItem{Amount: a})
+		}
+		assert.Equal(t, c.want, splitAmountsWithinTransaction(c.cost, rows), "%+v", c)
+	}
+}
+
+func TestSharedExpenseExactSummaryRejectsUnsafeTotals(t *testing.T) {
+	splits := []*models.TransactionSplit{
+		{PersonName: "A", Currency: "USD", Amount: math.MaxInt64, Direction: models.SPLIT_DIRECTION_THEY_OWE_ME},
+		{PersonName: "A", Currency: "USD", Amount: 1, Direction: models.SPLIT_DIRECTION_THEY_OWE_ME},
+	}
+	summary, err := summarizeSharedExpenses(splits, nil, nil)
+	assert.ErrorIs(t, err, errs.ErrSharedExpenseTotalOutOfRange)
+	assert.Nil(t, summary)
+	// Exact signed settlements cancel even when an intermediate exceeds int64.
+	settlements := []*models.SharedExpenseSettlement{
+		{PersonName: "A", Currency: "USD", Amount: math.MaxInt64},
+		{PersonName: "A", Currency: "USD", Amount: 1},
+		{PersonName: "A", Currency: "USD", Amount: math.MinInt64},
+	}
+	summary, err = summarizeSharedExpenses(nil, settlements, nil)
+	assert.NoError(t, err)
+	assert.Empty(t, summary)
+}
+func TestSharedExpenseParentIntegrity(t *testing.T) {
+	parents := []*models.Transaction{{TransactionId: 1, Deleted: false}, {TransactionId: 2, Deleted: true}}
+	held, err := checkSharedExpenseParents([]int64{1, 2}, parents)
+	assert.NoError(t, err)
+	assert.Equal(t, map[int64]bool{1: false, 2: true}, held)
+	_, err = checkSharedExpenseParents([]int64{1, 2, 3}, parents)
+	assert.ErrorIs(t, err, errs.ErrSharedExpenseParentMissing)
+}
+
+func TestSharedExpenseSQLiteIntegrity(t *testing.T) {
+	env := newTransactionInvariantEnvironment(t, "USD", "USD")
+	require.NoError(t, datastore.Container.UserDataStore.SyncStructs(new(models.TransactionSplit), new(models.SharedExpenseSettlement)))
+	expense, err := env.createExpense(1000)
+	require.NoError(t, err)
+	req := &models.TransactionSplitUpdateRequest{TransactionId: expense.TransactionId, Splits: []models.TransactionSplitRequestItem{{PersonName: "Alice", Amount: 400}}}
+	_, err = TransactionSplits.SetTransactionSplits(env.ctx, env.uid, req)
+	require.NoError(t, err)
+	req.Splits = []models.TransactionSplitRequestItem{{PersonName: "Alice", Amount: math.MaxInt64}, {PersonName: "Bob", Amount: math.MaxInt64}}
+	_, err = TransactionSplits.SetTransactionSplits(env.ctx, env.uid, req)
+	require.ErrorIs(t, err, errs.ErrTransactionSplitTotalAmountExceeded)
+	saved, err := TransactionSplits.GetTransactionSplits(env.ctx, env.uid, expense.TransactionId)
+	require.NoError(t, err)
+	require.Len(t, saved.Splits, 1)
+	assert.Equal(t, int64(400), saved.Splits[0].Amount)
+	summary, err := TransactionSplits.GetSharedExpenseSummary(env.ctx, env.uid)
+	require.NoError(t, err)
+	require.Len(t, summary, 1)
+	assert.Equal(t, int64(400), summary[0].Total)
+	assert.Equal(t, int64(-1000), env.accountBalance(env.accountA))
+	session := datastore.Container.UserDataStore.Choose(env.uid).NewSession(env.ctx)
+	_, err = session.Insert(&models.TransactionSplit{SplitId: 1, Uid: env.uid, TransactionId: 999, PersonName: "Ghost", Currency: "USD", Amount: 123, Direction: models.SPLIT_DIRECTION_THEY_OWE_ME})
+	session.Close()
+	require.NoError(t, err)
+	_, err = TransactionSplits.GetSharedExpenseSummary(env.ctx, env.uid)
+	require.ErrorIs(t, err, errs.ErrSharedExpenseParentMissing)
 }

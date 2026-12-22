@@ -626,7 +626,7 @@ func (s *TransactionService) BatchCreateTransactions(c core.Context, uid int64, 
 	}
 
 	for index, tagIds := range allTagIds {
-		if index >= len(transactions) {
+		if index < 0 || index >= len(transactions) {
 			return errs.ErrOperationFailed
 		}
 

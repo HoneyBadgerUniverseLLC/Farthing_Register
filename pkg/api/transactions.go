@@ -32,6 +32,7 @@ const pageCountForAccountStatement = 1000
 type TransactionsApi struct {
 	ApiUsingConfig
 	ApiUsingDuplicateChecker
+	submissions           transactionSubmissionGate
 	transactions          *services.TransactionService
 	transactionStatistics *services.TransactionStatisticsService
 	transactionCategories *services.TransactionCategoryService
@@ -795,6 +796,11 @@ func (a *TransactionsApi) TransactionCreateHandler(c *core.WebContext) (any, *er
 	}
 
 	if a.CurrentConfig().EnableDuplicateSubmissionsCheck && transactionCreateReq.ClientSessionId != "" {
+		release, acquired := a.submissions.begin(duplicatechecker.DUPLICATE_CHECKER_TYPE_NEW_TRANSACTION, uid, transactionCreateReq.ClientSessionId)
+		if !acquired {
+			return nil, errs.ErrRepeatedRequest
+		}
+		defer release()
 		found, remark := a.GetSubmissionRemark(duplicatechecker.DUPLICATE_CHECKER_TYPE_NEW_TRANSACTION, uid, transactionCreateReq.ClientSessionId)
 
 		if found {
@@ -1474,6 +1480,11 @@ func (a *TransactionsApi) TransactionImportHandler(c *core.WebContext) (any, *er
 	uid := c.GetCurrentUid()
 
 	if a.CurrentConfig().EnableDuplicateSubmissionsCheck && transactionImportReq.ClientSessionId != "" {
+		release, acquired := a.submissions.begin(duplicatechecker.DUPLICATE_CHECKER_TYPE_IMPORT_TRANSACTIONS, uid, transactionImportReq.ClientSessionId)
+		if !acquired {
+			return nil, errs.ErrRepeatedRequest
+		}
+		defer release()
 		found, remark := a.GetSubmissionRemark(duplicatechecker.DUPLICATE_CHECKER_TYPE_IMPORT_TRANSACTIONS, uid, transactionImportReq.ClientSessionId)
 
 		if found {

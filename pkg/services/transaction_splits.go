@@ -4,7 +4,7 @@
 package services
 
 import (
-	"math"
+	"math/big"
 	"sort"
 	"strings"
 	"time"
@@ -140,14 +140,8 @@ func (s *TransactionSplitService) SetTransactionSplits(c core.Context, uid int64
 
 	currency := s.getAccountCurrency(session, transaction.AccountId)
 
-	var total int64
-
-	for _, split := range normalized {
-		total += split.Amount
-	}
-
-	// Nobody can owe more than the transaction cost.
-	if total > int64(math.Abs(float64(transaction.Amount))) {
+	// Validate the total in exact integer units before any write.
+	if !splitAmountsWithinTransaction(transaction.Amount, normalized) {
 		return nil, errs.ErrTransactionSplitTotalAmountExceeded
 	}
 
@@ -241,19 +235,17 @@ func (s *TransactionSplitService) GetSharedExpenseSummary(c core.Context, uid in
 		transactionIds = append(transactionIds, split.TransactionId)
 	}
 
-	var deletedTransactions []*models.Transaction
-
-	if err := session.Where("uid=? AND deleted=?", uid, true).In("transaction_id", transactionIds).Cols("transaction_id").Find(&deletedTransactions); err != nil {
+	var parentTransactions []*models.Transaction
+	if len(transactionIds) > 0 {
+		if err := session.Where("uid=?", uid).In("transaction_id", transactionIds).Cols("transaction_id", "deleted").Find(&parentTransactions); err != nil {
+			return nil, err
+		}
+	}
+	deletedTransactionIds, err := checkSharedExpenseParents(transactionIds, parentTransactions)
+	if err != nil {
 		return nil, err
 	}
-
-	deletedTransactionIds := make(map[int64]bool, len(deletedTransactions))
-
-	for _, transaction := range deletedTransactions {
-		deletedTransactionIds[transaction.TransactionId] = true
-	}
-
-	return summarizeSharedExpenses(splits, settlements, deletedTransactionIds), nil
+	return summarizeSharedExpenses(splits, settlements, deletedTransactionIds)
 }
 
 // GetTransactionSplitIndex returns the split state of the transactions in a time
@@ -671,6 +663,35 @@ func (s *TransactionSplitService) RenameSharedExpensePerson(c core.Context, uid 
 
 // normalizeTransactionSplits validates and trims the requested splits. Keeping
 // this pure makes the validation rules testable without a database.
+// Exact magnitude, including the most negative signed integer. Consume the
+// remaining budget instead of adding amounts that could overflow.
+func splitAmountsWithinTransaction(amount int64, splits []models.TransactionSplitRequestItem) bool {
+	remaining := uint64(amount)
+	if amount < 0 {
+		remaining = uint64(-(amount + 1)) + 1
+	}
+	for _, split := range splits {
+		if split.Amount <= 0 || uint64(split.Amount) > remaining {
+			return false
+		}
+		remaining -= uint64(split.Amount)
+	}
+	return true
+}
+
+func checkSharedExpenseParents(ids []int64, parents []*models.Transaction) (map[int64]bool, error) {
+	held := make(map[int64]bool, len(parents))
+	for _, parent := range parents {
+		held[parent.TransactionId] = parent.Deleted
+	}
+	for _, id := range ids {
+		if _, present := held[id]; !present {
+			return nil, errs.ErrSharedExpenseParentMissing
+		}
+	}
+	return held, nil
+}
+
 func normalizeTransactionSplits(items []models.TransactionSplitRequestItem) ([]models.TransactionSplitRequestItem, error) {
 	if len(items) > models.TransactionSplitMaxCount {
 		return nil, errs.ErrTransactionSplitTooManyPeople
@@ -703,23 +724,26 @@ func normalizeTransactionSplits(items []models.TransactionSplitRequestItem) ([]m
 	return normalized, nil
 }
 
-func summarizeSharedExpenses(splits []*models.TransactionSplit, settlements []*models.SharedExpenseSettlement, deletedTransactionIds map[int64]bool) []*models.SharedExpenseSummaryItem {
+func summarizeSharedExpenses(splits []*models.TransactionSplit, settlements []*models.SharedExpenseSettlement, deletedTransactionIds map[int64]bool) ([]*models.SharedExpenseSummaryItem, error) {
 	type summaryKey struct {
 		personName string
 		currency   string
 	}
 
-	totals := make(map[summaryKey]*models.SharedExpenseSummaryItem, len(splits))
+	type exactSummary struct {
+		*models.SharedExpenseSummaryItem
+		owed, owe, settled big.Int
+	}
+	totals := make(map[summaryKey]*exactSummary, len(splits))
 
-	getItem := func(personName string, currency string) *models.SharedExpenseSummaryItem {
+	getItem := func(personName string, currency string) *exactSummary {
 		key := summaryKey{personName, currency}
 		item, exists := totals[key]
 
 		if !exists {
-			item = &models.SharedExpenseSummaryItem{
-				PersonName: personName,
-				Currency:   currency,
-			}
+			item = &exactSummary{SharedExpenseSummaryItem: &models.SharedExpenseSummaryItem{
+				PersonName: personName, Currency: currency,
+			}}
 			totals[key] = item
 		}
 
@@ -734,9 +758,9 @@ func summarizeSharedExpenses(splits []*models.TransactionSplit, settlements []*m
 		item := getItem(split.PersonName, split.Currency)
 
 		if split.Direction == models.SPLIT_DIRECTION_I_OWE_THEM {
-			item.IOwe += split.Amount
+			item.owe.Add(&item.owe, big.NewInt(split.Amount))
 		} else {
-			item.OwedToMe += split.Amount
+			item.owed.Add(&item.owed, big.NewInt(split.Amount))
 		}
 
 		item.EntryCount++
@@ -748,7 +772,7 @@ func summarizeSharedExpenses(splits []*models.TransactionSplit, settlements []*m
 
 	for _, settlement := range settlements {
 		item := getItem(settlement.PersonName, settlement.Currency)
-		item.Settled += settlement.Amount
+		item.settled.Add(&item.settled, big.NewInt(settlement.Amount))
 
 		if settlement.CreatedUnixTime > item.LastTime {
 			item.LastTime = settlement.CreatedUnixTime
@@ -758,8 +782,18 @@ func summarizeSharedExpenses(splits []*models.TransactionSplit, settlements []*m
 	summary := make([]*models.SharedExpenseSummaryItem, 0, len(totals))
 
 	for _, item := range totals {
-		item.Total = item.OwedToMe - item.IOwe - item.Settled
-		summary = append(summary, item)
+		net := new(big.Int).Sub(&item.owed, &item.owe)
+		net.Sub(net, &item.settled)
+		// The existing JSON API uses JS numbers. Refuse totals that the
+		// frontend cannot represent exactly, rather than publish false balances.
+		limit := big.NewInt(9007199254740991)
+		for _, value := range []*big.Int{&item.owed, &item.owe, &item.settled, net} {
+			if new(big.Int).Abs(value).Cmp(limit) > 0 {
+				return nil, errs.ErrSharedExpenseTotalOutOfRange
+			}
+		}
+		item.OwedToMe, item.IOwe, item.Settled, item.Total = item.owed.Int64(), item.owe.Int64(), item.settled.Int64(), net.Int64()
+		summary = append(summary, item.SharedExpenseSummaryItem)
 	}
 
 	// People who owe nothing either way no longer need tracking.
@@ -793,7 +827,7 @@ func summarizeSharedExpenses(splits []*models.TransactionSplit, settlements []*m
 		return absI > absJ
 	})
 
-	return visible
+	return visible, nil
 }
 
 func (s *TransactionSplitService) getAccountCurrency(session *xorm.Session, accountId int64) string {

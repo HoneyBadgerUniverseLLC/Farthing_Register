@@ -314,3 +314,21 @@ func TestTransactionInvariants_BalanceModification(t *testing.T) {
 	require.NoError(t, env.service.DeleteTransaction(env.ctx, env.currentUid(), transaction.TransactionId))
 	assert.Equal(t, int64(0), env.accountBalance(env.accountA))
 }
+
+func TestBatchImportRollsBackOnLaterInvalidTransaction(t *testing.T) {
+	env := newTransactionInvariantEnvironment(t, "USD", "USD")
+	now := utils.GetMinTransactionTimeFromUnixTime(time.Now().Unix())
+	first := &models.Transaction{Uid: env.uid, Type: models.TRANSACTION_DB_TYPE_EXPENSE, AccountId: env.accountA, CategoryId: env.expenseChild, Amount: 500, TransactionTime: now}
+	second := &models.Transaction{Uid: env.uid, Type: models.TRANSACTION_DB_TYPE_EXPENSE, AccountId: env.accountA, CategoryId: 999, Amount: 600, TransactionTime: now}
+	err := env.service.BatchCreateTransactions(env.ctx, env.uid, []*models.Transaction{first, second}, nil, nil)
+	require.Error(t, err)
+	count, err := env.service.GetAllTransactionCount(env.ctx, env.uid)
+	require.NoError(t, err)
+	assert.Zero(t, count, "a failed import must not leave partial transactions")
+	assert.Zero(t, env.accountBalance(env.accountA), "a failed import must not change account balances")
+	err = env.service.BatchCreateTransactions(env.ctx, env.uid, []*models.Transaction{first}, map[int][]int64{-1: {7}}, nil)
+	require.ErrorIs(t, err, errs.ErrOperationFailed)
+	count, err = env.service.GetAllTransactionCount(env.ctx, env.uid)
+	require.NoError(t, err)
+	assert.Zero(t, count)
+}
