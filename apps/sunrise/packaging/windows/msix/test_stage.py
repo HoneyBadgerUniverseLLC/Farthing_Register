@@ -57,6 +57,9 @@ class StageTests(unittest.TestCase):
                 self.assertEqual(app.attrib[stage.q(stage.UAP10, "TrustLevel")], "mediumIL")
                 self.assertEqual(tree.find(".//" + stage.q(stage.RESCAP, "Capability")).attrib["Name"], "runFullTrust")
                 stage.verify_pe(args.output / stage.EXE, arch)
+                if not stage.BACKEND:
+                    for name in ("LICENSE", stage.NOTICE, stage.THIRD_PARTY_NOTICE):
+                        self.assertEqual((args.output / name).read_bytes(), (stage.ROOT / name).read_bytes())
                 if stage.BACKEND:
                     stage.verify_pe(args.output / stage.BACKEND, arch)
                 for file in stage.LOGOS:

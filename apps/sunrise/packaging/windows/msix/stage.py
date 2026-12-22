@@ -19,6 +19,7 @@ PRODUCT = 'HB SunRise'
 EXE = 'hb-sunrise.exe'
 BACKEND = None
 NOTICE = 'NOTICE-HB.md'
+THIRD_PARTY_NOTICE = 'THIRD-PARTY-NOTICES.txt'
 DESCRIPTION = 'Inspect and extract Microsoft Money financial data locally.'
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -174,7 +175,7 @@ def stage(args):
     else:
         output.mkdir(parents=False)
         shutil.copy2(payload, output / EXE)
-        for name in ("LICENSE", NOTICE):
+        for name in ("LICENSE", NOTICE, THIRD_PARTY_NOTICE):
             shutil.copy2(ROOT / name, output / name)
     shutil.copytree(HERE / "Assets", output / "Assets")
     manifest.write(output / "AppxManifest.xml", encoding="utf-8", xml_declaration=True)

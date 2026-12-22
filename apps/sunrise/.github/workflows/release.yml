@@ -5,6 +5,7 @@ name: Release
 
 on:
   push:
+    branches: [qa/local-decoder-integrity-review-20261222]
     tags:
       - 'v*'
 
@@ -31,11 +32,14 @@ jobs:
 
       - name: Build binaries for all platforms
         env:
-          HB_SUNRISE_REQUIRE_VERSION: "1"
+          HB_SUNRISE_REQUIRE_VERSION: ${{ github.ref_type == 'tag' && '1' || '0' }}
         run: ./scripts/build-hb-sunrise.sh dist
 
       - name: Verify the stamped version
         run: ./dist/hb-sunrise-linux-amd64 -version
+
+      - name: Include license and attribution
+        run: cp LICENSE NOTICE-HB.md THIRD-PARTY-NOTICES.txt dist/
 
       - name: Upload binaries
         uses: actions/upload-artifact@v4
@@ -53,18 +57,33 @@ jobs:
         include:
           - os: ubuntu-latest
             name: linux-amd64
+            platform: linux/amd64
+            nodearch: x64
             wails-tags: -tags webkit2_41
           - os: ubuntu-24.04-arm
             name: linux-arm64
+            platform: linux/arm64
+            nodearch: arm64
             wails-tags: -tags webkit2_41
           - os: windows-latest
             name: windows-amd64
+            platform: windows/amd64
+            nodearch: x64
+            wails-tags: ""
+          - os: windows-11-arm
+            name: windows-arm64
+            platform: windows/arm64
+            nodearch: arm64
             wails-tags: ""
           - os: macos-15-intel
             name: darwin-amd64
+            platform: darwin/amd64
+            nodearch: x64
             wails-tags: ""
           - os: macos-latest
             name: darwin-arm64
+            platform: darwin/arm64
+            nodearch: arm64
             wails-tags: ""
     steps:
       - name: Checkout
@@ -75,11 +94,13 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+          architecture: ${{ matrix.nodearch }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
           node-version: "22"
+          architecture: ${{ matrix.nodearch }}
           cache: npm
           cache-dependency-path: desktop/frontend/package-lock.json
 
@@ -95,13 +116,30 @@ jobs:
           npm --prefix frontend ci
           npm --prefix frontend run build
 
-      # The bindings generator compiles the app, and that compilation embeds
-      # frontend/dist, so the frontend must be built first.
+      - name: Verify and stage pinned portable NSIS
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $package = Join-Path $env:RUNNER_TEMP 'nsis-package.zip'
+          $stage = Join-Path $env:RUNNER_TEMP 'nsis-package'
+          Invoke-WebRequest 'https://community.chocolatey.org/api/v2/package/nsis.portable/3.13.0' -OutFile $package
+          Expand-Archive -LiteralPath $package -DestinationPath $stage
+          $archive = Join-Path $stage 'tools/nsis-3.13.zip'
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne 'BA63DFFC4410EE89193E1CB5A41989991BD77C61068DA17E3156D136B7B0B3D8') { throw 'NSIS archive hash mismatch' }
+          $destination = Join-Path $env:RUNNER_TEMP 'verified-nsis'
+          Expand-Archive -LiteralPath $archive -DestinationPath $destination
+          $bin = Join-Path $destination 'nsis-3.13'
+          $version = & (Join-Path $bin 'makensis.exe') /VERSION
+          if (($version -join ' ').Trim() -ne 'v3.13') { throw 'Unexpected NSIS version' }
+          $bin >> $env:GITHUB_PATH
+      # Reviewed bindings preserve decimal strings. Do not regenerate them.
       - name: Build the desktop application
         working-directory: desktop
         run: |
-          go run github.com/wailsapp/wails/v2/cmd/wails@v2.17.1 generate module
-          go run github.com/wailsapp/wails/v2/cmd/wails@v2.17.1 build ${{ matrix.wails-tags }} -skipbindings
+          go run github.com/wailsapp/wails/v2/cmd/wails@v2.17.1 build -platform ${{ matrix.platform }} ${{ matrix.wails-tags }} -skipbindings ${{ runner.os == 'Windows' && '-nsis -installscope user' || '' }}
+          git diff --exit-code -- frontend/wailsjs/go/models.ts frontend/wailsjs/go/main/App.d.ts frontend/wailsjs/go/main/App.js
 
       - name: Package (Linux)
         if: runner.os == 'Linux'
@@ -112,9 +150,16 @@ jobs:
 
       - name: Package (Windows)
         if: runner.os == 'Windows'
+        shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item desktop/build/bin/hb-sunrise.exe dist/hb-sunrise-desktop-windows-amd64.exe
+          $ErrorActionPreference = "Stop"
+          $machine = if ("${{ matrix.nodearch }}" -eq "arm64") { 43620 } else { 34404 }
+          .\scripts\assert-pe-machine.ps1 -Path desktop/build/bin/hb-sunrise.exe -Machine $machine
+          Copy-Item desktop/build/bin/hb-sunrise.exe "dist/hb-sunrise-desktop-${{ matrix.name }}.exe"
+          $installers = @(Get-ChildItem desktop/build/bin -File -Filter "*-installer.exe")
+          if ($installers.Count -ne 1) { throw "Expected one native installer" }
+          Copy-Item $installers[0].FullName "dist/hb-sunrise-desktop-${{ matrix.name }}-installer.exe"
 
       - name: Package (macOS)
         if: runner.os == 'macOS'
@@ -127,6 +172,7 @@ jobs:
             exit 1
           fi
           ditto -c -k --keepParent "$app" "dist/hb-sunrise-desktop-${{ matrix.name }}.zip"
+          zip -j "dist/hb-sunrise-desktop-${{ matrix.name }}.zip" LICENSE NOTICE-HB.md THIRD-PARTY-NOTICES.txt
 
       - name: Upload desktop application
         uses: actions/upload-artifact@v4
@@ -136,7 +182,8 @@ jobs:
           if-no-files-found: error
 
   release:
-    name: Publish release
+    name: Stage draft release (tag only)
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     needs:
       - build
       - build-desktop
@@ -152,7 +199,7 @@ jobs:
           path: dist
 
       - name: Generate checksums
-        run: (cd dist && sha256sum hb-sunrise-* > SHA256SUMS.txt)
+        run: (cd dist && sha256sum hb-sunrise-* LICENSE NOTICE-HB.md THIRD-PARTY-NOTICES.txt > SHA256SUMS.txt)
 
       - name: Stage binaries and checksums for release verification
         uses: softprops/action-gh-release@v2

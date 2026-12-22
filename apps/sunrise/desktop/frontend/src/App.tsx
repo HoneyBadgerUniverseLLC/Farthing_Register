@@ -226,7 +226,7 @@ export default function App() {
           <span className="brand-mark" aria-hidden="true">☀</span>
           <div>
             <h1>HB SunRise</h1>
-            <p>Microsoft Money workstation</p>
+            <p>Microsoft Money file recovery</p>
           </div>
         </div>
 
@@ -264,6 +264,7 @@ export default function App() {
         </section>
 
         <div className="sidebar-foot">
+          <details className="muted small"><summary>About and attribution</summary><p>Microsoft Money is a product of Microsoft Corporation. HB SunRise is independently developed and is not affiliated with, endorsed by, or sponsored by Microsoft Corporation. References identify compatible file formats only.</p><p>HB SunRise is distributed under GPL-3.0-or-later. See the supplied license and attribution notices.</p></details>
  <label>Text size <select aria-label="Text size" value={fontSize} onChange={e => setFontSize(Number(e.target.value))}>{[16,18,20,22].map(n => <option key={n} value={n}>{n}px</option>)}</select></label>
           <button className="link" title="Ctrl+T" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
             {theme === 'light' ? 'Dark theme' : 'Light theme'}
