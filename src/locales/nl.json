@@ -1060,6 +1060,8 @@
         "custom": "Aangepast door gebruiker"
     },
     "error": {
+        "shared expense refers to a missing transaction": "De gedeelde uitgave verwijst naar een ontbrekende transactie",
+        "shared expense total exceeds exact display range": "Het totaal van de gedeelde uitgaven overschrijdt het exact weer te geven getalbereik",
         "system error": "Systeemfout",
         "api not found": "API-aanvraag mislukt",
         "not implemented": "Niet geïmplementeerd",

@@ -1060,6 +1060,8 @@
         "custom": "User Custom"
     },
     "error": {
+        "shared expense refers to a missing transaction": "Shared expense refers to a missing transaction",
+        "shared expense total exceeds exact display range": "Shared expense total exceeds the exact display range",
         "system error": "System Error",
         "api not found": "Failed to request API",
         "not implemented": "Not implemented",

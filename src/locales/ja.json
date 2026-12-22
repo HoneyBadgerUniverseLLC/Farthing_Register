@@ -1060,6 +1060,8 @@
         "custom": "ユーザーカスタム"
     },
     "error": {
+        "shared expense refers to a missing transaction": "共有支出が存在しない取引を参照しています",
+        "shared expense total exceeds exact display range": "共有支出の合計が正確に表示できる数値範囲を超えています",
         "system error": "システムエラー",
         "api not found": "APIのリクエストに失敗しました",
         "not implemented": "実装されていません",

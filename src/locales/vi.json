@@ -1060,6 +1060,8 @@
         "custom": "User Custom"
     },
     "error": {
+        "shared expense refers to a missing transaction": "Khoản chi chung tham chiếu đến một giao dịch không tồn tại",
+        "shared expense total exceeds exact display range": "Tổng khoản chi chung vượt quá phạm vi số có thể hiển thị chính xác",
         "system error": "Lỗi hệ thống",
         "api not found": "Không thể yêu cầu api",
         "not implemented": "Chưa được thực hiện",

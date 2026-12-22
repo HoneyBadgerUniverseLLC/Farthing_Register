@@ -1060,6 +1060,8 @@
         "custom": "กำหนดเองโดยผู้ใช้"
     },
     "error": {
+        "shared expense refers to a missing transaction": "ค่าใช้จ่ายร่วมอ้างถึงธุรกรรมที่ไม่พบ",
+        "shared expense total exceeds exact display range": "ยอดรวมค่าใช้จ่ายร่วมเกินช่วงตัวเลขที่แสดงได้อย่างแม่นยำ",
         "system error": "ข้อผิดพลาดของระบบ",
         "api not found": "ไม่สามารถเรียกใช้งาน API ได้",
         "not implemented": "ยังไม่รองรับ",

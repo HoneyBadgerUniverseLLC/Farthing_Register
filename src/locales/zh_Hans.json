@@ -1060,6 +1060,8 @@
         "custom": "用户自定义"
     },
     "error": {
+        "shared expense refers to a missing transaction": "共同支出引用了不存在的交易",
+        "shared expense total exceeds exact display range": "共同支出总额超出可精确显示的数值范围",
         "system error": "系统错误",
         "api not found": "接口调用失败",
         "not implemented": "未实现",

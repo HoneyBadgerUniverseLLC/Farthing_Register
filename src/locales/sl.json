@@ -1060,6 +1060,8 @@
         "custom": "Po meri"
     },
     "error": {
+        "shared expense refers to a missing transaction": "Skupni strošek se sklicuje na manjkajočo transakcijo",
+        "shared expense total exceeds exact display range": "Vsota skupnih stroškov presega obseg natančnega prikaza števil",
         "system error": "Sistemska napaka",
         "api not found": "Napaka pri zahtevi API-ja",
         "not implemented": "Ni implementirano",

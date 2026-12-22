@@ -1060,6 +1060,8 @@
         "custom": "தனிப்பயன்"
     },
     "error": {
+        "shared expense refers to a missing transaction": "பகிரப்பட்ட செலவு இல்லாத பரிவர்த்தனையைக் குறிப்பிடுகிறது",
+        "shared expense total exceeds exact display range": "பகிரப்பட்ட செலவின் மொத்தம் துல்லியமாகக் காட்டக்கூடிய எண் வரம்பை மீறுகிறது",
         "system error": "கணினி பிழை",
         "api not found": "API கோரிக்கை தோல்விஆக உள்ளது",
         "not implemented": "செயல்படுத்தப்படவில்லை",

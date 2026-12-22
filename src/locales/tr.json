@@ -1060,6 +1060,8 @@
         "custom": "Kullanıcı Tanımlı"
     },
     "error": {
+        "shared expense refers to a missing transaction": "Paylaşılan gider, bulunmayan bir işleme başvuruyor",
+        "shared expense total exceeds exact display range": "Paylaşılan gider toplamı kesin olarak gösterilebilen sayı aralığını aşıyor",
         "system error": "Sistem Hatası",
         "api not found": "API isteği başarısız oldu",
         "not implemented": "Henüz uygulanmadı",

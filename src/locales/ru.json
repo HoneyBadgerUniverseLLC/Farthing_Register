@@ -1060,6 +1060,8 @@
         "custom": "Пользовательская карта"
     },
     "error": {
+        "shared expense refers to a missing transaction": "Общий расход ссылается на отсутствующую транзакцию",
+        "shared expense total exceeds exact display range": "Сумма общих расходов превышает диапазон точного отображения чисел",
         "system error": "Системная ошибка",
         "api not found": "Не удалось запросить API",
         "not implemented": "Не реализовано",

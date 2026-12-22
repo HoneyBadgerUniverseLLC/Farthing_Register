@@ -1060,6 +1060,8 @@
         "custom": "Personalizado pelo Usuário"
     },
     "error": {
+        "shared expense refers to a missing transaction": "A despesa compartilhada faz referência a uma transação ausente",
+        "shared expense total exceeds exact display range": "O total da despesa compartilhada excede o intervalo numérico de exibição exata",
         "system error": "Erro do Sistema",
         "api not found": "Falha ao requisitar api",
         "not implemented": "Não implementado",

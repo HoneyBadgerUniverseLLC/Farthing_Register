@@ -1060,6 +1060,8 @@
         "custom": "ಬಳಕೆದಾರ ಕಸ್ಟಮ್"
     },
     "error": {
+        "shared expense refers to a missing transaction": "ಹಂಚಿಕೊಂಡ ವೆಚ್ಚವು ಕಾಣೆಯಾದ ವಹಿವಾಟನ್ನು ಉಲ್ಲೇಖಿಸುತ್ತದೆ",
+        "shared expense total exceeds exact display range": "ಹಂಚಿಕೊಂಡ ವೆಚ್ಚದ ಒಟ್ಟು ಮೊತ್ತವು ನಿಖರವಾಗಿ ಪ್ರದರ್ಶಿಸಬಹುದಾದ ಸಂಖ್ಯಾ ವ್ಯಾಪ್ತಿಯನ್ನು ಮೀರಿದೆ",
         "system error": "ವ್ಯವಸ್ಥೆಯ ದೋಷ",
         "api not found": "API ವಿನಂತಿ ವಿಫಲವಾಗಿದೆ",
         "not implemented": "ಅನುಷ್ಠಾನಗೊಳಿಸಲಿಲ್ಲ",

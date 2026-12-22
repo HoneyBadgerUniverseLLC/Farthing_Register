@@ -1060,6 +1060,8 @@
         "custom": "Користувацька карта"
     },
     "error": {
+        "shared expense refers to a missing transaction": "Спільна витрата посилається на відсутню транзакцію",
+        "shared expense total exceeds exact display range": "Сума спільних витрат перевищує діапазон точного відображення чисел",
         "system error": "Системна помилка",
         "api not found": "Не вдалося звернутися до API",
         "not implemented": "Не реалізовано",

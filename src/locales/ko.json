@@ -1060,6 +1060,8 @@
         "custom": "사용자 정의"
     },
     "error": {
+        "shared expense refers to a missing transaction": "공유 지출이 존재하지 않는 거래를 참조합니다",
+        "shared expense total exceeds exact display range": "공유 지출 합계가 정확하게 표시할 수 있는 수치 범위를 초과합니다",
         "system error": "시스템 오류",
         "api not found": "API를 요청하지 못했습니다",
         "not implemented": "구현되지 않음",
