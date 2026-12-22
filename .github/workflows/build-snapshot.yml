@@ -49,13 +49,22 @@ jobs:
   build-windows-backend:
     needs:
       - setup
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            arch: x64
+          - runner: windows-11-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
       - uses: ./.github/actions/build-windows-backend
         with:
+          architecture: ${{ matrix.arch }}
           build-unix-time: ${{ needs.setup.outputs.build-unix-time }}
           build-date: ${{ needs.setup.outputs.build-date }}
           check-3rd-api: ${{ vars.CHECK_3RD_API }}
@@ -67,6 +76,10 @@ jobs:
       - setup
       - build-windows-backend
       - build-linux-package
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -74,6 +87,7 @@ jobs:
 
       - uses: ./.github/actions/build-windows-package
         with:
+          architecture: ${{ matrix.arch }}
           package-file-name-prefix: ${{ needs.setup.outputs.farthing_register_package_file_name_prefix }}
           package-artifact-name-prefix: ${{ needs.setup.outputs.farthing_register_package_artifact_name_prefix }}
           backend-artifact-name-prefix: ${{ needs.setup.outputs.farthing_register_backend_artifact_name_prefix }}

@@ -57,7 +57,7 @@ function Parse-Args {
         exit 0
     }
 
-    if ($Release -or $env:RELEASE_BUILD) {
+    if ($Release -or $env:RELEASE_BUILD -eq '1') {
         $script:ReleaseType = "release"
     } else {
         $script:ReleaseType = "snapshot"
@@ -69,13 +69,13 @@ function Check-Type-Dependencies {
 
     switch ($Type.ToLower()) {
         "backend"  {
-            Check-Dependency "go","gcc"
+            if ($env:CC) { Check-Dependency "go",$env:CC } else { Check-Dependency "go","gcc" }
         }
         "frontend" {
             Check-Dependency "node","npm"
         }
         "package"  {
-            Check-Dependency "go","gcc","node","npm","7z"
+            if ($env:CC) { Check-Dependency "go",$env:CC,"node","npm","7z" } else { Check-Dependency "go","gcc","node","npm","7z" }
         }
     }
 }
@@ -96,6 +96,7 @@ function Set-Build-Parameters {
 function Build-Backend {
     Write-Host "Downloading backend dependencies..."
     go mod download
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     if (-not $NoLint) {
         Write-Host "Executing backend lint checking..."
@@ -126,7 +127,7 @@ function Build-Backend {
     $backend_build_extra_arguments = "-X main.Version=$Version "
     $backend_build_extra_arguments = "$backend_build_extra_arguments -X main.CommitHash=$CommitHash"
 
-    if (-not $Release) {
+    if ($script:ReleaseType -ne "release") {
         $backend_build_extra_arguments += " -X main.BuildUnixTime=$BuildUnixTime"
     }
 
@@ -135,7 +136,9 @@ function Build-Backend {
     $env:CGO_ENABLED = 1
     go build -a -v -trimpath -tags timetzdata -ldflags "-w -s -linkmode external -extldflags '-static' $backend_build_extra_arguments" -o farthing-register.exe .
 
+    $buildExitCode = $LASTEXITCODE
     Remove-Item Env:\CGO_ENABLED -ErrorAction SilentlyContinue
+    if ($buildExitCode -ne 0) { exit $buildExitCode }
 }
 
 function Build-Frontend {
@@ -165,7 +168,7 @@ function Build-Frontend {
 
     Write-Host "Building frontend files ($ReleaseType)..."
 
-    if (-not $Release) {
+    if ($script:ReleaseType -ne "release") {
         $env:buildUnixTime = $BuildUnixTime
         npm run build
         Remove-Item Env:\buildUnixTime -ErrorAction SilentlyContinue
@@ -177,7 +180,7 @@ function Build-Frontend {
 function Build-Package {
     $packageFileName = "farthing-register-$Version"
 
-    if (-not $Release) {
+    if ($script:ReleaseType -ne "release") {
         $packageFileName = "$packageFileName-$BuildDate"
     }
 

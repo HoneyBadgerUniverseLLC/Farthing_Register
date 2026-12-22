@@ -206,7 +206,17 @@ jobs:
           if-no-files-found: error
 
   build-electron-windows:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            arch: x64
+            machine: 34404
+          - runner: windows-11-arm
+            arch: arm64
+            machine: 43620
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -214,6 +224,7 @@ jobs:
       - name: Build Windows backend
         uses: ./.github/actions/build-windows-backend
         with:
+          architecture: ${{ matrix.arch }}
           release-build: ${{ inputs.release-build }}
           build-unix-time: ${{ inputs.build-unix-time }}
           build-date: ${{ inputs.build-date }}
@@ -226,6 +237,7 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: "22"
+          architecture: ${{ matrix.arch }}
 
       - name: Build frontend
         shell: pwsh
@@ -247,7 +259,13 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: |
           npm ci
-          npx electron-builder --win --publish never
+          npx electron-builder --win nsis --${{ matrix.arch }} --publish never
+          $app = @(Get-ChildItem dist -Recurse -File -Filter 'Farthing Register.exe')
+          if ($app.Count -ne 1) { throw 'Expected exactly one unpacked application' }
+          $backend = Join-Path $app[0].DirectoryName 'resources/backend/farthing-register.exe'
+          ..\scripts\assert-pe-machine.ps1 -Path $app[0].FullName -Machine ${{ matrix.machine }}
+          ..\scripts\assert-pe-machine.ps1 -Path $backend -Machine ${{ matrix.machine }}
+          if ((Get-FileHash $backend).Hash -ne (Get-FileHash ..\farthing-register.exe).Hash) { throw 'Packaged backend differs from tested binary' }
           if (Test-Path dist/latest.yml) { throw "Unexpected Windows update manifest" }
           $feeds = @(Get-ChildItem dist -Filter app-update.yml -Recurse -File)
           if ($feeds.Count -ne 0) { throw "Unexpected Windows embedded update feed" }
@@ -255,7 +273,7 @@ jobs:
       - name: Upload Electron packages
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.artifact-prefix }}-windows
+          name: ${{ inputs.artifact-prefix }}-windows-${{ matrix.arch }}
           path: |
             electron/dist/*.exe
             electron/dist/*.blockmap
