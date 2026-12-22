@@ -122,6 +122,10 @@ jobs:
           if ((Get-FileHash $backend).Hash -ne (Get-FileHash ..\farthing-register.exe).Hash) { throw 'Packaged backend differs from tested binary' }
           $installers = @(Get-ChildItem dist -File -Filter "farthing-register-*-$env:ELECTRON_ARCH.exe")
           if ($installers.Count -ne 1) { throw 'Expected one architecture-specific NSIS installer' }
+          foreach ($file in @($app[0], $installers[0])) {
+            if ($file.VersionInfo.ProductName -cne 'Farthing Register') { throw "Wrong product metadata: $($file.Name)" }
+            if ($file.VersionInfo.CompanyName -cne 'Honey Badger Universe LLC') { throw "Wrong publisher metadata: $($file.Name)" }
+          }
           Get-FileHash $installers[0].FullName
           if (Test-Path dist/latest.yml) { throw 'Unexpected update manifest' }
           if (@(Get-ChildItem dist -Filter app-update.yml -Recurse -File).Count -ne 0) { throw 'Unexpected embedded update feed' }

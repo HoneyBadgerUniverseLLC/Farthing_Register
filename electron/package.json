@@ -95,7 +95,11 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "installerIcon": "assets/icon.ico"
+      "installerIcon": "assets/icon.ico",
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Farthing Register"
     },
     "electronUpdaterCompatibility": ">=6"
   },
