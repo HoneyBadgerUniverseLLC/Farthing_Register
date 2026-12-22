@@ -3,121 +3,16 @@
 
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
+const path = require('node:path');
 
-// Config file names, newest first. The legacy names keep installations that
-// predate the rename to Honey Ledger working.
-const CONFIG_FILE_NAMES = ['honey-ledger.ini', 'ratel-ledger.ini', 'hbmoxie.ini'];
-
-// Per-user data directory names used before the rename, newest first.
-const LEGACY_USER_DATA_DIR_NAMES = ['Ratel Ledger', 'HB Moxie'];
-const MIGRATION_MARKER = '.honey-ledger-migration-incomplete';
-// Chromium-generated caches and runtime locks are not ledger data. A new
-// Electron instance may have created its own copies before app.whenReady.
-const TRANSIENT_ENTRIES = new Set(['Cache', 'Code Cache', 'GPUCache',
-    'DawnGraphiteCache', 'DawnWebGPUCache', 'SingletonLock', 'SingletonCookie', 'SingletonSocket']);
-
-function findConfigFileName(confDir) {
-    for (const fileName of CONFIG_FILE_NAMES) {
-        if (fs.existsSync(path.join(confDir, fileName))) {
-            return fileName;
-        }
-    }
-
-    return null;
+// Farthing Register is independent. Never discover, copy, rename, or adopt
+// another application's configuration or financial data on startup.
+function userDataPath(appDataDir) {
+    return path.join(appDataDir, 'Farthing Register');
 }
 
-/**
- * Migrate a pre-rename installation without discarding colliding files.
- * An absent destination permits an atomic directory rename. When Electron
- * already created its destination directory, copy without overwriting and
- * retain the complete legacy source. An incomplete merge blocks startup.
- *
- * Returns the legacy directory name that was migrated, or null.
- */
-function migrateLegacyUserDataDir(userDataDir) {
-    const marker = path.join(userDataDir, MIGRATION_MARKER);
-    if (fs.existsSync(marker)) {
-        throw new Error('An interrupted legacy-data migration requires recovery. Do not delete either data directory; restore or review them before continuing.');
-    }
-
-    if (findConfigFileName(path.join(userDataDir, 'conf')) !== null) {
-        return null;
-    }
-
-    for (const legacyName of LEGACY_USER_DATA_DIR_NAMES) {
-        const legacyUserDataDir = path.join(path.dirname(userDataDir), legacyName);
-
-        if (findConfigFileName(path.join(legacyUserDataDir, 'conf')) === null) {
-            continue;
-        }
-
-        if (!fs.existsSync(userDataDir)) {
-            fs.renameSync(legacyUserDataDir, userDataDir);
-            return legacyName;
-        }
-
-        // Fail closed across subsequent launches even if the copy is interrupted
-        // after copying the legacy configuration but before copying the database.
-        fs.writeFileSync(marker, JSON.stringify({ legacyName }) + '\n', { flag: 'wx', mode: 0o600, flush: true });
-        try {
-            fs.cpSync(legacyUserDataDir, userDataDir, {
-                recursive: true,
-                force: false,
-                errorOnExist: true,
-                filter: (source) => {
-                    const relative = path.relative(legacyUserDataDir, source);
-                    const top = relative.split(path.sep)[0];
-                    if (TRANSIENT_ENTRIES.has(top)) {
-                        return false;
-                    }
-                    if (relative && fs.lstatSync(source).isSymbolicLink()) {
-                        throw new Error('Unexpected symbolic link in legacy data');
-                    }
-                    return true;
-                }
-            });
-            // Keep the legacy directory intact as a recovery copy.
-            fs.unlinkSync(marker);
-            return legacyName;
-        } catch (err) {
-            throw new Error('Legacy-data migration could not finish. The original data is preserved; startup was stopped to avoid using a partial copy.', { cause: err });
-        }
-    }
-
-    return null;
+function configPathFor(profileDir) {
+    return path.join(profileDir, 'conf', 'farthing-register.ini');
 }
 
-/**
- * Return the config path to use, renaming a legacy config file to the current
- * name first so the backend finds the user's existing settings.
- */
-function adoptLegacyConfigFile(userDataDir) {
-    const confDir = path.join(userDataDir, 'conf');
-    const currentConfigPath = path.join(confDir, CONFIG_FILE_NAMES[0]);
-
-    if (fs.existsSync(currentConfigPath)) {
-        return currentConfigPath;
-    }
-
-    for (const legacyName of CONFIG_FILE_NAMES.slice(1)) {
-        const legacyConfigPath = path.join(confDir, legacyName);
-
-        if (fs.existsSync(legacyConfigPath)) {
-            fs.renameSync(legacyConfigPath, currentConfigPath);
-            return currentConfigPath;
-        }
-    }
-
-    return currentConfigPath;
-}
-
-module.exports = {
-    CONFIG_FILE_NAMES,
-    MIGRATION_MARKER,
-    LEGACY_USER_DATA_DIR_NAMES,
-    findConfigFileName,
-    migrateLegacyUserDataDir,
-    adoptLegacyConfigFile
-};
+module.exports = { userDataPath, configPathFor };

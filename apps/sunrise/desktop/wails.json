@@ -9,5 +9,11 @@
   "author": {
     "name": "Honey Badger Universe LLC",
     "email": "james@amiga-fan.net"
+  },
+  "info": {
+    "companyName": "Honey Badger Universe LLC",
+    "productName": "HB SunRise",
+    "productVersion": "1.4.0",
+    "copyright": "Existing copyright holders and license terms preserved; see LICENSE and NOTICE-HB.md."
   }
 }

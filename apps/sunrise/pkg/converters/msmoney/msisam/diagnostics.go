@@ -18,6 +18,9 @@ const maxDiagnosticSamples = 16
 type Diagnostics struct {
 	// CorruptRows counts rows that could not be decoded into fields.
 	CorruptRows int
+	// RowAliases counts repeated references to the same physical row.
+	// No distinct row is discarded based on its values.
+	RowAliases int
 	// UnresolvedRows counts row slots that could not be resolved to live rows:
 	// out-of-range slot tables or relocated rows that point nowhere.
 	UnresolvedRows int
@@ -35,6 +38,7 @@ type Diagnostics struct {
 	// however often its page is decoded.
 	definitionPagesRecorded map[int]bool
 	catalogSlotsRecorded    map[[2]int]bool
+	aliasSlotsRecorded      map[[3]int]bool
 }
 
 // RowDiagnostic describes one row that failed to decode.
@@ -74,13 +78,24 @@ func (d *Diagnostics) Summary() string {
 		return ""
 	}
 
-	return fmt.Sprintf("%d rows undecodable, %d rows unresolved, %d definitions undecodable, %d catalog entries unreadable",
-		d.CorruptRows, d.UnresolvedRows, d.CorruptDefinitions, d.UnknownCatalogEntries)
+	return fmt.Sprintf("%d rows undecodable, %d rows unresolved, %d definitions undecodable, %d catalog entries unreadable, %d repeated storage references suppressed",
+		d.CorruptRows, d.UnresolvedRows, d.CorruptDefinitions, d.UnknownCatalogEntries, d.RowAliases)
 }
 
 // IsEmpty reports whether no problem was recorded.
 func (d *Diagnostics) IsEmpty() bool {
-	return d == nil || (d.CorruptRows == 0 && d.UnresolvedRows == 0 && d.CorruptDefinitions == 0 && d.UnknownCatalogEntries == 0)
+	return d == nil || (d.CorruptRows == 0 && d.UnresolvedRows == 0 && d.CorruptDefinitions == 0 && d.UnknownCatalogEntries == 0 && d.RowAliases == 0)
+}
+
+func (d *Diagnostics) recordRowAlias(definition, page, slot int) {
+	key := [3]int{definition, page, slot}
+	if d.aliasSlotsRecorded == nil {
+		d.aliasSlotsRecorded = make(map[[3]int]bool)
+	}
+	if !d.aliasSlotsRecorded[key] {
+		d.aliasSlotsRecorded[key] = true
+		d.RowAliases++
+	}
 }
 
 func (d *Diagnostics) recordRow(definition, page, slot int, err error) {

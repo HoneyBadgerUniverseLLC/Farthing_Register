@@ -24,7 +24,7 @@ jobs:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      - name: Prepare, qualify and promote exact upstream snapshot
+      - name: Prepare and qualify exact upstream snapshot for maintainer review
         shell: bash
         run: |
           set -euo pipefail
@@ -43,13 +43,21 @@ jobs:
             echo "Upstream CI has not qualified $sha; leaving main unchanged."
             exit 0
           fi
+          # Reuse the same candidate name for the same upstream and base.
+          # A previous failed or incomplete qualification remains visible for review.
+          branch="automation/sunrise-sync-${sha:0:12}-${base:0:12}"
+          existing=$(git ls-remote --heads origin "refs/heads/$branch" | cut -f1)
+          if [[ -n "$existing" ]]; then
+            echo "Candidate $branch already exists at $existing; inspect its CI before further action."
+            echo "Review existing candidate: https://github.com/$GITHUB_REPOSITORY/compare/main...$branch" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           scripts/sync-sunrise.sh verify
           scripts/sync-sunrise.sh update "$sha"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Sync HB SunRise upstream $sha"
           candidate=$(git rev-parse HEAD)
-          branch="automation/sunrise-sync-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           gh auth setup-git
           git push origin "HEAD:refs/heads/$branch"
           # GITHUB_TOKEN pushes do not trigger ordinary CI; dispatch both existing
@@ -67,9 +75,16 @@ jobs:
             [[ -n "$id" ]] || { echo "No qualification run for $workflow at $candidate" >&2; exit 1; }
             gh run watch "$id" --exit-status --interval 15
           done
-          # No force pushes, no bypass of concurrent changes or failed tests.
+          # No direct updates to main, and no bypass of concurrent changes or failed tests.
           git fetch origin main
           [[ "$(git rev-parse origin/main)" == "$base" ]] || { echo "Main advanced; retry on next schedule."; exit 0; }
           [[ "$(git ls-remote "https://github.com/$upstream.git" refs/heads/main | cut -f1)" == "$sha" ]] || { echo "Upstream advanced; retry on next schedule."; exit 0; }
-          git push origin "HEAD:refs/heads/main"
-          git push origin --delete "$branch"
+          # GitHub Actions is not authorized to open PRs in this repository.
+          # Preserve evidence and provide a deliberate maintainer review path.
+          # Never push to main or delete protected branches.
+          {
+            echo "Qualified SunRise snapshot: $sha"
+            echo "Candidate: $candidate"
+            echo "Review and open a pull request: https://github.com/$GITHUB_REPOSITORY/compare/main...$branch"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Qualified candidate retained for maintainer review; main is unchanged."

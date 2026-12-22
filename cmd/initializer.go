@@ -224,7 +224,7 @@ func ensureDefaultUser(c *core.CliContext, isDisableBootLog bool) error {
 	defaultUser := &models.User{
 		Username:             "admin",
 		Email:                "admin@honey.local",
-		Nickname:             "Honey Ledger User",
+		Nickname:             "Farthing Register User",
 		Password:             generatedPassword,
 		DefaultCurrency:      "USD",
 		FirstDayOfWeek:       core.WEEKDAY_SUNDAY,
@@ -250,9 +250,9 @@ func ensureDefaultUser(c *core.CliContext, isDisableBootLog bool) error {
 }
 
 func printDefaultUserPassword(w io.Writer, username string, password string) {
-	fmt.Fprintf(w, "[Honey Ledger] IMPORTANT: default user \"%s\" was created with password \"%s\"\n", username, password)
-	fmt.Fprintf(w, "[Honey Ledger] This password is shown once and is not written to the log file.\n")
-	fmt.Fprintf(w, "[Honey Ledger] Change it in the app, or reset it with: honey-ledger userdata user-modify-password --username %s --password <new-password>\n", username)
+	fmt.Fprintf(w, "[Farthing Register] IMPORTANT: default user \"%s\" was created with password \"%s\"\n", username, password)
+	fmt.Fprintf(w, "[Farthing Register] This password is shown once and is not written to the log file.\n")
+	fmt.Fprintf(w, "[Farthing Register] Change it in the app, or reset it with: farthing-register userdata user-modify-password --username %s --password <new-password>\n", username)
 }
 
 func getConfigWithoutSensitiveData(config *settings.Config) *settings.Config {

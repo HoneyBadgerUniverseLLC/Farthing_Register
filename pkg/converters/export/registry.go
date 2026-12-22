@@ -21,7 +21,7 @@ type Format struct {
 
 var formats = map[string]Format{
 	"csv":         {Key: "csv", Name: "CSV", Extension: ".csv", Description: "Spreadsheet-friendly, opens in Excel (comma-separated, UTF-8)"},
-	"honeyledger": {Key: "honeyledger", Name: "Honey Ledger CSV", Extension: ".honeyledger.csv", Description: "Ready to import into Honey Ledger"},
+	"honeyledger": {Key: "honeyledger", Name: "Farthing Register CSV", Extension: ".honeyledger.csv", Description: "Ready to import into Farthing Register"},
 	"tsv":         {Key: "tsv", Name: "TSV", Extension: ".tsv", Description: "Tab-separated values"},
 	"xlsx":        {Key: "xlsx", Name: "Excel workbook", Extension: ".xlsx", Description: "Transactions and Accounts sheets"},
 	"json":        {Key: "json", Name: "JSON", Extension: ".json", Description: "Accounts and transactions as structured data"},

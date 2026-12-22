@@ -13,7 +13,7 @@ import (
 	"github.com/James-HoneyBadger/honey-ledger/pkg/models"
 )
 
-// defaultTransactionDataPlainTextConverter defines the structure of Honey Ledger default plain text converter for transaction data
+// defaultTransactionDataPlainTextConverter defines the structure of Farthing Register default plain text converter for transaction data
 type defaultTransactionDataPlainTextConverter struct {
 	columnSeparator string
 }

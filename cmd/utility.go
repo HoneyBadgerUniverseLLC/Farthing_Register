@@ -21,7 +21,7 @@ import (
 // Utilities represents the utilities command
 var Utilities = &cli.Command{
 	Name:  "utility",
-	Usage: "Honey Ledger utilities",
+	Usage: "Farthing Register utilities",
 	Commands: []*cli.Command{
 		{
 			Name:   "parse-default-request-id",
@@ -98,7 +98,7 @@ func sendTestMail(c *core.CliContext) error {
 
 	err = mail.Container.SendMail(&mail.MailMessage{
 		To:      toAddress,
-		Subject: "Honey Ledger test e-mail",
+		Subject: "Farthing Register test e-mail",
 		Body:    "This is a test e-mail",
 	})
 

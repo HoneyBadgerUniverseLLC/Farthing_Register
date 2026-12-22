@@ -1,20 +1,16 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-action.json
 name: Build backend file for windows
-description: Builds the Go backend binary for Windows x64
+description: Builds the Go backend binary on a native Windows x64 or ARM64 runner
 
 inputs:
   go-version:
     description: Go version to use
     required: false
-    default: "1.27.x"
-  mingw-version:
-    description: MinGW version to use
+    default: "1.27.5"
+  architecture:
+    description: Native Windows architecture (x64 or arm64)
     required: false
-    default: "15.2.0"
-  mingw-revison:
-    description: MinGW revision to use
-    required: false
-    default: "v13-rev1"
+    default: "x64"
   release-build:
     description: Whether this is a release build
     required: false
@@ -45,27 +41,47 @@ runs:
       uses: actions/setup-go@v6
       with:
         go-version: ${{ inputs.go-version }}
+        architecture: ${{ inputs.architecture }}
 
-    - name: Install MinGW
+    - name: Verify native runner and Go architecture
+      shell: pwsh
+      env:
+        EXPECTED_ARCH: ${{ inputs.architecture }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $osArch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
+        if ($env:EXPECTED_ARCH -notin @('x64','arm64') -or $osArch -ne $env:EXPECTED_ARCH) { throw 'Wrong native runner' }
+        $goArch = if ($env:EXPECTED_ARCH -eq 'arm64') { 'arm64' } else { 'amd64' }
+        if ((go env GOHOSTARCH) -ne $goArch) { throw 'Wrong native Go toolchain' }
+        "GOARCH=$goArch" >> $env:GITHUB_ENV
+        "GOOS=windows" >> $env:GITHUB_ENV
+        "GOTOOLCHAIN=local" >> $env:GITHUB_ENV
+
+    - name: Verify and install pinned native LLVM-MinGW
       shell: pwsh
       run: |
-        $mingwVersion = "${{ inputs.mingw-version }}"
-        $mingwRevision = "${{ inputs.mingw-revison }}"
-        $url = "https://github.com/niXman/mingw-builds-binaries/releases/download/${mingwVersion}-rt_${mingwRevision}/x86_64-${mingwVersion}-release-posix-seh-ucrt-rt_${mingwRevision}.7z"
-        $archive = "C:\mingw.7z"
-        $mingwDir = "C:\mingw64"
-
-        Write-Host "Downloading MinGW from ${url}"
-        Invoke-WebRequest -Uri ${url} -OutFile ${archive}
-
-        Remove-Item -Recurse -Force ${mingwDir}
-        New-Item -ItemType Directory -Path ${mingwDir}
-
-        Write-Host "Extracting MinGW to ${mingwDir}"
-        7z x ${archive} -oC:\
-        "${mingwDir}\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-
-    - name: Build backend for windows-x64
+        $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $true
+        if ($env:GOARCH -eq 'arm64') {
+          $arch = 'aarch64'
+          $hash = '229e7ee3a76c1a8a1814691508bbd1671976262f7b63b9c260aeac3bad047bc6'
+        } else {
+          $arch = 'x86_64'
+          $hash = '3a8a99a53ba23f48e8f9c41214e3170a97aeb1b0b7d9dd2eb4e2c514669a2797'
+        }
+        $name = "llvm-mingw-20261215-ucrt-$arch"
+        $archive = Join-Path $env:RUNNER_TEMP "$name.zip"
+        Invoke-WebRequest "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/$name.zip" -OutFile $archive
+        if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $hash) { throw 'Compiler archive hash mismatch' }
+        Expand-Archive -LiteralPath $archive -DestinationPath $env:RUNNER_TEMP
+        $bin = Join-Path $env:RUNNER_TEMP "$name/bin"
+        $cc = Join-Path $bin "$arch-w64-mingw32-clang.exe"
+        if (!(Test-Path -LiteralPath $cc -PathType Leaf)) { throw 'Compiler missing' }
+        & $cc --version
+        "CC=$cc" >> $env:GITHUB_ENV
+        'CGO_ENABLED=1' >> $env:GITHUB_ENV
+        $bin >> $env:GITHUB_PATH
+    - name: Build and verify native Windows backend
       shell: pwsh
       env:
         RELEASE_BUILD: "${{ inputs.release-build }}"
@@ -75,12 +91,16 @@ runs:
         CHECK_3RD_API: "${{ inputs.check-3rd-api }}"
         SKIP_TESTS: "${{ inputs.skip-tests }}"
       run: |
+        $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $true
         .\scripts\build.ps1 backend
+        $machine = if ($env:GOARCH -eq 'arm64') { 43620 } else { 34404 }
+        .\scripts\assert-pe-machine.ps1 -Path farthing-register.exe -Machine $machine
 
     - name: Upload windows backend artifact
       if: ${{ inputs.upload-artifact == 'true' }}
       uses: actions/upload-artifact@v4
       with:
-        name: ${{ inputs.backend-artifact-name-prefix }}-windows-x64
-        path: honey-ledger.exe
+        name: ${{ inputs.backend-artifact-name-prefix }}-windows-${{ inputs.architecture }}
+        path: farthing-register.exe
         if-no-files-found: error

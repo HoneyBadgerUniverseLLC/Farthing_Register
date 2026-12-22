@@ -1,7 +1,7 @@
 {
     "global": {
         "app": {
-            "title": "Honey Ledger"
+            "title": "Farthing Register"
         }
     },
     "language": {
@@ -137,22 +137,22 @@
             "clearTransactionsInAccountTip": "You CANNOT undo this action. This will clear your transactions data in {account}. Please enter your current password to confirm.",
             "accountActivationAndResendValidationEmailTip": "Liên kết kích hoạt tài khoản đã được gửi tới email của bạn: {email}. Nếu bạn không nhận được email, vui lòng nhập lại mật khẩu và nhấp nút bên dưới để gửi lại email xác nhận.",
             "resendValidationEmailTip": "Nếu bạn không nhận được email, vui lòng nhập lại mật khẩu và nhấp nút bên dưới để gửi lại email xác nhận tới: {email}",
-            "oauth2bindTip": "You're signing in to the {userName} user using {providerName}. Please enter your Honey Ledger password to verify.",
+            "oauth2bindTip": "You're signing in to the {userName} user using {providerName}. Please enter your Farthing Register password to verify.",
             "createdMissingItems": "Created {count} missing accounts, categories or tags.",
             "confirmImportInvalidTransactions": "{invalidCount} of the selected transactions cannot be imported and will be skipped. Import the remaining {count} transactions?"
         }
     },
     "dataExport": {
-        "defaultExportFilename": "honey-ledger_export_data",
-        "exportFilename": "honey-ledger_{nickname}_export_data",
-        "defaultExportStatisticsFileName": "honey-ledger_statistics_data",
-        "exportStatisticsFileName": "honey-ledger_{nickname}_statistics_data",
-        "defaultExportReconciliationStatementsFileName": "honey-ledger_reconciliation_statements",
-        "exportReconciliationStatementsFileName": "honey-ledger_{nickname}_reconciliation_statements",
-        "defaultImportDataMappingFileName": "honey-ledger_import_data_mapping",
-        "defaultImportHandlingScript": "honey-ledger_handling_script",
-        "defaultImportReplaceRuleFileName": "honey-ledger_import_replace_rule",
-        "defaultImportCheckResultFileName": "honey-ledger_import_check_result"
+        "defaultExportFilename": "farthing-register_export_data",
+        "exportFilename": "farthing-register_{nickname}_export_data",
+        "defaultExportStatisticsFileName": "farthing-register_statistics_data",
+        "exportStatisticsFileName": "farthing-register_{nickname}_statistics_data",
+        "defaultExportReconciliationStatementsFileName": "farthing-register_reconciliation_statements",
+        "exportReconciliationStatementsFileName": "farthing-register_{nickname}_reconciliation_statements",
+        "defaultImportDataMappingFileName": "farthing-register_import_data_mapping",
+        "defaultImportHandlingScript": "farthing-register_handling_script",
+        "defaultImportReplaceRuleFileName": "farthing-register_import_replace_rule",
+        "defaultImportCheckResultFileName": "farthing-register_import_check_result"
     },
     "calendar": {
         "Gregorian": "Gregorian",
@@ -1060,6 +1060,8 @@
         "custom": "User Custom"
     },
     "error": {
+        "shared expense refers to a missing transaction": "Khoản chi chung tham chiếu đến một giao dịch không tồn tại",
+        "shared expense total exceeds exact display range": "Tổng khoản chi chung vượt quá phạm vi số có thể hiển thị chính xác",
         "system error": "Lỗi hệ thống",
         "api not found": "Không thể yêu cầu api",
         "not implemented": "Chưa được thực hiện",
@@ -1181,10 +1183,10 @@
         "transaction has too many pictures": "Có quá nhiều ảnh trong giao dịch này",
         "import file type is empty": "Loại tệp nhập trống",
         "import file type not supported": "Loại tệp nhập không được hỗ trợ",
-        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Honey Ledger does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
+        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Farthing Register does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
         "microsoft money data file is password protected": "Microsoft Money protected this file with a password, which scrambles the data it holds. Remove the password in Microsoft Money and import the file again.",
         "microsoft money backup file cannot be read": "This Microsoft Money backup could not be opened. It is either damaged, not a complete Microsoft Money backup, or does not contain a Microsoft Money database.",
-        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Honey Ledger will import. Check that the file is a Microsoft Money backup.",
+        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Farthing Register will import. Check that the file is a Microsoft Money backup.",
         "quicken data file cannot be read directly": "Quicken saves its data in a proprietary data file that cannot be read directly. In Quicken, choose File > Export > QIF (or QFX/OFX) and import the exported file instead.",
         "no data to import": "Không có dữ liệu để nhập",
         "cannot add transaction before balance modification transaction": "Bạn không thể thêm giao dịch trước giao dịch sửa đổi số dư",
@@ -1699,8 +1701,8 @@
     "Change Language": "Thay đổi ngôn ngữ",
     "Date is too early": "Ngày quá sớm",
     "User Canceled": "User Canceled",
-    "Welcome to Honey Ledger": "Chào mừng đến với Honey Ledger",
-    "Please log in with your Honey Ledger account": "Vui lòng đăng nhập bằng tài khoản Honey Ledger của bạn",
+    "Welcome to Farthing Register": "Chào mừng đến với Farthing Register",
+    "Please log in with your Farthing Register account": "Vui lòng đăng nhập bằng tài khoản Farthing Register của bạn",
     "Unlock Application": "Mở khóa ứng dụng",
     "Please enter your PIN code or use WebAuthn to unlock application": "Vui lòng nhập mã PIN hoặc sử dụng WebAuthn để mở khóa ứng dụng",
     "Please enter your PIN code to unlock application": "Vui lòng nhập mã PIN để mở khóa ứng dụng",
@@ -2046,13 +2048,13 @@
     "Filter Description": "Mô tả bộ lọc",
     "How to import this file?": "How to import this file?",
     "How to export this file?": "Làm thế nào để xuất tệp này?",
-    "Honey Ledger File Format": "Honey Ledger File Format",
+    "Farthing Register File Format": "Farthing Register File Format",
     "Custom File Format": "Custom File Format",
     "General Data Exchange Format": "General Data Exchange Format",
     "General Bank Statement Format": "General Bank Statement Format",
     "Other Bank/Payment App Statement File": "Other Bank/Payment App Statement File",
     "Other Finance App File Format": "Other Finance App File Format",
-    "Honey Ledger Data Export File": "Tệp xuất dữ liệu Honey Ledger",
+    "Farthing Register Data Export File": "Tệp xuất dữ liệu Farthing Register",
     "Excel Workbook File": "Excel Workbook File",
     "Excel Workbook File (.xlsx)": "Excel Workbook File (.xlsx)",
     "Excel 97-2003 Workbook File (.xls)": "Excel 97-2003 Workbook File (.xls)",

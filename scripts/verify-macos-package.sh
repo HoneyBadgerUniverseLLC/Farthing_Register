@@ -15,11 +15,11 @@ cleanup() { hdiutil detach "$mount" >/dev/null 2>&1 || true; rmdir "$mount" 2>/d
 trap cleanup EXIT
 hdiutil verify "${images[0]}"
 hdiutil attach -readonly -nobrowse -mountpoint "$mount" "${images[0]}"
-app="$mount/Honey Ledger.app"
+app="$mount/Farthing Register.app"
 codesign --verify --deep --strict --verbose=2 "$app"
-[[ $(lipo -archs "$app/Contents/MacOS/Honey Ledger") == arm64 ]]
-[[ $(lipo -archs "$app/Contents/Resources/backend/honey-ledger") == arm64 ]]
-[[ -x "$app/Contents/Resources/backend/honey-ledger" ]]
+[[ $(lipo -archs "$app/Contents/MacOS/Farthing Register") == arm64 ]]
+[[ $(lipo -archs "$app/Contents/Resources/backend/farthing-register") == arm64 ]]
+[[ -x "$app/Contents/Resources/backend/farthing-register" ]]
 [[ -f "$app/Contents/Resources/backend/public/desktop.html" ]]
 grep -Fq "Copyright (c) 2020-2026 MaysWind" "$app/Contents/Resources/NOTICE"
 [[ "$(shasum -a 256 "$app/Contents/Resources/NOTICE" | cut -d' ' -f1)" == "$(shasum -a 256 "$root/NOTICE" | cut -d' ' -f1)" ]]

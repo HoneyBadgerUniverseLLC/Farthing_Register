@@ -1,0 +1,3 @@
+# Generated API files are checked byte-for-byte by cmd/openapi on every OS.
+docs/openapi.json text eol=lf
+src/models/generated/api.ts text eol=lf

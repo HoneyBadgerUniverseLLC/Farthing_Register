@@ -1,6 +1,6 @@
 # CLI Reference
 
-Complete reference for the Honey Ledger command-line interface.
+Complete reference for the Farthing Register command-line interface.
 
 ---
 
@@ -13,7 +13,7 @@ Complete reference for the Honey Ledger command-line interface.
 - [security gen-secret-key](#security-gen-secret-key)
 - [cron Commands](#cron-commands)
 - [utility Commands](#utility-commands)
-- [honeytools API Script](#honeytools-api-script)
+- [farthingtools API Script](#farthingtools-api-script)
 
 ---
 
@@ -23,13 +23,13 @@ These options apply to all commands:
 
 | Flag | Description | Default |
 |------|-------------|---------|
-| `--conf-path <path>` | Path to configuration file | `conf/honey-ledger.ini` |
+| `--conf-path <path>` | Path to configuration file | `conf/farthing-register.ini` |
 | `--no-boot-log` | Suppress startup log messages | `false` |
 
 Example:
 
 ```bash
-./honey-ledger --conf-path /etc/honey-ledger/honey-ledger.ini server run
+./farthing-register --conf-path /etc/farthing-register/farthing-register.ini server run
 ```
 
 ---
@@ -39,7 +39,7 @@ Example:
 Start the HTTP server.
 
 ```bash
-./honey-ledger server run
+./farthing-register server run
 ```
 
 The backend binds to the address and port specified in the configuration file (`[server]` section). Default: `127.0.0.1:8080`. In the desktop app, the port is assigned automatically by Electron.
@@ -60,7 +60,7 @@ The backend binds to the address and port specified in the configuration file (`
 Synchronize the database schema with the current application version.
 
 ```bash
-./honey-ledger database update
+./farthing-register database update
 ```
 
 This creates or updates all tables:
@@ -97,7 +97,7 @@ User management commands for the CLI. All require `--username` / `-n` to identif
 Create a new user.
 
 ```bash
-./honey-ledger userdata user-add \
+./farthing-register userdata user-add \
   --username alice \
   --email alice@example.com \
   --nickname "Alice Smith" \
@@ -118,7 +118,7 @@ Create a new user.
 Display user information.
 
 ```bash
-./honey-ledger userdata user-get --username alice
+./farthing-register userdata user-get --username alice
 ```
 
 ### user-modify-password
@@ -126,7 +126,7 @@ Display user information.
 Change a user's password.
 
 ```bash
-./honey-ledger userdata user-modify-password --username alice --password "newpassword"
+./farthing-register userdata user-modify-password --username alice --password "newpassword"
 ```
 
 ### user-enable / user-disable
@@ -134,8 +134,8 @@ Change a user's password.
 Enable or disable a user account.
 
 ```bash
-./honey-ledger userdata user-enable --username alice
-./honey-ledger userdata user-disable --username alice
+./farthing-register userdata user-enable --username alice
+./farthing-register userdata user-disable --username alice
 ```
 
 ### user-set-restrict-features
@@ -143,7 +143,7 @@ Enable or disable a user account.
 Replace a user's feature restrictions with the comma-separated list of feature types given in `--features` (`-t`).
 
 ```bash
-./honey-ledger userdata user-set-restrict-features --username alice --features "9,10,11"
+./farthing-register userdata user-set-restrict-features --username alice --features "9,10,11"
 ```
 
 ### user-add-restrict-features
@@ -151,7 +151,7 @@ Replace a user's feature restrictions with the comma-separated list of feature t
 Add the feature types in `--features` (`-t`) to a user's existing restrictions.
 
 ```bash
-./honey-ledger userdata user-add-restrict-features --username alice --features "13"
+./farthing-register userdata user-add-restrict-features --username alice --features "13"
 ```
 
 ### user-remove-restrict-features
@@ -159,7 +159,7 @@ Add the feature types in `--features` (`-t`) to a user's existing restrictions.
 Remove the feature types in `--features` (`-t`) from a user's restrictions.
 
 ```bash
-./honey-ledger userdata user-remove-restrict-features --username alice --features "9,10"
+./farthing-register userdata user-remove-restrict-features --username alice --features "9,10"
 ```
 
 | Feature Type | Description |
@@ -186,7 +186,7 @@ Remove the feature types in `--features` (`-t`) from a user's restrictions.
 Resend the email verification message.
 
 ```bash
-./honey-ledger userdata user-resend-verify-email --username alice
+./farthing-register userdata user-resend-verify-email --username alice
 ```
 
 ### user-set-email-verified / user-set-email-unverified
@@ -194,8 +194,8 @@ Resend the email verification message.
 Manually set a user's email verification status.
 
 ```bash
-./honey-ledger userdata user-set-email-verified --username alice
-./honey-ledger userdata user-set-email-unverified --username alice
+./farthing-register userdata user-set-email-verified --username alice
+./farthing-register userdata user-set-email-unverified --username alice
 ```
 
 ### user-delete
@@ -203,7 +203,7 @@ Manually set a user's email verification status.
 Permanently delete a user and all their data.
 
 ```bash
-./honey-ledger userdata user-delete --username alice
+./farthing-register userdata user-delete --username alice
 ```
 
 ### user-2fa-disable
@@ -211,7 +211,7 @@ Permanently delete a user and all their data.
 Disable two-factor authentication for a user (admin recovery).
 
 ```bash
-./honey-ledger userdata user-2fa-disable --username alice
+./farthing-register userdata user-2fa-disable --username alice
 ```
 
 ### user-session-list
@@ -219,7 +219,7 @@ Disable two-factor authentication for a user (admin recovery).
 List all active sessions for a user.
 
 ```bash
-./honey-ledger userdata user-session-list --username alice
+./farthing-register userdata user-session-list --username alice
 ```
 
 ### user-session-new
@@ -227,7 +227,7 @@ List all active sessions for a user.
 Create a new session token for a user (outputs the token). `--type` selects `api` (default) or `mcp`, and `--expiresInSeconds` sets the lifetime (0 - 4294967295, `0` means no expiration).
 
 ```bash
-./honey-ledger userdata user-session-new --username alice --expiresInSeconds 2592000
+./farthing-register userdata user-session-new --username alice --expiresInSeconds 2592000
 ```
 
 ### user-session-revoke
@@ -235,7 +235,7 @@ Create a new session token for a user (outputs the token). `--type` selects `api
 Revoke a specific session by token.
 
 ```bash
-./honey-ledger userdata user-session-revoke --token <token>
+./farthing-register userdata user-session-revoke --token <token>
 ```
 
 ### user-session-clear
@@ -243,7 +243,7 @@ Revoke a specific session by token.
 Revoke all sessions for a user.
 
 ```bash
-./honey-ledger userdata user-session-clear --username alice
+./farthing-register userdata user-session-clear --username alice
 ```
 
 ### send-password-reset-mail
@@ -251,7 +251,7 @@ Revoke all sessions for a user.
 Send a password reset email to a user.
 
 ```bash
-./honey-ledger userdata send-password-reset-mail --username alice
+./farthing-register userdata send-password-reset-mail --username alice
 ```
 
 ### transaction-check
@@ -259,7 +259,7 @@ Send a password reset email to a user.
 Verify transaction and account data integrity for a user.
 
 ```bash
-./honey-ledger userdata transaction-check --username alice
+./farthing-register userdata transaction-check --username alice
 ```
 
 ### transaction-tag-index-fix-transaction-time
@@ -267,7 +267,7 @@ Verify transaction and account data integrity for a user.
 Fix transaction time values in the tag index table.
 
 ```bash
-./honey-ledger userdata transaction-tag-index-fix-transaction-time --username alice
+./farthing-register userdata transaction-tag-index-fix-transaction-time --username alice
 ```
 
 ### transaction-import
@@ -275,7 +275,7 @@ Fix transaction time values in the tag index table.
 Import transactions from a file via the CLI.
 
 ```bash
-./honey-ledger userdata transaction-import \
+./farthing-register userdata transaction-import \
   --username alice \
   --file /path/to/transactions.csv \
   --type honey_ledger_csv
@@ -292,7 +292,7 @@ Import transactions from a file via the CLI.
 Export transactions to a file via the CLI.
 
 ```bash
-./honey-ledger userdata transaction-export \
+./farthing-register userdata transaction-export \
   --username alice \
   --file /path/to/export.csv \
   --type csv
@@ -305,14 +305,14 @@ Export transactions to a file via the CLI.
 Generate a random secret key for JWT signing.
 
 ```bash
-./honey-ledger security gen-secret-key
+./farthing-register security gen-secret-key
 ```
 
 | Flag | Description | Default |
 |------|-------------|---------|
 | `--length` | Key length in bytes | `32` |
 
-Output: A hex-encoded random string. Copy this into `conf/honey-ledger.ini`:
+Output: A hex-encoded random string. Copy this into `conf/farthing-register.ini`:
 
 ```ini
 [security]
@@ -328,7 +328,7 @@ secret_key = <generated-key>
 List all registered cron jobs.
 
 ```bash
-./honey-ledger cron list
+./farthing-register cron list
 ```
 
 ### cron run
@@ -336,7 +336,7 @@ List all registered cron jobs.
 Manually trigger a cron job.
 
 ```bash
-./honey-ledger cron run --name <job-name>
+./farthing-register cron run --name <job-name>
 ```
 
 | Job Name | Description |
@@ -353,7 +353,7 @@ Manually trigger a cron job.
 Decode a request ID into its component parts for debugging.
 
 ```bash
-./honey-ledger utility parse-default-request-id --id <request-id>
+./farthing-register utility parse-default-request-id --id <request-id>
 ```
 
 Output includes: server ID, instance ID, timestamp, sequence number, and client IP address.
@@ -363,41 +363,41 @@ Output includes: server ID, instance ID, timestamp, sequence number, and client 
 Send a test email to verify SMTP configuration.
 
 ```bash
-./honey-ledger utility send-test-mail --to user@example.com
+./farthing-register utility send-test-mail --to user@example.com
 ```
 
 Requires SMTP to be configured in `[mail]` section.
 
 ---
 
-## honeytools API Script
+## farthingtools API Script
 
-`scripts/honeytools.sh` (Linux/macOS) and `scripts/honeytools.ps1` (Windows) provide a CLI tool for calling Honey Ledger API endpoints from the terminal or AI agents.
+`scripts/farthingtools.sh` (Linux/macOS) and `scripts/farthingtools.ps1` (Windows) provide a CLI tool for calling Farthing Register API endpoints from the terminal or AI agents.
 
 ### Environment Variables
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `HONEYTOOL_SERVER_BASEURL` | Yes | Server URL (e.g., `http://localhost:8080`) |
-| `HONEYTOOL_TOKEN` | Yes | API or session token |
+| `FARTHINGTOOL_SERVER_BASEURL` | Yes | Server URL (e.g., `http://localhost:8080`) |
+| `FARTHINGTOOL_TOKEN` | Yes | API or session token |
 
 The pre-rename names `RATELTOOL_SERVER_BASEURL` and `RATELTOOL_TOKEN` are still read when the current names are unset.
 
 ### Usage
 
 ```bash
-export HONEYTOOL_SERVER_BASEURL="http://localhost:8080"
-export HONEYTOOL_TOKEN="your-api-token"
+export FARTHINGTOOL_SERVER_BASEURL="http://localhost:8080"
+export FARTHINGTOOL_TOKEN="your-api-token"
 
 # List available commands
-./scripts/honeytools.sh list
+./scripts/farthingtools.sh list
 
 # Get help for a command
-./scripts/honeytools.sh help accounts-list
+./scripts/farthingtools.sh help accounts-list
 
 # Run a command
-./scripts/honeytools.sh accounts-list
-./scripts/honeytools.sh transactions-list --count 10
+./scripts/farthingtools.sh accounts-list
+./scripts/farthingtools.sh transactions-list --count 10
 ```
 
 ### Available Commands
@@ -416,11 +416,11 @@ The script provides CLI wrappers for the most common API operations:
 | `tags-list` | `GET /api/v1/transaction/tags/list.json` |
 | `exchange-rates-latest` | `GET /api/v1/exchange_rates/latest.json` |
 
-Run `./scripts/honeytools.sh list` for the full list of available commands and `help <command>` for detailed parameter information.
+Run `./scripts/farthingtools.sh list` for the full list of available commands and `help <command>` for detailed parameter information.
 
 ### MCP / AI Agent Integration
 
-The honeytools script is designed for use as an AI skill. AI agents can use it to:
+The farthingtools script is designed for use as an AI skill. AI agents can use it to:
 
 - Read financial data (accounts, transactions, balances)
 - Create transactions

@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { EventsOn, OnFileDrop, OnFileDropOff } from '../wailsjs/runtime/runtime'
+import { ClipboardSetText, EventsOn, OnFileDrop, OnFileDropOff } from '../wailsjs/runtime/runtime'
 import {
+  AnonymousDiagnostic,
   OpenFileDialog,
   OpenPath,
   Cancel,
@@ -15,7 +16,7 @@ import {
 } from '../wailsjs/go/main/App'
 import type { ExtractionView, Progress } from './bindings'
 import { useVirtual } from './virtual'
-import { filterLedger, summarizeLedger, emptyLedgerFilter, formatMinor, exactMinor, groupLedger } from './ledger'
+import { filterLedger, summarizeLedger, emptyLedgerFilter, formatMinor, exactMinor, groupLedger, groupSplits, formatSourceAmount } from './ledger'
 import RawInspector from './Raw'
 import { IncomeVersusExpense, CategoryBars, CumulativeLine, monthlySeries, spendingByCategory, spendingByPayee } from './charts'
 import { accountHistory } from './history'
@@ -56,6 +57,8 @@ export default function App() {
  const [recent, setRecent] = useState<string[]>([])
   const [exportKey, setExportKey] = useState('honeyledger')
   const [exportNote, setExportNote] = useState('')
+  const [anonymousReport, setAnonymousReport] = useState<{hash:string; text:string} | null>(null)
+  const [diagnosticNote, setDiagnosticNote] = useState('')
   const [query, setQuery] = useState('')
   const [ledgerFilter, setLedgerFilter] = useState(emptyLedgerFilter)
   const [sort, setSort] = useState<{ field: 'time' | 'amount' | 'account'; dir: 1 | -1 }>({ field: 'time', dir: 1 })
@@ -87,6 +90,8 @@ export default function App() {
       setExportNote('')
       setProgress({ Phase: 'opening', Done: 0, Total: 0 })
       setView(null)
+      setAnonymousReport(null)
+      setDiagnosticNote('')
       try {
         const result = await OpenPath(path)
         setView(result as unknown as ExtractionView)
@@ -207,11 +212,12 @@ export default function App() {
     [view, reportAccount, mixedCurrencies, selectedCurrency],
   )
 
+  const splitGroups = useMemo(() => groupSplits(view?.splits ?? []), [view])
   const categoryGroups=useMemo(()=>groupLedger(view?.transactions??[], "category"),[view])
  const payeeGroups=useMemo(()=>groupLedger(view?.transactions??[], "payee"),[view])
  const allTotals=useMemo(()=>summarizeLedger(view?.transactions??[]),[view])
  const diagnosticsEmpty =
-    view === null || (view.diagnostics.CorruptRows === 0 && view.diagnostics.UnresolvedRows === 0 && view.diagnostics.CorruptDefinitions === 0 && view.diagnostics.UnknownCatalogEntries === 0)
+    view === null || (view.diagnostics.CorruptRows === 0 && view.diagnostics.UnresolvedRows === 0 && view.diagnostics.CorruptDefinitions === 0 && view.diagnostics.UnknownCatalogEntries === 0 && view.diagnostics.RowAliases === 0)
 
   return (
     <div className="app">
@@ -220,7 +226,7 @@ export default function App() {
           <span className="brand-mark" aria-hidden="true">☀</span>
           <div>
             <h1>HB SunRise</h1>
-            <p>Microsoft Money workstation</p>
+            <p>Microsoft Money file recovery</p>
           </div>
         </div>
 
@@ -258,6 +264,7 @@ export default function App() {
         </section>
 
         <div className="sidebar-foot">
+          <details className="muted small"><summary>About and attribution</summary><p>Microsoft Money is a product of Microsoft Corporation. HB SunRise is independently developed and is not affiliated with, endorsed by, or sponsored by Microsoft Corporation. References identify compatible file formats only.</p><p>HB SunRise is distributed under GPL-3.0-or-later. See the supplied license and attribution notices.</p></details>
  <label>Text size <select aria-label="Text size" value={fontSize} onChange={e => setFontSize(Number(e.target.value))}>{[16,18,20,22].map(n => <option key={n} value={n}>{n}px</option>)}</select></label>
           <button className="link" title="Ctrl+T" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
             {theme === 'light' ? 'Dark theme' : 'Light theme'}
@@ -333,9 +340,9 @@ export default function App() {
             {exportNote && <div className={exportNote.startsWith('Export failed') ? 'error' : 'note'}>{exportNote}</div>}
             {!diagnosticsEmpty && (
               <div className="warn">
-                Decoding problems: {view.diagnostics.CorruptRows} rows undecodable, {view.diagnostics.UnresolvedRows} rows unresolved,
+                Decoder observations: {view.diagnostics.CorruptRows} rows undecodable, {view.diagnostics.UnresolvedRows} rows unresolved,
                 {view.diagnostics.CorruptDefinitions > 0 ? ` ${view.diagnostics.CorruptDefinitions} definitions undecodable,` : ''}
-                {view.diagnostics.UnknownCatalogEntries > 0 ? ` ${view.diagnostics.UnknownCatalogEntries} catalog entries unreadable,` : ''} see Raw for
+                {view.diagnostics.UnknownCatalogEntries > 0 ? ` ${view.diagnostics.UnknownCatalogEntries} catalog entries unreadable,` : ''} {view.diagnostics.RowAliases > 0 ? ` ${view.diagnostics.RowAliases} repeated storage references suppressed,` : ''} see Raw for
                 details.
               </div>
             )}
@@ -541,7 +548,7 @@ export default function App() {
             {tab === 'transfers' && (
               <section className="table-wrap">
                 <p className="muted">
-                  {view.transfers.length} transfers. A transfer is shown as matched when the receiving side carried its own amount.
+                  {view.transfers.length} transfers. A receiving amount is inferred from matching source rows. Ambiguous or missing matches remain unknown.
                 </p>
                 <table>
                   <thead>
@@ -565,7 +572,7 @@ export default function App() {
                         <td className="mono amount">{transfer.matched ? amountOf(transfer.transferAmount) : '—'}</td>
                         <td>
                           <span className={`chip ${transfer.matched ? 'matched' : 'uncertain'}`}>
-                            {transfer.matched ? 'matched' : 'source used'}
+                            {transfer.matched ? 'inferred match' : 'unknown'}
                           </span>
                         </td>
                         <td className="muted">{transfer.memo}</td>
@@ -579,34 +586,30 @@ export default function App() {
             {tab === 'splits' && (
               <section className="table-wrap">
                 <p className="muted">
-                  {view.splits.length} split fragments. Each row preserves its own category and amount as stored in the file.
+                  {splitGroups.length} recovered split groups · {view.splits.length} fragments.
+                  Expand a group to inspect every original fragment, grouped only by its source parent.
+                  Source amounts retain their sign and all four decimal places.
                 </p>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Account</th>
-                      <th>Category</th>
-                      <th className="amount">Amount</th>
-                      <th>Memo</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {view.splits.map((fragment, index) => (
-                      <tr key={index}>
-                        <td className="mono">{fragment.date}</td>
-                        <td>{fragment.account}</td>
-                        <td>
-                          {fragment.category && <span>{fragment.category}</span>}
-                          {fragment.category && fragment.subCategory && <span className="muted"> / {fragment.subCategory}</span>}
-                          {!fragment.category && fragment.subCategory && <span>{fragment.subCategory}</span>}
-                        </td>
-                        <td className="mono amount">{amountOf(fragment.amount)}</td>
-                        <td className="muted">{fragment.memo}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                {splitGroups.map((group, index) => (
+                  <details className="card" key={group.parentHandle || 'unknown-' + index}>
+                    <summary>
+                      {group.parentHandle ? 'Split #' + group.parentHandle : 'Unknown split parent'} · {group.fragments.length} fragments · {[...new Set(group.fragments.map(f => f.account))].join(', ')} · {[...new Set(group.fragments.map(f => f.date))].join(', ')}
+                    </summary>
+                    <table>
+                      <thead><tr><th>Source row</th><th>Date</th><th>Account</th><th>Category</th><th className="amount">Source amount</th><th>Memo</th></tr></thead>
+                      <tbody>{group.fragments.map((fragment, fragmentIndex) => (
+                        <tr key={fragmentIndex}>
+                          <td className="mono">{fragment.sourceHandle === '0' ? 'Unknown' : fragment.sourceHandle}</td>
+                          <td className="mono">{fragment.date}</td>
+                          <td>{fragment.account}</td>
+                          <td>{[fragment.category, fragment.subCategory].filter(Boolean).join(' / ')}</td>
+                          <td className="mono amount">{formatSourceAmount(fragment.sourceAmount)} {fragment.currency || '?'}</td>
+                          <td className="muted">{fragment.memo}</td>
+                        </tr>
+                      ))}</tbody>
+                    </table>
+                  </details>
+                ))}
               </section>
             )}
 
@@ -648,6 +651,24 @@ export default function App() {
 
             {tab === 'validation' && (
               <section className="table-wrap">
+                <div className="card">
+                  <h2>Private diagnostic</h2>
+                  <p className="muted">Optional counts only: no file path, hash, names, dates, amounts or source IDs. Nothing is uploaded. Review the report before sharing it.</p>
+                  <button className="secondary" onClick={async () => {
+                    setDiagnosticNote('')
+                    try { setAnonymousReport({hash: view.file.sha256, text: await AnonymousDiagnostic(view.file.sha256)}) }
+                    catch { setAnonymousReport(null); setDiagnosticNote('Unable to prepare the diagnostic. Reopen the file and try again.') }
+                  }}>Prepare anonymous diagnostic</button>
+                  {anonymousReport?.hash === view.file.sha256 && <>
+                    <pre className="mono" style={{whiteSpace:'pre-wrap'}}>{anonymousReport.text}</pre>
+                    <button className="secondary" onClick={async () => {
+                      try { setDiagnosticNote(await ClipboardSetText(anonymousReport.text) ? 'Counts copied. Share only if you choose.' : 'Clipboard unavailable; select the report text to copy.') }
+                      catch { setDiagnosticNote('Clipboard unavailable; select the report text to copy.') }
+                    }}>Copy counts</button>
+                    <button className="secondary" onClick={() => { setAnonymousReport(null); setDiagnosticNote('') }}>Clear diagnostic</button>
+                  </>}
+                  {diagnosticNote && <p role="status" className="muted">{diagnosticNote}</p>}
+                </div>
                 <div className="summary-strip">
                   <span>
                     <strong>{view.validationSummary.transactionCount}</strong> transactions

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { filterLedger, summarizeLedger, emptyLedgerFilter, formatMinor } from '../src/ledger.ts'
+import { filterLedger, summarizeLedger, emptyLedgerFilter, formatMinor, groupSplits, formatSourceAmount } from '../src/ledger.ts'
 
 const row = (changes = {}) => ({ time:'2026-01-10', type:'Expense', account:'Checking', currency:'USD', amount:125, transferAccount:'', transferAmount:0, category:'Food', subCategory:'', memo:'Morning coffee', payee:'Cafe', split:false, ...changes })
 test('account includes incoming transfers once and dates are inclusive', () => {
@@ -51,4 +51,20 @@ test('bridge strings retain all digits and group by currency',()=>{
  assert.equal(groups[0].expense,33n)
  assert.equal(groups[1].expense,9007199254740995n)
  assert.equal(summarizeLedger(rows)[1].expense,9007199254740995n)
+})
+
+test('split grouping preserves each physical source fragment and unknown parents', () => {
+  const fragments = [
+    {parentHandle:'900719925474099300',sourceHandle:'1',sourceAmount:'-500009'},
+    {parentHandle:'900719925474099300',sourceHandle:'2',sourceAmount:'200003'},
+    {parentHandle:'900719925474099301',sourceHandle:'3',sourceAmount:'-300006'},
+    {parentHandle:'0',sourceHandle:'4',sourceAmount:'0'},
+    {parentHandle:'0',sourceHandle:'5',sourceAmount:'0'},
+  ]
+  const groups = groupSplits(fragments)
+  assert.equal(groups.length, 4)
+  assert.deepEqual(groups[0].fragments, fragments.slice(0,2))
+  assert.equal(groups.flatMap(g=>g.fragments).length, fragments.length)
+  assert.equal(formatSourceAmount('-500009'), '-50.0009')
+  assert.equal(formatSourceAmount('9223372036854775807'), '922337203685477.5807')
 })

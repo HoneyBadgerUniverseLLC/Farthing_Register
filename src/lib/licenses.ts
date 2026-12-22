@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 export function getLicense(): string {
-    return __HONEY_LEDGER_LICENSE__;
+    return __FARTHING_REGISTER_LICENSE__;
 }
 
 export function getThirdPartyLicenses(): LicenseInfo[] {
-    return __HONEY_LEDGER_THIRD_PARTY_LICENSES__ || [];
+    return __FARTHING_REGISTER_THIRD_PARTY_LICENSES__ || [];
 }

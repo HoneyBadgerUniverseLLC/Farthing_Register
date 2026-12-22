@@ -7,7 +7,7 @@ package core
 import "fmt"
 
 // ApplicationName represents the application name
-const ApplicationName = "Honey Ledger"
+const ApplicationName = "Farthing Register"
 
 // Version, CommitHash and BuildTime are set at build
 var (

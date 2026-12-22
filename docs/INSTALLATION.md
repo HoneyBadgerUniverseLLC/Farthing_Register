@@ -1,6 +1,6 @@
 # Installation Guide
 
-Complete instructions for installing and running Honey Ledger as a desktop application.
+Complete instructions for installing and running Farthing Register as a desktop application.
 
 ---
 
@@ -30,7 +30,7 @@ Complete instructions for installing and running Honey Ledger as a desktop appli
 
 ### Pre-built Package
 
-Download the latest desktop installer for your platform from the [Releases](https://github.com/James-HoneyBadger/honey-ledger/releases) page:
+Download the latest desktop installer for your platform from the [Releases](https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/releases) page:
 
 | Platform | Format |
 |----------|--------|
@@ -38,17 +38,17 @@ Download the latest desktop installer for your platform from the [Releases](http
 | macOS | `.dmg` |
 | Linux | `.AppImage`, `.deb` |
 
-Run the installer and launch Honey Ledger from your applications menu.
+Run the installer and launch Farthing Register from your applications menu.
 
 ### Run from Source (Development)
 
 ```bash
 # Clone the repository
-git clone https://github.com/James-HoneyBadger/honey-ledger.git
-cd honey-ledger
+git clone https://github.com/HoneyBadgerUniverseLLC/Farthing_Register.git
+cd farthing-register
 
 # Build the Go backend
-go build -o honey-ledger -tags timetzdata .
+go build -o farthing-register -tags timetzdata .
 
 # Build the frontend
 npm install
@@ -76,8 +76,8 @@ See [ELECTRON.md](ELECTRON.md) for full Electron build and packaging details.
 ### Full Build (Backend + Frontend)
 
 ```bash
-git clone https://github.com/James-HoneyBadger/honey-ledger.git
-cd honey-ledger
+git clone https://github.com/HoneyBadgerUniverseLLC/Farthing_Register.git
+cd farthing-register
 ./scripts/build.sh package
 ```
 
@@ -89,7 +89,7 @@ This produces a `.tar.gz` archive containing the binary, frontend assets, config
 ./scripts/build.sh backend
 ```
 
-Produces the `honey-ledger` binary in the project root.
+Produces the `farthing-register` binary in the project root.
 
 ### Frontend Only
 
@@ -115,7 +115,7 @@ If you prefer not to use `scripts/build.sh`:
 ```bash
 # Backend
 go mod download
-go build -o honey-ledger \
+go build -o farthing-register \
   -tags timetzdata \
   -ldflags "-X main.Version=dev -X main.CommitHash=$(git rev-parse HEAD)" \
   .
@@ -147,16 +147,16 @@ npm run build    # or: npx electron-builder --linux --mac --win
 
 ### Windows
 
-Use **Settings → Apps & features** or **Control Panel → Programs** to uninstall Honey Ledger.
+Use **Settings → Apps & features** or **Control Panel → Programs** to uninstall Farthing Register.
 
 ### macOS
 
-Drag Honey Ledger from `/Applications` to the Trash.
+Drag Farthing Register from `/Applications` to the Trash.
 
 ### Linux
 
 - **AppImage:** Delete the `.AppImage` file.
-- **Deb package:** `sudo apt remove honey-ledger`
+- **Deb package:** `sudo apt remove farthing-register`
 - **Manual:** Remove the application directory.
 
 ### Data Cleanup
@@ -165,6 +165,6 @@ After uninstalling, optionally remove application data:
 
 | Platform | Data Location |
 |----------|---------------|
-| Windows | `%APPDATA%/Honey Ledger/` |
-| macOS | `~/Library/Application Support/Honey Ledger/` |
-| Linux | `~/.config/Honey Ledger/` |
+| Windows | `%APPDATA%/Farthing Register/` |
+| macOS | `~/Library/Application Support/Farthing Register/` |
+| Linux | `~/.config/Farthing Register/` |

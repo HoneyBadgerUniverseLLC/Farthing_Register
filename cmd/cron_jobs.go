@@ -17,7 +17,7 @@ import (
 // CronJobs represents the cron command
 var CronJobs = &cli.Command{
 	Name:  "cron",
-	Usage: "Honey Ledger cron job utilities",
+	Usage: "Farthing Register cron job utilities",
 	Commands: []*cli.Command{
 		{
 			Name:   "list",

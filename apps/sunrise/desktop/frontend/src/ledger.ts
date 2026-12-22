@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC
 // SPDX-License-Identifier: GPL-3.0-or-later
-import type { TransactionView } from './bindings'
+import type { SplitView, TransactionView } from './bindings'
 
 export interface LedgerFilter {
   query: string
@@ -81,4 +81,28 @@ export function groupLedger(rows: TransactionView[], by: 'category' | 'payee') {
     else group.expense+=amount
   }
   return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.currency.localeCompare(b.currency))
+}
+
+export function groupSplits(fragments: SplitView[]) {
+  const groups = new Map<string, { parentHandle: string; fragments: SplitView[] }>()
+  fragments.forEach((fragment, index) => {
+    // No grouping based on date, account, payee, or value. Unknown parents
+    // remain separate, and distinct fragments are never removed.
+    const known = !!fragment.parentHandle && fragment.parentHandle !== '0'
+    const key = known ? 'parent:' + fragment.parentHandle : 'unknown:' + index
+    let group = groups.get(key)
+    if (!group) {
+      group = { parentHandle: known ? fragment.parentHandle : '', fragments: [] }
+      groups.set(key, group)
+    }
+    group.fragments.push(fragment)
+  })
+  return [...groups.values()]
+}
+
+export function formatSourceAmount(value: string): string {
+  const exact = exactMinor(value)
+  if (exact === null) return 'Unreadable source amount'
+  const abs = exact < 0n ? -exact : exact
+  return (exact < 0n ? '-' : '') + (abs / 10000n).toString() + '.' + (abs % 10000n).toString().padStart(4, '0')
 }

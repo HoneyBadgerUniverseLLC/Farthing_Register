@@ -29,8 +29,9 @@ const (
 type FindingKind string
 
 const (
-	// FindingDuplicateTransaction marks two or more identical transactions.
+	// FindingDuplicateTransaction marks similar recovered records, not proven economic duplicates.
 	FindingDuplicateTransaction FindingKind = "duplicate_transaction"
+	FindingRepeatedSourceHandle FindingKind = "repeated_source_handle"
 	// FindingTransferAmountFallback marks a transfer whose receiving side
 	// could not be matched, so the source amount was used for both sides.
 	FindingTransferAmountFallback FindingKind = "transfer_amount_fallback"
@@ -46,6 +47,8 @@ const (
 	// FindingSplitTotalMismatch marks a split whose fragments do not add up to
 	// the total the parent row stores.
 	FindingSplitTotalMismatch FindingKind = "split_total_mismatch"
+	FindingSplitIncomplete    FindingKind = "split_incomplete"
+	FindingSplitInvalidLinks  FindingKind = "split_invalid_links"
 	// FindingSplitBrokenReference marks a split link whose transaction row the
 	// file does not hold.
 	FindingSplitBrokenReference FindingKind = "split_broken_reference"
@@ -132,8 +135,8 @@ func (r ValidationReport) withSeverity(severity Severity) []Finding {
 }
 
 // transactionKey identifies a transaction by the fields that make it
-// distinguishable in a statement: the same account, day, amount, category and
-// memo appearing twice is a duplicate.
+// distinguishable in a statement. A shared key is evidence of similarity,
+// not proof of a duplicate economic event.
 type transactionKey struct {
 	kind             string
 	currency         string
@@ -144,6 +147,7 @@ type transactionKey struct {
 	account          string
 	date             string
 	amount           int64
+	sourceAmount     int64
 	category         string
 	subCategory      string
 	memo             string
@@ -161,6 +165,7 @@ func keyOf(transaction ExtractedTransaction) transactionKey {
 		account:          transaction.Account,
 		date:             transaction.Time.Format("2006-01-02"),
 		amount:           transaction.Amount,
+		sourceAmount:     transaction.SourceAmount,
 		category:         transaction.Category,
 		subCategory:      transaction.SubCategory,
 		memo:             transaction.Memo,
@@ -178,9 +183,21 @@ func ValidateTransactions(data *ExtractedData) ValidationReport {
 	type amounts struct{ income, expense big.Int }
 	totals := map[string]*amounts{}
 	seen := make(map[transactionKey]int, len(data.Transactions))
+	firstHandle := make(map[transactionKey]int64)
+	multipleSourceIdentities := make(map[transactionKey]bool)
+	handles := make(map[int64]int)
 
 	for _, transaction := range data.Transactions {
-		seen[keyOf(transaction)]++
+		key := keyOf(transaction)
+		if seen[key] == 0 {
+			firstHandle[key] = transaction.SourceHandle
+		} else if transaction.SourceHandle == 0 || firstHandle[key] != transaction.SourceHandle {
+			multipleSourceIdentities[key] = true
+		}
+		seen[key]++
+		if transaction.SourceHandle != 0 {
+			handles[transaction.SourceHandle]++
+		}
 	}
 
 	for _, transaction := range data.Transactions {
@@ -204,16 +221,24 @@ func ValidateTransactions(data *ExtractedData) ValidationReport {
 			report.Summary.TransferCount++
 		}
 
+		if count := handles[transaction.SourceHandle]; count > 1 {
+			report.Findings = append(report.Findings, Finding{
+				Severity: SeverityConfirmed, Kind: FindingRepeatedSourceHandle,
+				Account: transaction.Account, Time: transaction.Time, Amount: transaction.Amount,
+				Message: fmt.Sprintf("%d recovered rows carry source handle %d. All retained; their economic identity is not established", count, transaction.SourceHandle),
+			})
+			delete(handles, transaction.SourceHandle)
+		}
 		key := keyOf(transaction)
 
-		if count := seen[key]; count > 1 {
+		if count := seen[key]; count > 1 && multipleSourceIdentities[key] {
 			report.Findings = append(report.Findings, Finding{
-				Severity: SeverityConfirmed,
+				Severity: SeverityUncertain,
 				Kind:     FindingDuplicateTransaction,
 				Account:  transaction.Account,
 				Time:     transaction.Time,
 				Amount:   transaction.Amount,
-				Message:  fmt.Sprintf("the transaction appears %d times with the same account, date, amount, category and memo", count),
+				Message:  fmt.Sprintf("%d recovered records share visible details; they may be separate legitimate transactions. All records retained", count),
 			})
 
 			// One finding per duplicate group, not one per copy.
@@ -323,44 +348,40 @@ func ValidateTransactions(data *ExtractedData) ValidationReport {
 // the fragments' sum against the parent's stored total, and split links that
 // point at a row the file does not hold.
 func reportSplitFindings(data *ExtractedData, report *ValidationReport) {
-	fragmentSums := make(map[int64]*big.Int, len(data.splitTotals))
-
-	for _, transaction := range data.Transactions {
-		if transaction.splitParent != 0 {
-			if fragmentSums[transaction.splitParent] == nil {
-				fragmentSums[transaction.splitParent] = new(big.Int)
-			}
-			fragmentSums[transaction.splitParent].Add(fragmentSums[transaction.splitParent], big.NewInt(transaction.Amount))
-		}
-	}
-
-	// A deterministic order keeps the report stable run to run.
-	parents := make([]int64, 0, len(data.splitTotals))
-
-	for parent := range data.splitTotals {
+	// Compare source rows, not rounded, filtered export fragments.
+	parents := make([]int64, 0, len(data.splitChecks))
+	for parent := range data.splitChecks {
 		parents = append(parents, parent)
 	}
-
 	sort.Slice(parents, func(i, j int) bool { return parents[i] < parents[j] })
-
 	for _, parent := range parents {
-		total := data.splitTotals[parent]
-
-		sum, present := fragmentSums[parent]
-		if !present || sum.Cmp(big.NewInt(total)) == 0 {
+		check := data.splitChecks[parent]
+		account := splitAccountOf(data, parent)
+		if check.incomplete {
+			report.Findings = append(report.Findings, Finding{
+				Severity: SeverityUncertain, Kind: FindingSplitIncomplete, Account: account,
+				Message: "a split has missing, unreadable or nonunique source rows; its total cannot be verified",
+			})
 			continue
 		}
-
-		account := splitAccountOf(data, parent)
-
+		if check.sum.Cmp(big.NewInt(check.total)) == 0 {
+			continue
+		}
 		report.Findings = append(report.Findings, Finding{
 			Severity: SeverityConfirmed,
 			Kind:     FindingSplitTotalMismatch,
 			Account:  account,
-			Message:  fmt.Sprintf("the split fragments add up to %s but the parent row stores %s", formatMinorExact(sum), formatMinorExact(big.NewInt(total))),
+			Message: fmt.Sprintf("the signed source split fragments add up to %s but the parent row stores %s",
+				formatSourceExact(&check.sum), formatSourceExact(big.NewInt(check.total))),
 		})
 	}
 
+	if data.splitInvalidLinks > 0 {
+		report.Findings = append(report.Findings, Finding{
+			Severity: SeverityConfirmed, Kind: FindingSplitInvalidLinks,
+			Message: fmt.Sprintf("%d split link(s) have absent, self-referential or conflicting handles; no parent was guessed", data.splitInvalidLinks),
+		})
+	}
 	if data.splitReferencesWithoutRows > 0 {
 		report.Findings = append(report.Findings, Finding{
 			Severity: SeverityConfirmed,
@@ -400,13 +421,13 @@ func extendDateRange(earliest, latest, when time.Time) (time.Time, time.Time) {
 	return earliest, latest
 }
 
-func formatMinorExact(n *big.Int) string {
+func formatSourceExact(n *big.Int) string {
 	sign := ""
 	if n.Sign() < 0 {
 		sign = "-"
 	}
 	abs := new(big.Int).Abs(n)
 	q, r := new(big.Int), new(big.Int)
-	q.QuoRem(abs, big.NewInt(100), r)
-	return fmt.Sprintf("%s%s.%02d", sign, q.String(), r.Int64())
+	q.QuoRem(abs, big.NewInt(10000), r)
+	return fmt.Sprintf("%s%s.%04d", sign, q.String(), r.Int64())
 }

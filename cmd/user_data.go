@@ -21,7 +21,7 @@ import (
 // UserData represents the data command
 var UserData = &cli.Command{
 	Name:  "userdata",
-	Usage: "Honey Ledger user data maintenance",
+	Usage: "Farthing Register user data maintenance",
 	Commands: []*cli.Command{
 		{
 			Name:   "user-add",

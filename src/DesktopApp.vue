@@ -93,23 +93,23 @@ exchangeRatesStore.removeExpiredExchangeRates(true);
 exchangeRatesStore.autoUpdateExchangeRatesData();
 
 // Listen for quick-add transaction from Electron global shortcut / tray menu
-if (window.honeyLedger?.onQuickAddTransaction) {
-    window.honeyLedger.onQuickAddTransaction(() => {
+if (window.farthingRegister?.onQuickAddTransaction) {
+    window.farthingRegister.onQuickAddTransaction(() => {
         desktopPageStore.setShowAddTransactionDialogInTransactionList();
         router.push('/transaction/list');
     });
 }
 
 // Listen for the File menu import/export entries
-if (window.honeyLedger?.onImportTransactions) {
-    window.honeyLedger.onImportTransactions(() => {
+if (window.farthingRegister?.onImportTransactions) {
+    window.farthingRegister.onImportTransactions(() => {
         desktopPageStore.setShowImportTransactionDialogInTransactionList();
         void router.push('/transaction/list');
     });
 }
 
-if (window.honeyLedger?.onExportTransactions) {
-    window.honeyLedger.onExportTransactions((fileType) => {
+if (window.farthingRegister?.onExportTransactions) {
+    window.farthingRegister.onExportTransactions((fileType) => {
         desktopPageStore.setShowExportTransactionDialogInTransactionList(fileType);
         void router.push('/transaction/list');
     });

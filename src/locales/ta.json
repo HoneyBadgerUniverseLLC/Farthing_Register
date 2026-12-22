@@ -1,7 +1,7 @@
 {
     "global": {
         "app": {
-            "title": "Honey Ledger"
+            "title": "Farthing Register"
         }
     },
     "language": {
@@ -137,22 +137,22 @@
             "clearTransactionsInAccountTip": "இந்த செயலை மீட்டெடுக்க முடியாது. இது {account} இல் உள்ள உங்கள் அனைத்து பரிவர்த்தனைகளையும் நீக்கும். உறுதிப்படுத்த உங்கள் தற்போதைய கடவுச்சொல்லை உள்ளிடவும்.",
             "accountActivationAndResendValidationEmailTip": "கணக்கு செயல்படுத்தும் இணைப்பு உங்கள் மின்னஞ்சலுக்கு அனுப்பப்பட்டது: {email}. நீங்கள் மின்னஞ்சலைப் பெறவில்லை என்றால், கடவுச்சொல்லை மீண்டும் உள்ளிட்டு கீழே உள்ள பொத்தானை அழுத்தி சரிபார்ப்பு மின்னஞ்சலை மீண்டும் அனுப்பவும்.",
             "resendValidationEmailTip": "நீங்கள் மின்னஞ்சலைப் பெறவில்லை என்றால், கடவுச்சொல்லை மீண்டும் உள்ளிட்டு கீழே உள்ள பொத்தானை அழுத்தவும், சரிபார்ப்பு மின்னஞ்சல் அனுப்பப்படும்: {email}",
-            "oauth2bindTip": "நீங்கள் {providerName} பயன்படுத்தி {userName} பயனராக உள்நுழைகிறீர்கள். உறுதிப்படுத்த உங்கள் Honey Ledger கடவுச்சொல்லை உள்ளிடவும்.",
+            "oauth2bindTip": "நீங்கள் {providerName} பயன்படுத்தி {userName} பயனராக உள்நுழைகிறீர்கள். உறுதிப்படுத்த உங்கள் Farthing Register கடவுச்சொல்லை உள்ளிடவும்.",
             "createdMissingItems": "Created {count} missing accounts, categories or tags.",
             "confirmImportInvalidTransactions": "{invalidCount} of the selected transactions cannot be imported and will be skipped. Import the remaining {count} transactions?"
         }
     },
     "dataExport": {
-        "defaultExportFilename": "honey-ledger_export_data",
-        "exportFilename": "honey-ledger_{nickname}_export_data",
-        "defaultExportStatisticsFileName": "honey-ledger_statistics_data",
-        "exportStatisticsFileName": "honey-ledger_{nickname}_statistics_data",
-        "defaultExportReconciliationStatementsFileName": "honey-ledger_reconciliation_statements",
-        "exportReconciliationStatementsFileName": "honey-ledger_{nickname}_reconciliation_statements",
-        "defaultImportDataMappingFileName": "honey-ledger_import_data_mapping",
-        "defaultImportHandlingScript": "honey-ledger_handling_script",
-        "defaultImportReplaceRuleFileName": "honey-ledger_import_replace_rule",
-        "defaultImportCheckResultFileName": "honey-ledger_import_check_result"
+        "defaultExportFilename": "farthing-register_export_data",
+        "exportFilename": "farthing-register_{nickname}_export_data",
+        "defaultExportStatisticsFileName": "farthing-register_statistics_data",
+        "exportStatisticsFileName": "farthing-register_{nickname}_statistics_data",
+        "defaultExportReconciliationStatementsFileName": "farthing-register_reconciliation_statements",
+        "exportReconciliationStatementsFileName": "farthing-register_{nickname}_reconciliation_statements",
+        "defaultImportDataMappingFileName": "farthing-register_import_data_mapping",
+        "defaultImportHandlingScript": "farthing-register_handling_script",
+        "defaultImportReplaceRuleFileName": "farthing-register_import_replace_rule",
+        "defaultImportCheckResultFileName": "farthing-register_import_check_result"
     },
     "calendar": {
         "Gregorian": "கிரிகோரியன்",
@@ -1060,6 +1060,8 @@
         "custom": "தனிப்பயன்"
     },
     "error": {
+        "shared expense refers to a missing transaction": "பகிரப்பட்ட செலவு இல்லாத பரிவர்த்தனையைக் குறிப்பிடுகிறது",
+        "shared expense total exceeds exact display range": "பகிரப்பட்ட செலவின் மொத்தம் துல்லியமாகக் காட்டக்கூடிய எண் வரம்பை மீறுகிறது",
         "system error": "கணினி பிழை",
         "api not found": "API கோரிக்கை தோல்விஆக உள்ளது",
         "not implemented": "செயல்படுத்தப்படவில்லை",
@@ -1181,10 +1183,10 @@
         "transaction has too many pictures": "இந்த பரிவர்த்தனையில் நிறைய படம்கள் உள்ளன",
         "import file type is empty": "இறக்குமதி கோப்பு வகை காலியாக உள்ளது",
         "import file type not supported": "இறக்குமதி கோப்பு வகை ஆதரிக்கப்படவில்லை",
-        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Honey Ledger does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
+        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Farthing Register does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
         "microsoft money data file is password protected": "Microsoft Money protected this file with a password, which scrambles the data it holds. Remove the password in Microsoft Money and import the file again.",
         "microsoft money backup file cannot be read": "This Microsoft Money backup could not be opened. It is either damaged, not a complete Microsoft Money backup, or does not contain a Microsoft Money database.",
-        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Honey Ledger will import. Check that the file is a Microsoft Money backup.",
+        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Farthing Register will import. Check that the file is a Microsoft Money backup.",
         "quicken data file cannot be read directly": "Quicken saves its data in a proprietary data file that cannot be read directly. In Quicken, choose File > Export > QIF (or QFX/OFX) and import the exported file instead.",
         "no data to import": "இறக்குமதி செய்ய தரவு இல்லை",
         "cannot add transaction before balance modification transaction": "இருப்பு மாற்றம் பரிவர்த்தனைகளை விட முதலில் பரிவர்த்தனை சேர்க்க முடியாது",
@@ -1699,8 +1701,8 @@
     "Change Language": "மொழியை மாற்று",
     "Date is too early": "தேதி மிக முன்னதாக உள்ளது",
     "User Canceled": "பயனர் ரத்துப்படுத்தியுள்ளார்",
-    "Welcome to Honey Ledger": "Honey Ledger க்கு வரவேற்கிறோம்",
-    "Please log in with your Honey Ledger account": "உங்கள் Honey Ledger கணக்குடன் உள்நுழையவும்",
+    "Welcome to Farthing Register": "Farthing Register க்கு வரவேற்கிறோம்",
+    "Please log in with your Farthing Register account": "உங்கள் Farthing Register கணக்குடன் உள்நுழையவும்",
     "Unlock Application": "பயன்பாடுவை அன்‌பூட்டு செய்",
     "Please enter your PIN code or use WebAuthn to unlock application": "PIN உள்ளிடவும் அல்லது WebAuthn பயன்படுத்தி பயன்பாடுவை அன்‌பூட்டு செய்",
     "Please enter your PIN code to unlock application": "பயன்பாடுவை அன்‌பூட்டு செய்ய PIN உள்ளிடவும்",
@@ -2046,13 +2048,13 @@
     "Filter Description": "வடிகட்டி விளக்கம்",
     "How to import this file?": "இந்த கோப்பு ஐ எப்படி இறக்குமதி செய்வது?",
     "How to export this file?": "இந்த கோப்பு ஐ எப்படி ஏற்றுமதி செய்வது?",
-    "Honey Ledger File Format": "Honey Ledger கோப்பு வடிவம்",
+    "Farthing Register File Format": "Farthing Register கோப்பு வடிவம்",
     "Custom File Format": "தனிப்பயன் கோப்பு வடிவம்",
     "General Data Exchange Format": "பொதுவான தரவு மாற்று வடிவம்",
     "General Bank Statement Format": "பொதுவான வங்கி அறிக்கை வடிவம்",
     "Other Bank/Payment App Statement File": "இதர வங்கி/கட்டண ஆப் அறிக்கை கோப்பு",
     "Other Finance App File Format": "இதர நிதி ஆப் கோப்பு வடிவம்",
-    "Honey Ledger Data Export File": "Honey Ledger தரவு ஏற்றுமதி கோப்பு",
+    "Farthing Register Data Export File": "Farthing Register தரவு ஏற்றுமதி கோப்பு",
     "Excel Workbook File": "Excel வேலை‌புத்தகம் கோப்பு",
     "Excel Workbook File (.xlsx)": "Excel Workbook File (.xlsx)",
     "Excel 97-2003 Workbook File (.xls)": "Excel 97-2003 Workbook File (.xls)",

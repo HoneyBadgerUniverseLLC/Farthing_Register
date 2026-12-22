@@ -6,6 +6,7 @@ package msmoney
 import (
 	"errors"
 	"fmt"
+	"math/big"
 	"sort"
 	"strings"
 	"time"
@@ -80,15 +81,16 @@ type microsoftMoneyTransaction struct {
 // microsoftMoneyTransactionRow is the transaction row a data file stores, before
 // its handles are resolved.
 type microsoftMoneyTransactionRow struct {
-	Handle   int64
-	Account  int64
-	Link     int64
-	Category int64
-	Security int64
-	Payee    int64
-	Amount   int64
-	Time     time.Time
-	Memo     string
+	Handle           int64
+	Account          int64
+	Link             int64
+	Category         int64
+	Security         int64
+	Payee            int64
+	Amount           int64
+	AmountUnreadable bool
+	Time             time.Time
+	Memo             string
 }
 
 // microsoftMoneyData is the content of a Microsoft Money data file that the
@@ -101,13 +103,12 @@ type microsoftMoneyData struct {
 	// Skipped counts the rows the file holds that cannot become a transaction,
 	// by reason.
 	Skipped SkippedBreakdown
-	// SplitTotals holds the stored total of every split parent row, keyed by
-	// the parent handle, in hundredths. Validation compares the fragments'
-	// sum against it.
-	SplitTotals map[int64]int64
+	// SplitChecks compares raw signed 1/10000 amounts before flattening.
+	SplitChecks map[int64]*splitIntegrityCheck
 	// SplitReferencesWithoutRows counts the split links whose referenced row
 	// does not exist, so validation can report the file's broken references.
 	SplitReferencesWithoutRows int
+	SplitInvalidLinks          int
 	// Diagnostics reports the decoding problems found while reading the file.
 	Diagnostics ExtractedDiagnostics
 }
@@ -170,13 +171,18 @@ func readMicrosoftMoneyData(ctx Context, data []byte, options ExtractionOptions)
 		return nil, err
 	}
 
-	parents, children, err := readMicrosoftMoneySplitHandles(ctx, database)
+	parents, children, invalidParents, invalidLinks, err := readMicrosoftMoneySplitHandles(ctx, database)
 
 	if err != nil {
 		return nil, err
 	}
 
-	splitTotals, missingReferences := collectMicrosoftMoneySplitIntegrity(rows, parents, children)
+	splitChecks, missingReferences := collectMicrosoftMoneySplitIntegrity(rows, parents, children)
+	for parent := range invalidParents {
+		if check := splitChecks[parent]; check != nil {
+			check.incomplete = true
+		}
+	}
 
 	reportProgress(options, "flattening", 0, 0)
 
@@ -194,8 +200,9 @@ func readMicrosoftMoneyData(ctx Context, data []byte, options ExtractionOptions)
 		Accounts:                   allAccounts,
 		Transactions:               transactions,
 		Skipped:                    skipped,
-		SplitTotals:                splitTotals,
+		SplitChecks:                splitChecks,
 		SplitReferencesWithoutRows: missingReferences,
+		SplitInvalidLinks:          invalidLinks,
 		Diagnostics:                extractedDiagnostics(diagnostics),
 	}, nil
 }
@@ -216,6 +223,7 @@ func extractedDiagnostics(diagnostics *msisam.Diagnostics) ExtractedDiagnostics 
 
 	result := ExtractedDiagnostics{
 		CorruptRows:           diagnostics.CorruptRows,
+		RowAliases:            diagnostics.RowAliases,
 		UnresolvedRows:        diagnostics.UnresolvedRows,
 		CorruptDefinitions:    diagnostics.CorruptDefinitions,
 		UnknownCatalogEntries: diagnostics.UnknownCatalogEntries,
@@ -255,6 +263,9 @@ func readMicrosoftMoneyCurrencies(ctx Context, database *msisam.Database) (map[i
 	if err != nil {
 		// An older file may name its currencies differently; amounts then keep
 		// the currency the user imports with.
+		if !errors.Is(err, msisam.ErrTableNotFound) {
+			return nil, fmt.Errorf("%w: %v", ErrDataFileNotReadable, err)
+		}
 		return map[int64]string{}, nil
 	}
 
@@ -423,6 +434,9 @@ func readMicrosoftMoneyPayees(ctx Context, database *msisam.Database) (map[int64
 	table, err := database.Table("PAY")
 
 	if err != nil {
+		if !errors.Is(err, msisam.ErrTableNotFound) {
+			return nil, fmt.Errorf("%w: %v", ErrDataFileNotReadable, err)
+		}
 		return map[int64]string{}, nil
 	}
 
@@ -474,7 +488,7 @@ func readMicrosoftMoneyTransactionRows(ctx Context, database *msisam.Database, o
 	decoded := 0
 
 	err = database.EachRow(ctx, table.Definition, func(fields []msisam.Field) error {
-		row := &microsoftMoneyTransactionRow{}
+		row := &microsoftMoneyTransactionRow{AmountUnreadable: true}
 
 		for _, field := range fields {
 			switch field.Column.Name {
@@ -491,7 +505,8 @@ func readMicrosoftMoneyTransactionRows(ctx Context, database *msisam.Database, o
 			case "hpay":
 				row.Payee, _ = database.Int(field)
 			case "amt":
-				row.Amount, _ = database.Int(field)
+				value, ok := database.Int(field)
+				row.Amount, row.AmountUnreadable = value, !ok
 			case "mMemo":
 				text, err := database.String(field)
 
@@ -505,9 +520,8 @@ func readMicrosoftMoneyTransactionRows(ctx Context, database *msisam.Database, o
 			}
 		}
 
-		if row.Handle != microsoftMoneyNoHandle {
-			rows = append(rows, row)
-		}
+		// Keep decoded handle-less rows in row accounting; never invent an ID.
+		rows = append(rows, row)
 
 		decoded++
 		reportProgress(options, "transactions", decoded, table.Definition.RowCount)
@@ -527,15 +541,19 @@ func readMicrosoftMoneyTransactionRows(ctx Context, database *msisam.Database, o
 // holds the total and one row per split, and only the splits belong in the
 // ledger. Parents maps a parent handle; children maps a split row handle to its
 // parent handle.
-func readMicrosoftMoneySplitHandles(ctx Context, database *msisam.Database) (parents map[int64]bool, children map[int64]int64, err error) {
+func readMicrosoftMoneySplitHandles(ctx Context, database *msisam.Database) (parents map[int64]bool, children map[int64]int64, invalidParents map[int64]bool, invalidLinks int, err error) {
 	parents = make(map[int64]bool)
 	children = make(map[int64]int64)
+	invalidParents = make(map[int64]bool)
 
 	table, err := database.Table("TRN_SPLIT")
 
 	if err != nil {
-		// A file without splits has no table to read.
-		return parents, children, nil
+		// A file without splits has no table to read. Other errors are not absence.
+		if errors.Is(err, msisam.ErrTableNotFound) {
+			return parents, children, invalidParents, 0, nil
+		}
+		return nil, nil, nil, 0, fmt.Errorf("%w: %v", ErrDataFileNotReadable, err)
 	}
 
 	err = database.EachRow(ctx, table.Definition, func(fields []msisam.Field) error {
@@ -554,22 +572,53 @@ func readMicrosoftMoneySplitHandles(ctx Context, database *msisam.Database) (par
 			}
 		}
 
-		if parent != microsoftMoneyNoHandle {
-			parents[parent] = true
-		}
-
-		if child != microsoftMoneyNoHandle && parent != microsoftMoneyNoHandle {
-			children[child] = parent
+		if !registerSplitLink(parents, children, invalidParents, parent, child) {
+			invalidLinks++
 		}
 
 		return nil
 	})
 
 	if err != nil {
-		return nil, nil, fmt.Errorf("%w: %v", ErrDataFileNotReadable, err)
+		return nil, nil, nil, 0, fmt.Errorf("%w: %v", ErrDataFileNotReadable, err)
 	}
 
-	return parents, children, nil
+	return parents, children, invalidParents, invalidLinks, nil
+}
+
+// registerSplitLink never silently chooses between conflicting source parents.
+// A present child with zero parent denotes an ambiguous source fragment.
+func registerSplitLink(parents map[int64]bool, children map[int64]int64, invalidParents map[int64]bool, parent, child int64) bool {
+	if parent != 0 {
+		parents[parent] = true
+	}
+	if parent == 0 || child == 0 || child == parent {
+		if parent != 0 {
+			invalidParents[parent] = true
+		}
+		if child != 0 {
+			if previous := children[child]; previous != 0 {
+				invalidParents[previous] = true
+			}
+			children[child] = 0
+		}
+		return false
+	}
+	if previous, exists := children[child]; exists && previous != parent {
+		if previous != 0 {
+			invalidParents[previous] = true
+		}
+		invalidParents[parent] = true
+		children[child] = 0
+		return false
+	}
+	children[child] = parent
+	return true
+}
+
+func isSplitChild(children map[int64]int64, handle int64) bool {
+	_, exists := children[handle]
+	return exists
 }
 
 // transferCounterpart is the receiving side of a transfer: the amount the
@@ -580,34 +629,56 @@ type transferCounterpart struct {
 	time   time.Time
 }
 
-// collectMicrosoftMoneySplitIntegrity records what the file's split links
-// claim so validation can check them: the stored total of every parent row and
-// how many split links refer to a row the file does not hold.
-func collectMicrosoftMoneySplitIntegrity(rows []*microsoftMoneyTransactionRow, parents map[int64]bool, children map[int64]int64) (map[int64]int64, int) {
-	totals := make(map[int64]int64, len(parents))
-	held := make(map[int64]bool, len(rows))
+// splitIntegrityCheck records raw source values. A missing, unreadable or
+// nonunique linked row prevents a definitive comparison.
+type splitIntegrityCheck struct {
+	total      int64
+	sum        big.Int
+	incomplete bool
+}
 
+// collectMicrosoftMoneySplitIntegrity compares the exact signed source amounts
+// before filtering, flattening or rounding. An ambiguous handle is never
+// resolved by choosing one of its competing rows.
+func collectMicrosoftMoneySplitIntegrity(rows []*microsoftMoneyTransactionRow, parents map[int64]bool, children map[int64]int64) (map[int64]*splitIntegrityCheck, int) {
+	checks := make(map[int64]*splitIntegrityCheck, len(parents))
+	held := make(map[int64][]*microsoftMoneyTransactionRow, len(rows))
 	for _, row := range rows {
-		held[row.Handle] = true
-
-		if parents[row.Handle] {
-			if row.Amount < 0 {
-				totals[row.Handle] = -convertMicrosoftMoneyAmount(row.Amount)
-			} else {
-				totals[row.Handle] = convertMicrosoftMoneyAmount(row.Amount)
-			}
-		}
+		held[row.Handle] = append(held[row.Handle], row)
 	}
-
+	for parent := range parents {
+		check := &splitIntegrityCheck{}
+		if group := held[parent]; len(group) != 1 || group[0].AmountUnreadable {
+			check.incomplete = true
+		} else {
+			check.total = group[0].Amount
+		}
+		checks[parent] = check
+	}
 	missing := 0
-
+	linked := make(map[int64]bool, len(parents))
 	for child, parent := range children {
-		if !held[child] || !held[parent] {
+		check := checks[parent]
+		if check == nil {
+			continue
+		}
+		linked[parent] = true
+		childRows := held[child]
+		if len(childRows) == 0 || len(held[parent]) == 0 {
 			missing++
 		}
+		if len(childRows) != 1 || childRows[0].AmountUnreadable || child == parent {
+			check.incomplete = true
+			continue
+		}
+		check.sum.Add(&check.sum, big.NewInt(childRows[0].Amount))
 	}
-
-	return totals, missing
+	for parent, check := range checks {
+		if !linked[parent] {
+			check.incomplete = true
+		}
+	}
+	return checks, missing
 }
 
 // flattenMicrosoftMoneyTransactions turns the stored rows into transactions,
@@ -626,7 +697,7 @@ func flattenMicrosoftMoneyTransactions(rows []*microsoftMoneyTransactionRow, par
 	counterparts := make(map[[2]int64][]transferCounterpart)
 
 	for _, row := range rows {
-		if row.Link == microsoftMoneyNoHandle || row.Amount <= 0 || children[row.Handle] != 0 || parents[row.Handle] || row.Security != microsoftMoneyNoHandle || row.Time.IsZero() {
+		if row.Handle == microsoftMoneyNoHandle || row.AmountUnreadable || row.Link == microsoftMoneyNoHandle || row.Amount <= 0 || isSplitChild(children, row.Handle) || parents[row.Handle] || row.Security != microsoftMoneyNoHandle || row.Time.IsZero() {
 			continue
 		}
 
@@ -638,10 +709,11 @@ func flattenMicrosoftMoneyTransactions(rows []*microsoftMoneyTransactionRow, par
 	claims := map[*transferCounterpart]int{}
 	matched := map[*microsoftMoneyTransactionRow]*transferCounterpart{}
 	for _, row := range rows {
-		if row.Amount >= 0 || row.Link == microsoftMoneyNoHandle || parents[row.Handle] || row.Security != microsoftMoneyNoHandle || row.Time.IsZero() || accounts[row.Account] == nil || accounts[row.Link] == nil {
+		if row.Handle == microsoftMoneyNoHandle || row.AmountUnreadable || row.Amount >= 0 || row.Link == microsoftMoneyNoHandle || parents[row.Handle] || row.Security != microsoftMoneyNoHandle || row.Time.IsZero() || accounts[row.Account] == nil || accounts[row.Link] == nil {
 			continue
 		}
-		if c := matchTransferCounterpart(row, children, counterparts); c != nil {
+		sameCurrency := accounts[row.Account].Currency != "" && accounts[row.Account].Currency == accounts[row.Link].Currency
+		if c := matchTransferCounterpart(row, children, counterparts, sameCurrency); c != nil {
 			matched[row] = c
 			claims[c]++
 		}
@@ -650,6 +722,14 @@ func flattenMicrosoftMoneyTransactions(rows []*microsoftMoneyTransactionRow, par
 	var skipped SkippedBreakdown
 
 	for _, row := range rows {
+		if row.Handle == microsoftMoneyNoHandle {
+			skipped.NoSourceHandle++
+			continue
+		}
+		if row.AmountUnreadable {
+			skipped.UnreadableAmount++
+			continue
+		}
 		// The parent of a split only holds the total of the splits.
 		if parents[row.Handle] {
 			skipped.SplitTotals++
@@ -685,7 +765,7 @@ func flattenMicrosoftMoneyTransactions(rows []*microsoftMoneyTransactionRow, par
 			SourceAmount: row.Amount,
 			Account:      account,
 			Description:  row.Memo,
-			Split:        children[row.Handle] != 0,
+			Split:        isSplitChild(children, row.Handle),
 			SplitParent:  children[row.Handle],
 			Payee:        payees[row.Payee],
 		}
@@ -739,14 +819,14 @@ func flattenMicrosoftMoneyTransactions(rows []*microsoftMoneyTransactionRow, par
 // receiving row matches. A split fragment never receives a whole transfer, so
 // no amount is taken from one.
 func matchTransferCounterpartAmount(row *microsoftMoneyTransactionRow, children map[int64]int64, counterparts map[[2]int64][]transferCounterpart) int64 {
-	if c := matchTransferCounterpart(row, children, counterparts); c != nil {
+	if c := matchTransferCounterpart(row, children, counterparts, false); c != nil {
 		return convertMicrosoftMoneyAmount(c.amount)
 	}
 	return 0
 }
 
-func matchTransferCounterpart(row *microsoftMoneyTransactionRow, children map[int64]int64, counterparts map[[2]int64][]transferCounterpart) *transferCounterpart {
-	if children[row.Handle] != 0 {
+func matchTransferCounterpart(row *microsoftMoneyTransactionRow, children map[int64]int64, counterparts map[[2]int64][]transferCounterpart, sameCurrency bool) *transferCounterpart {
+	if isSplitChild(children, row.Handle) {
 		return nil
 	}
 
@@ -767,9 +847,32 @@ func matchTransferCounterpart(row *microsoftMoneyTransactionRow, children map[in
 		return sameDay[0]
 	}
 
-	// Several receiving rows on the same day: only a memo that agrees with the
-	// outgoing row tells them apart. Without it the source amount is kept
-	// rather than guessing.
+	// Exact signed source amounts can disambiguate same-currency candidates.
+	// Do not compare amounts across currencies or override contradictory memos.
+	if sameCurrency && row.Amount < 0 {
+		var exact *transferCounterpart
+		count := 0
+		for _, candidate := range sameDay {
+			if candidate.amount > 0 && candidate.amount+row.Amount == 0 {
+				exact = candidate
+				count++
+			}
+		}
+		if count == 1 {
+			if row.Memo != "" {
+				for _, candidate := range sameDay {
+					if candidate != exact && candidate.memo == row.Memo {
+						return nil // amount and memo give contradictory evidence
+					}
+				}
+				if exact.memo != "" && exact.memo != row.Memo {
+					return nil
+				}
+			}
+			return exact
+		}
+	}
+	// Otherwise require a unique matching memo. Never fill in an ambiguous amount.
 	if row.Memo == "" {
 		return nil
 	}

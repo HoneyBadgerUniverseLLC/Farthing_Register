@@ -171,7 +171,7 @@ export default function RawInspector({ file }: RawProps) {
 
         {rows && rows.diagnostics && !diagnosticsEmpty(rows.diagnostics) && (
           <div className="warn">
-            Decoding problems on this page walk: {rows.diagnostics.UnresolvedRows} rows unresolved, {rows.diagnostics.CorruptRows} rows undecodable.
+            Decoder observations on this page walk: {rows.diagnostics.UnresolvedRows} rows unresolved, {rows.diagnostics.CorruptRows} rows undecodable, {rows.diagnostics.RowAliases} repeated storage references suppressed.
           </div>
         )}
 
@@ -201,5 +201,5 @@ export default function RawInspector({ file }: RawProps) {
 }
 
 function diagnosticsEmpty(d: msmoney.ExtractedDiagnostics): boolean {
-  return d.CorruptRows === 0 && d.UnresolvedRows === 0 && d.CorruptDefinitions === 0 && d.UnknownCatalogEntries === 0
+  return d.CorruptRows === 0 && d.UnresolvedRows === 0 && d.CorruptDefinitions === 0 && d.UnknownCatalogEntries === 0 && d.RowAliases === 0
 }

@@ -153,6 +153,9 @@ func (d *Database) EachRow(ctx context.Context, definition *Definition, visit fu
 		return ErrCorruptDefinition
 	}
 
+	// Resolved addresses identify physical data, not matching transaction values.
+	// A relocated row can be reached via multiple live slots.
+	seen := make(map[*byte]struct{})
 	for _, page := range d.dataPagesOf(definition.Page) {
 		buffer := d.Page(page)
 		count, ok := readU16(buffer, rowCountOffset)
@@ -184,6 +187,14 @@ func (d *Database) EachRow(ctx context.Context, definition *Definition, visit fu
 				continue
 			}
 
+			identity := &rowPage[start]
+			if _, exists := seen[identity]; exists {
+				if d.diagnostics != nil {
+					d.diagnostics.recordRowAlias(definition.Page, page, index)
+				}
+				continue
+			}
+			seen[identity] = struct{}{}
 			fields, err := d.crackRow(definition, rowPage, start, size)
 
 			if err != nil {
@@ -207,45 +218,56 @@ func (d *Database) EachRow(ctx context.Context, definition *Definition, visit fu
 // specified slot, following a row that was relocated to another page.
 func (d *Database) resolveRow(page []byte, slot int) ([]byte, int, int, bool) {
 	start, size, ok := rowBounds(page, slot)
-
 	if !ok || size <= 0 {
 		return nil, 0, 0, false
 	}
-
 	flags, _ := readU16(page, rowStartTable+slot*2)
-
 	if flags&rowDeletedFlag != 0 {
 		return nil, 0, 0, false
 	}
-
 	if flags&rowLookupFlag == 0 {
 		return page, start, size, true
 	}
 
-	if size < 4 {
-		return nil, 0, 0, false
-	}
-
-	reference, ok := readU32(page, start)
-
+	// Relocation pointers must remain within the same table. A target may
+	// itself be a lookup slot; walk a bounded chain without decoding pointers
+	// as data or following cycles. Deleted target slots may still store a
+	// live relocated payload; only the originating deleted row is excluded.
+	owner, ok := readU32(page, pageLinkOffset)
 	if !ok {
 		return nil, 0, 0, false
 	}
-
-	index := int(reference >> 8)
-
-	if !d.IsValidPageIndex(index) {
-		return nil, 0, 0, false
+	seen := make(map[*byte]bool)
+	for depth := 0; depth < 64; depth++ {
+		if size < 4 || seen[&page[start]] {
+			return nil, 0, 0, false
+		}
+		seen[&page[start]] = true
+		reference, ok := readU32(page, start)
+		if !ok {
+			return nil, 0, 0, false
+		}
+		index, targetSlot := int(reference>>8), int(reference&0xff)
+		if !d.IsValidPageIndex(index) || d.PageType(index) != PageTypeData {
+			return nil, 0, 0, false
+		}
+		target := d.Page(index)
+		targetOwner, ok := readU32(target, pageLinkOffset)
+		if !ok || targetOwner != owner {
+			return nil, 0, 0, false
+		}
+		start, size, ok = rowBounds(target, targetSlot)
+		if !ok || size <= 0 {
+			return nil, 0, 0, false
+		}
+		flags, _ = readU16(target, rowStartTable+targetSlot*2)
+		if flags&rowLookupFlag == 0 {
+			return target, start, size, true
+		}
+		page = target
 	}
+	return nil, 0, 0, false
 
-	target := d.Page(index)
-	start, size, ok = rowBounds(target, int(reference&0xFF))
-
-	if !ok || size <= 0 {
-		return nil, 0, 0, false
-	}
-
-	return target, start, size, true
 }
 
 // dataPagesOf returns the pages that hold the rows of the specified table, in

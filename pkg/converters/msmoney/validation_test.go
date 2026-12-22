@@ -4,6 +4,7 @@
 package msmoney
 
 import (
+	"math/big"
 	"testing"
 	"time"
 
@@ -46,8 +47,10 @@ func TestValidateTransactionsReportsDuplicates(t *testing.T) {
 
 	require.Len(t, report.Findings, 2)
 	assert.Equal(t, FindingDuplicateTransaction, report.Findings[0].Kind)
-	assert.Equal(t, SeverityConfirmed, report.Findings[0].Severity)
-	require.Len(t, report.Confirmed(), 1)
+	assert.Equal(t, SeverityUncertain, report.Findings[0].Severity)
+	require.Len(t, report.Uncertain(), 1)
+	assert.Empty(t, report.Confirmed())
+	assert.Equal(t, 3, report.Summary.TransactionCount)
 }
 
 func TestValidateTransactionsReportsTransferFallback(t *testing.T) {
@@ -97,7 +100,7 @@ func TestValidateTransactionsSplitTotalMismatch(t *testing.T) {
 			{Time: day, Type: ExtractedTypeExpense, Account: "Checking", Currency: "USD", Amount: 3000, Split: true, splitParent: 100, Category: "Food", SubCategory: "Groceries"},
 			{Time: day, Type: ExtractedTypeExpense, Account: "Checking", Currency: "USD", Amount: 2000, Split: true, splitParent: 100, Category: "Food", SubCategory: "Groceries"},
 		},
-		splitTotals: map[int64]int64{100: 7000},
+		splitChecks: map[int64]*splitIntegrityCheck{100: {total: -700000, sum: *big.NewInt(-500000)}},
 	}
 
 	report := ValidateTransactions(data)
@@ -120,7 +123,7 @@ func TestValidateTransactionsSplitTotalsAgree(t *testing.T) {
 			{Time: day, Type: ExtractedTypeExpense, Account: "Checking", Currency: "USD", Amount: 3000, Split: true, splitParent: 100},
 			{Time: day, Type: ExtractedTypeExpense, Account: "Checking", Currency: "USD", Amount: 2000, Split: true, splitParent: 100},
 		},
-		splitTotals: map[int64]int64{100: 5000},
+		splitChecks: map[int64]*splitIntegrityCheck{100: {total: -500000, sum: *big.NewInt(-500000)}},
 	}
 
 	assert.Empty(t, ValidateTransactions(data).Findings)
@@ -184,7 +187,7 @@ func TestValidationZeroSumSplitMismatch(t *testing.T) {
 	data.Transactions[0].Amount = 0
 	data.Transactions[0].Split = true
 	data.Transactions[0].splitParent = 42
-	data.splitTotals = map[int64]int64{42: 100}
+	data.splitChecks = map[int64]*splitIntegrityCheck{42: {total: 10000}}
 	found := false
 	for _, finding := range ValidateTransactions(data).Findings {
 		if finding.Kind == FindingSplitTotalMismatch {
@@ -192,4 +195,61 @@ func TestValidationZeroSumSplitMismatch(t *testing.T) {
 		}
 	}
 	assert.True(t, found)
+}
+
+func TestSplitIntegrityPreservesSignedSourcePrecision(t *testing.T) {
+	parents := map[int64]bool{100: true}
+	children := map[int64]int64{101: 100, 102: 100, 103: 100}
+	rows := []*microsoftMoneyTransactionRow{
+		{Handle: 100, Amount: -300005},
+		{Handle: 101, Amount: -500009},
+		{Handle: 102, Amount: 200003},
+		{Handle: 103, Amount: 1}, // rounds to zero in a compatibility export
+	}
+	checks, missing := collectMicrosoftMoneySplitIntegrity(rows, parents, children)
+	assert.Zero(t, missing)
+	data := validationSample()
+	data.splitChecks = checks
+	assert.Empty(t, ValidateTransactions(data).Confirmed())
+	rows[3].Amount++ // a genuine discrepancy at the fourth decimal place
+	data.splitChecks, _ = collectMicrosoftMoneySplitIntegrity(rows, parents, children)
+	findings := ValidateTransactions(data).Confirmed()
+	require.Len(t, findings, 1)
+	assert.Equal(t, FindingSplitTotalMismatch, findings[0].Kind)
+	assert.Contains(t, findings[0].Message, "-30.0005")
+	rows[3].AmountUnreadable = true
+	data.splitChecks, _ = collectMicrosoftMoneySplitIntegrity(rows, parents, children)
+	assert.Empty(t, ValidateTransactions(data).Confirmed())
+	require.Len(t, ValidateTransactions(data).Uncertain(), 1)
+}
+
+func TestSplitIntegrityDoesNotGuessRepeatedHandles(t *testing.T) {
+	rows := []*microsoftMoneyTransactionRow{{Handle: 1, Amount: -100}, {Handle: 2, Amount: -100}, {Handle: 2, Amount: -200}}
+	checks, missing := collectMicrosoftMoneySplitIntegrity(rows, map[int64]bool{1: true}, map[int64]int64{2: 1})
+	assert.Zero(t, missing)
+	assert.True(t, checks[1].incomplete)
+}
+
+func TestRepeatedHandlesRetainedAndReported(t *testing.T) {
+	data := validationSample()
+	data.Transactions[0].SourceHandle = 42
+	second := data.Transactions[0]
+	second.SourceAmount = -123456
+	data.Transactions = append(data.Transactions, second)
+	report := ValidateTransactions(data)
+	require.Len(t, report.Confirmed(), 1)
+	assert.Equal(t, FindingRepeatedSourceHandle, report.Confirmed()[0].Kind)
+	assert.Equal(t, 3, report.Summary.TransactionCount)
+	assert.Empty(t, report.Uncertain(), "distinct exact source amounts should not be called identical")
+}
+
+func TestRepeatedSourceHandleProducesOneFindingForIdenticalRows(t *testing.T) {
+	data := validationSample()
+	data.Transactions[0].SourceHandle = 100
+	data.Transactions = append(data.Transactions, data.Transactions[0])
+	report := ValidateTransactions(data)
+	require.Len(t, report.Confirmed(), 1)
+	assert.Equal(t, FindingRepeatedSourceHandle, report.Confirmed()[0].Kind)
+	assert.Empty(t, report.Uncertain(), "do not repeat the same repeated-handle observation")
+	assert.Equal(t, 3, report.Summary.TransactionCount)
 }

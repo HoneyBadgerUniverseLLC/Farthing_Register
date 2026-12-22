@@ -6,7 +6,7 @@ package core
 
 import "context"
 
-// Context is the base context of Honey Ledger
+// Context is the base context of Farthing Register
 type Context interface {
 	context.Context
 	GetContextId() string

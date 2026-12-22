@@ -100,7 +100,7 @@ describe('createImportMappingStore', () => {
 
     it('ignores corrupt stored data instead of throwing', () => {
         const storage = new FakeStorage();
-        storage.setItem('honey_ledger_import_mappings', 'not json');
+        storage.setItem('farthing_register_import_mappings', 'not json');
 
         const store = createImportMappingStore(storage);
 

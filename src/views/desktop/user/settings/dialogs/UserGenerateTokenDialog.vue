@@ -187,7 +187,7 @@ const apiExample = computed<string>(() => {
 const mcpServerConfiguration = computed<string>(() => {
     return '{\n' +
         '    "mcpServers": {\n' +
-        '        "honey-ledger-mcp": {\n' +
+        '        "farthing-register-mcp": {\n' +
         '            "type": "streamable-http",\n' +
         '            "url": "' + serverUrl.value + '",\n' +
         '            "headers": {\n' +

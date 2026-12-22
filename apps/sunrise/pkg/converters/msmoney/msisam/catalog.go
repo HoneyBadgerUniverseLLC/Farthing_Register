@@ -39,6 +39,7 @@ type Table struct {
 // name first among the variable length columns.
 func (d *Database) Catalog() ([]CatalogEntry, error) {
 	entries := make([]CatalogEntry, 0, 128)
+	seen := make(map[*byte]struct{})
 
 	for _, page := range d.dataPagesOf(catalogPage) {
 		buffer := d.Page(page)
@@ -61,6 +62,14 @@ func (d *Database) Catalog() ([]CatalogEntry, error) {
 				continue
 			}
 
+			identity := &rowPage[start]
+			if _, exists := seen[identity]; exists {
+				if d.diagnostics != nil {
+					d.diagnostics.recordRowAlias(catalogPage, page, index)
+				}
+				continue
+			}
+			seen[identity] = struct{}{}
 			layout, ok := rowLayoutAt(rowPage, start, size)
 
 			if !ok || layout.variableCount() == 0 {

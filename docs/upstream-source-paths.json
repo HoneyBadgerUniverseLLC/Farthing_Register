@@ -1737,14 +1737,6 @@
       "upstreamPath": "build.sh",
       "unmodified": false
     },
-    "scripts/honeytools.ps1": {
-      "upstreamPath": "scripts/ebktools.ps1",
-      "unmodified": false
-    },
-    "scripts/honeytools.sh": {
-      "upstreamPath": "scripts/ebktools.sh",
-      "unmodified": false
-    },
     "src/DesktopApp.vue": {
       "upstreamPath": "src/DesktopApp.vue",
       "unmodified": false
@@ -2735,6 +2727,14 @@
     },
     "vite.config.ts": {
       "upstreamPath": "vite.config.ts",
+      "unmodified": false
+    },
+    "scripts/farthingtools.sh": {
+      "upstreamPath": "scripts/ebktools.sh",
+      "unmodified": false
+    },
+    "scripts/farthingtools.ps1": {
+      "upstreamPath": "scripts/ebktools.ps1",
       "unmodified": false
     }
   }

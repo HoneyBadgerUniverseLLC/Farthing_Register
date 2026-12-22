@@ -1,6 +1,6 @@
 # Contributing
 
-Guidelines for contributing to Honey Ledger.
+Guidelines for contributing to Farthing Register.
 
 ---
 
@@ -24,8 +24,8 @@ Guidelines for contributing to Honey Ledger.
 1. Fork the repository on GitHub.
 2. Clone your fork:
    ```bash
-   git clone https://github.com/<your-username>/honey-ledger.git
-   cd honey-ledger
+   git clone https://github.com/<your-username>/farthing-register.git
+   cd farthing-register
    ```
 3. Set up the development environment (see [Development Guide](DEVELOPMENT.md)).
 4. Create a feature branch and make your changes.
@@ -40,7 +40,7 @@ See [docs/DEVELOPMENT.md](DEVELOPMENT.md) for complete setup instructions. Quick
 ```bash
 go mod download
 npm ci
-go build -o honey-ledger . && ./honey-ledger server run  # Terminal 1
+go build -o farthing-register . && ./farthing-register server run  # Terminal 1
 npm run serve                                           # Terminal 2
 ```
 
@@ -146,7 +146,7 @@ because the About dialog reads that file.
 
 1. **Ensure your code builds** — both backend and frontend must compile without errors:
    ```bash
-   go build -o honey-ledger .
+   go build -o farthing-register .
    npx vue-tsc --noEmit
    npm run build
    ```
@@ -297,4 +297,4 @@ are out of scope).
 
 ## License
 
-Honey Ledger is released under the [GNU General Public License v3.0 or later](../LICENSE). By contributing, you agree that your contributions will be licensed under the same terms (inbound = outbound).
+Farthing Register is released under the [GNU General Public License v3.0 or later](../LICENSE). By contributing, you agree that your contributions will be licensed under the same terms (inbound = outbound).

@@ -3,7 +3,7 @@
 
 // HB Money Extractor reads a Microsoft Money data file (.mny) or backup (.mbf)
 // and writes its accounts and transactions in the formats the user selects. It
-// is a standalone program: it needs no Honey Ledger server, database or login.
+// is a standalone program: it needs no Farthing Register server, database or login.
 package main
 
 import (

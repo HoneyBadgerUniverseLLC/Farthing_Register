@@ -140,12 +140,16 @@ type transferView struct {
 
 // splitView is one split fragment as the window shows it.
 type splitView struct {
-	Date        string `json:"date"`
-	Account     string `json:"account"`
-	Category    string `json:"category"`
-	SubCategory string `json:"subCategory"`
-	Amount      int64  `json:"amount,string"`
-	Memo        string `json:"memo"`
+	ParentHandle int64  `json:"parentHandle,string"`
+	SourceHandle int64  `json:"sourceHandle,string"`
+	SourceAmount int64  `json:"sourceAmount,string"`
+	Currency     string `json:"currency"`
+	Date         string `json:"date"`
+	Account      string `json:"account"`
+	Category     string `json:"category"`
+	SubCategory  string `json:"subCategory"`
+	Amount       int64  `json:"amount,string"`
+	Memo         string `json:"memo"`
 }
 
 // recentStore is the location of the recent files list.
@@ -222,6 +226,9 @@ func (a *App) OpenPath(path string) (*extractionView, error) {
 		return nil, errors.New("no file selected")
 	}
 
+	// Once opening a new source begins, no previous dataset may remain
+	// exportable or available to the raw viewer if opening fails.
+	a.session, a.extracted, a.inspection = nil, nil, nil
 	start := time.Now()
 	data, err := archiveio.Read(path)
 
@@ -354,12 +361,16 @@ func buildExtractionView(path string, data []byte, extracted *msmoney.ExtractedD
 
 		if transaction.Split {
 			view.Splits = append(view.Splits, splitView{
-				Date:        transaction.Time.Format("2006-01-02"),
-				Account:     transaction.Account,
-				Category:    transaction.Category,
-				SubCategory: transaction.SubCategory,
-				Amount:      transaction.Amount,
-				Memo:        transaction.Memo,
+				ParentHandle: transaction.SplitParentHandle(),
+				SourceHandle: transaction.SourceHandle,
+				SourceAmount: transaction.SourceAmount,
+				Currency:     transaction.Currency,
+				Date:         transaction.Time.Format("2006-01-02"),
+				Account:      transaction.Account,
+				Category:     transaction.Category,
+				SubCategory:  transaction.SubCategory,
+				Amount:       transaction.Amount,
+				Memo:         transaction.Memo,
 			})
 		}
 	}
@@ -759,12 +770,19 @@ type inspectionSession struct {
 func (a *App) Inspect(path string) (*inspectionView, error) {
 	a.sessionMu.Lock()
 	defer a.sessionMu.Unlock()
+	a.inspection = nil
 	data, err := archiveio.Read(path)
 
 	if err != nil {
 		return nil, fmt.Errorf("cannot read the file: %w", err)
 	}
 
+	if a.session != nil {
+		hash := sha256.Sum256(data)
+		if a.session.File.Sha256 != hex.EncodeToString(hash[:]) {
+			return nil, errors.New("source changed since extraction; reopen it before inspecting")
+		}
+	}
 	databaseData, err := msmoney.UnwrapMicrosoftMoneyDatabase(appContext{Context: context.Background()}, data)
 	if err != nil {
 		return nil, describeExtractionError(err)
@@ -943,6 +961,7 @@ func diagnosticsView(diagnostics *msisam.Diagnostics) msmoney.ExtractedDiagnosti
 
 	result := msmoney.ExtractedDiagnostics{
 		CorruptRows:           diagnostics.CorruptRows,
+		RowAliases:            diagnostics.RowAliases,
 		UnresolvedRows:        diagnostics.UnresolvedRows,
 		CorruptDefinitions:    diagnostics.CorruptDefinitions,
 		UnknownCatalogEntries: diagnostics.UnknownCatalogEntries,

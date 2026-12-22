@@ -1,7 +1,7 @@
 {
     "global": {
         "app": {
-            "title": "Honey Ledger"
+            "title": "Farthing Register"
         }
     },
     "language": {
@@ -137,22 +137,22 @@
             "clearTransactionsInAccountTip": "Tega dejanja NE MORETE razveljaviti. S tem boste izbrisali podatke o transakcijah v računu {account}. Za potrditev vnesite trenutno geslo.",
             "accountActivationAndResendValidationEmailTip": "Povezava za aktivacijo računa je bila poslana na vaš e-poštni naslov: {email}. Če e-pošte ne prejmete, ponovno vnesite geslo in kliknite spodnji gumb, da ponovno pošljete potrditveno e-pošto.",
             "resendValidationEmailTip": "Če ne prejmete e-pošte, ponovno vnesite geslo in kliknite spodnji gumb, da ponovno pošljete potrditveno e-pošto na: {email}",
-            "oauth2bindTip": "Prijavljate se v uporabniški račun {userName} z uporabo računa {providerName}. Za potrditev vnesite svoje geslo za Honey Ledger.",
+            "oauth2bindTip": "Prijavljate se v uporabniški račun {userName} z uporabo računa {providerName}. Za potrditev vnesite svoje geslo za Farthing Register.",
             "createdMissingItems": "Created {count} missing accounts, categories or tags.",
             "confirmImportInvalidTransactions": "{invalidCount} of the selected transactions cannot be imported and will be skipped. Import the remaining {count} transactions?"
         }
     },
     "dataExport": {
-        "defaultExportFilename": "honey-ledger_export_data",
-        "exportFilename": "honey-ledger_{nickname}_export_data",
-        "defaultExportStatisticsFileName": "honey-ledger_statistics_data",
-        "exportStatisticsFileName": "honey-ledger_{nickname}_statistics_data",
-        "defaultExportReconciliationStatementsFileName": "honey-ledger_reconciliation_statements",
-        "exportReconciliationStatementsFileName": "honey-ledger_{nickname}_reconciliation_statements",
-        "defaultImportDataMappingFileName": "honey-ledger_import_data_mapping",
-        "defaultImportHandlingScript": "honey-ledger_handling_script",
-        "defaultImportReplaceRuleFileName": "honey-ledger_import_replace_rule",
-        "defaultImportCheckResultFileName": "honey-ledger_import_check_result"
+        "defaultExportFilename": "farthing-register_export_data",
+        "exportFilename": "farthing-register_{nickname}_export_data",
+        "defaultExportStatisticsFileName": "farthing-register_statistics_data",
+        "exportStatisticsFileName": "farthing-register_{nickname}_statistics_data",
+        "defaultExportReconciliationStatementsFileName": "farthing-register_reconciliation_statements",
+        "exportReconciliationStatementsFileName": "farthing-register_{nickname}_reconciliation_statements",
+        "defaultImportDataMappingFileName": "farthing-register_import_data_mapping",
+        "defaultImportHandlingScript": "farthing-register_handling_script",
+        "defaultImportReplaceRuleFileName": "farthing-register_import_replace_rule",
+        "defaultImportCheckResultFileName": "farthing-register_import_check_result"
     },
     "calendar": {
         "Gregorian": "Gregorijanski",
@@ -1060,6 +1060,8 @@
         "custom": "Po meri"
     },
     "error": {
+        "shared expense refers to a missing transaction": "Skupni strošek se sklicuje na manjkajočo transakcijo",
+        "shared expense total exceeds exact display range": "Vsota skupnih stroškov presega obseg natančnega prikaza števil",
         "system error": "Sistemska napaka",
         "api not found": "Napaka pri zahtevi API-ja",
         "not implemented": "Ni implementirano",
@@ -1181,10 +1183,10 @@
         "transaction has too many pictures": "Transakcija ima preveč slik",
         "import file type is empty": "Vrsta uvozne datoteke je prazna",
         "import file type not supported": "Vrsta uvozne datoteke ni podprta",
-        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Honey Ledger does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
+        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Farthing Register does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
         "microsoft money data file is password protected": "Microsoft Money protected this file with a password, which scrambles the data it holds. Remove the password in Microsoft Money and import the file again.",
         "microsoft money backup file cannot be read": "This Microsoft Money backup could not be opened. It is either damaged, not a complete Microsoft Money backup, or does not contain a Microsoft Money database.",
-        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Honey Ledger will import. Check that the file is a Microsoft Money backup.",
+        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Farthing Register will import. Check that the file is a Microsoft Money backup.",
         "quicken data file cannot be read directly": "Quicken saves its data in a proprietary data file that cannot be read directly. In Quicken, choose File > Export > QIF (or QFX/OFX) and import the exported file instead.",
         "no data to import": "Ni podatkov za uvoz",
         "cannot add transaction before balance modification transaction": "Transakcije ni mogoče dodati pred transakcijo za spremembo stanja",
@@ -1699,8 +1701,8 @@
     "Change Language": "Spremeni jezik",
     "Date is too early": "Datum je prezgoden",
     "User Canceled": "Uporabnik je preklical",
-    "Welcome to Honey Ledger": "Dobrodošli v Honey Ledger",
-    "Please log in with your Honey Ledger account": "Prosimo, prijavite se s svojim računom Honey Ledger",
+    "Welcome to Farthing Register": "Dobrodošli v Farthing Register",
+    "Please log in with your Farthing Register account": "Prosimo, prijavite se s svojim računom Farthing Register",
     "Unlock Application": "Odkleni aplikacijo",
     "Please enter your PIN code or use WebAuthn to unlock application": "Prosimo, vnesite svojo kodo PIN ali uporabite WebAuthn za odklepanje aplikacije",
     "Please enter your PIN code to unlock application": "Prosimo, vnesite svojo kodo PIN za odklepanje aplikacije",
@@ -2046,13 +2048,13 @@
     "Filter Description": "Opis filtra",
     "How to import this file?": "Kako uvoziti to datoteko?",
     "How to export this file?": "Kako izvoziti to datoteko?",
-    "Honey Ledger File Format": "Honey Ledger format datoteke",
+    "Farthing Register File Format": "Farthing Register format datoteke",
     "Custom File Format": "Format datoteke po meri",
     "General Data Exchange Format": "Splošni format za izmenjavo podatkov",
     "General Bank Statement Format": "Splošni format bančnega izpiska",
     "Other Bank/Payment App Statement File": "Izpisek druge banke ali plačilne aplikacije",
     "Other Finance App File Format": "Format datoteke druge finančne aplikacije",
-    "Honey Ledger Data Export File": "Honey Ledger datoteka za izvoz podatkov",
+    "Farthing Register Data Export File": "Farthing Register datoteka za izvoz podatkov",
     "Excel Workbook File": "Excelova delovni zvezek",
     "Excel Workbook File (.xlsx)": "Excel Workbook File (.xlsx)",
     "Excel 97-2003 Workbook File (.xls)": "Excel 97-2003 Workbook File (.xls)",

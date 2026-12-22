@@ -1,7 +1,7 @@
 {
     "global": {
         "app": {
-            "title": "Honey Ledger"
+            "title": "Farthing Register"
         }
     },
     "language": {
@@ -137,22 +137,22 @@
             "clearTransactionsInAccountTip": "이 작업은 되돌릴 수 없습니다. {account}의 거래 데이터를 지웁니다. 계속하시려면 현재 비밀번호를 입력하세요.",
             "accountActivationAndResendValidationEmailTip": "계정 활성화 링크가 귀하의 이메일 주소({email})로 전송되었습니다. 메일을 받지 못하신 경우, 비밀번호를 다시 입력하고 아래 버튼을 클릭하여 확인 메일을 재전송하십시오.",
             "resendValidationEmailTip": "메일을 받지 못하신 경우, 비밀번호를 다시 입력하고 아래 버튼을 클릭하여 확인 메일을 {email}로 재전송하십시오.",
-            "oauth2bindTip": "{providerName}를 사용하여 {userName} 사용자로 로그인하고 있습니다. 확인을 위해 Honey Ledger 비밀번호를 입력하세요.",
+            "oauth2bindTip": "{providerName}를 사용하여 {userName} 사용자로 로그인하고 있습니다. 확인을 위해 Farthing Register 비밀번호를 입력하세요.",
             "createdMissingItems": "Created {count} missing accounts, categories or tags.",
             "confirmImportInvalidTransactions": "{invalidCount} of the selected transactions cannot be imported and will be skipped. Import the remaining {count} transactions?"
         }
     },
     "dataExport": {
-        "defaultExportFilename": "honey-ledger_export_data",
-        "exportFilename": "honey-ledger_{nickname}_export_data",
-        "defaultExportStatisticsFileName": "honey-ledger_statistics_data",
-        "exportStatisticsFileName": "honey-ledger_{nickname}_statistics_data",
-        "defaultExportReconciliationStatementsFileName": "honey-ledger_reconciliation_statements",
-        "exportReconciliationStatementsFileName": "honey-ledger_{nickname}_reconciliation_statements",
-        "defaultImportDataMappingFileName": "honey-ledger_import_data_mapping",
-        "defaultImportHandlingScript": "honey-ledger_handling_script",
-        "defaultImportReplaceRuleFileName": "honey-ledger_import_replace_rule",
-        "defaultImportCheckResultFileName": "honey-ledger_import_check_result"
+        "defaultExportFilename": "farthing-register_export_data",
+        "exportFilename": "farthing-register_{nickname}_export_data",
+        "defaultExportStatisticsFileName": "farthing-register_statistics_data",
+        "exportStatisticsFileName": "farthing-register_{nickname}_statistics_data",
+        "defaultExportReconciliationStatementsFileName": "farthing-register_reconciliation_statements",
+        "exportReconciliationStatementsFileName": "farthing-register_{nickname}_reconciliation_statements",
+        "defaultImportDataMappingFileName": "farthing-register_import_data_mapping",
+        "defaultImportHandlingScript": "farthing-register_handling_script",
+        "defaultImportReplaceRuleFileName": "farthing-register_import_replace_rule",
+        "defaultImportCheckResultFileName": "farthing-register_import_check_result"
     },
     "calendar": {
         "Gregorian": "그레고리력",
@@ -1060,6 +1060,8 @@
         "custom": "사용자 정의"
     },
     "error": {
+        "shared expense refers to a missing transaction": "공유 지출이 존재하지 않는 거래를 참조합니다",
+        "shared expense total exceeds exact display range": "공유 지출 합계가 정확하게 표시할 수 있는 수치 범위를 초과합니다",
         "system error": "시스템 오류",
         "api not found": "API를 요청하지 못했습니다",
         "not implemented": "구현되지 않음",
@@ -1181,10 +1183,10 @@
         "transaction has too many pictures": "이 거래에는 사진이 너무 많습니다.",
         "import file type is empty": "가져오기 파일 유형이 비어 있습니다.",
         "import file type not supported": "가져오기 파일 유형이 지원되지 않습니다.",
-        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Honey Ledger does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
+        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Farthing Register does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
         "microsoft money data file is password protected": "Microsoft Money protected this file with a password, which scrambles the data it holds. Remove the password in Microsoft Money and import the file again.",
         "microsoft money backup file cannot be read": "This Microsoft Money backup could not be opened. It is either damaged, not a complete Microsoft Money backup, or does not contain a Microsoft Money database.",
-        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Honey Ledger will import. Check that the file is a Microsoft Money backup.",
+        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Farthing Register will import. Check that the file is a Microsoft Money backup.",
         "quicken data file cannot be read directly": "Quicken saves its data in a proprietary data file that cannot be read directly. In Quicken, choose File > Export > QIF (or QFX/OFX) and import the exported file instead.",
         "no data to import": "가져올 데이터가 없습니다.",
         "cannot add transaction before balance modification transaction": "잔액 수정 거래 이전에 거래를 추가할 수 없습니다.",
@@ -1699,8 +1701,8 @@
     "Change Language": "언어 변경",
     "Date is too early": "날짜가 너무 이름니다",
     "User Canceled": "사용자가 취소했습니다",
-    "Welcome to Honey Ledger": "Honey Ledger에 오신 것을 환영합니다",
-    "Please log in with your Honey Ledger account": "Honey Ledger 계정으로 로그인해 주세요",
+    "Welcome to Farthing Register": "Farthing Register에 오신 것을 환영합니다",
+    "Please log in with your Farthing Register account": "Farthing Register 계정으로 로그인해 주세요",
     "Unlock Application": "애플리케이션 잠금 해제",
     "Please enter your PIN code or use WebAuthn to unlock application": "PIN 코드를 입력하거나 WebAuthn을 사용하여 애플리케이션 잠금을 해제해 주세요",
     "Please enter your PIN code to unlock application": "PIN 코드를 입력하여 애플리케이션 잠금을 해제해 주세요",
@@ -2046,13 +2048,13 @@
     "Filter Description": "필터 설명",
     "How to import this file?": "이 파일을 가져오는 방법은?",
     "How to export this file?": "이 파일을 내보내는 방법은?",
-    "Honey Ledger File Format": "Honey Ledger 파일 형식",
+    "Farthing Register File Format": "Farthing Register 파일 형식",
     "Custom File Format": "사용자 정의 파일 형식",
     "General Data Exchange Format": "일반 데이터 교환 형식",
     "General Bank Statement Format": "일반 은행 명세서 형식",
     "Other Bank/Payment App Statement File": "기타 은행/결제 앱 명세서 파일",
     "Other Finance App File Format": "기타 금융 앱 파일 형식",
-    "Honey Ledger Data Export File": "Honey Ledger 데이터 내보내기 파일",
+    "Farthing Register Data Export File": "Farthing Register 데이터 내보내기 파일",
     "Excel Workbook File": "Excel 통합 문서 파일",
     "Excel Workbook File (.xlsx)": "Excel Workbook File (.xlsx)",
     "Excel 97-2003 Workbook File (.xls)": "Excel 97-2003 Workbook File (.xls)",

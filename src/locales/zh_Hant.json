@@ -1,7 +1,7 @@
 {
     "global": {
         "app": {
-            "title": "Honey Ledger"
+            "title": "Farthing Register"
         }
     },
     "language": {
@@ -137,22 +137,22 @@
             "clearTransactionsInAccountTip": "您不能還原此操作。此操作將會清除您在 {account} 帳戶中的交易資料。請輸入您目前的密碼以確認。",
             "accountActivationAndResendValidationEmailTip": "帳號啟用連結已經傳送到您的信箱地址：{email}，如果您沒有收到郵件，請再次輸入密碼並點擊下方的按鈕重新發送驗證郵件。",
             "resendValidationEmailTip": "如果您沒有收到郵件，請再次輸入密碼並點擊下方的按鈕重新發送驗證郵件到：{email}",
-            "oauth2bindTip": "您正在使用 {providerName} 登入 \"{userName}\" 使用者，請輸入您的 Honey Ledger 的密碼以進行驗證。",
+            "oauth2bindTip": "您正在使用 {providerName} 登入 \"{userName}\" 使用者，請輸入您的 Farthing Register 的密碼以進行驗證。",
             "createdMissingItems": "Created {count} missing accounts, categories or tags.",
             "confirmImportInvalidTransactions": "{invalidCount} of the selected transactions cannot be imported and will be skipped. Import the remaining {count} transactions?"
         }
     },
     "dataExport": {
-        "defaultExportFilename": "honey-ledger_匯出資料",
-        "exportFilename": "honey-ledger_{nickname}_匯出資料",
-        "defaultExportStatisticsFileName": "honey-ledger_統計資料",
-        "exportStatisticsFileName": "honey-ledger_{nickname}_統計資料",
-        "defaultExportReconciliationStatementsFileName": "honey-ledger_對帳單",
-        "exportReconciliationStatementsFileName": "honey-ledger_{nickname}_對帳單",
-        "defaultImportDataMappingFileName": "honey-ledger_匯入資料對應檔案",
-        "defaultImportHandlingScript": "honey-ledger_匯入處理腳本",
-        "defaultImportReplaceRuleFileName": "honey-ledger_匯入替換規則檔案",
-        "defaultImportCheckResultFileName": "honey-ledger_匯入檢查結果"
+        "defaultExportFilename": "farthing-register_匯出資料",
+        "exportFilename": "farthing-register_{nickname}_匯出資料",
+        "defaultExportStatisticsFileName": "farthing-register_統計資料",
+        "exportStatisticsFileName": "farthing-register_{nickname}_統計資料",
+        "defaultExportReconciliationStatementsFileName": "farthing-register_對帳單",
+        "exportReconciliationStatementsFileName": "farthing-register_{nickname}_對帳單",
+        "defaultImportDataMappingFileName": "farthing-register_匯入資料對應檔案",
+        "defaultImportHandlingScript": "farthing-register_匯入處理腳本",
+        "defaultImportReplaceRuleFileName": "farthing-register_匯入替換規則檔案",
+        "defaultImportCheckResultFileName": "farthing-register_匯入檢查結果"
     },
     "calendar": {
         "Gregorian": "公曆",
@@ -1060,6 +1060,8 @@
         "custom": "使用者自訂"
     },
     "error": {
+        "shared expense refers to a missing transaction": "共同支出參照了不存在的交易",
+        "shared expense total exceeds exact display range": "共同支出總額超出可精確顯示的數值範圍",
         "system error": "系統錯誤",
         "api not found": "介面呼叫失敗",
         "not implemented": "未實作",
@@ -1181,10 +1183,10 @@
         "transaction has too many pictures": "交易中的圖片過多",
         "import file type is empty": "匯入檔案類型為空",
         "import file type not supported": "匯入檔案類型不支援",
-        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Honey Ledger does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
+        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Farthing Register does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
         "microsoft money data file is password protected": "Microsoft Money protected this file with a password, which scrambles the data it holds. Remove the password in Microsoft Money and import the file again.",
         "microsoft money backup file cannot be read": "This Microsoft Money backup could not be opened. It is either damaged, not a complete Microsoft Money backup, or does not contain a Microsoft Money database.",
-        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Honey Ledger will import. Check that the file is a Microsoft Money backup.",
+        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Farthing Register will import. Check that the file is a Microsoft Money backup.",
         "quicken data file cannot be read directly": "Quicken saves its data in a proprietary data file that cannot be read directly. In Quicken, choose File > Export > QIF (or QFX/OFX) and import the exported file instead.",
         "no data to import": "沒有可以匯入的資料",
         "cannot add transaction before balance modification transaction": "不能新增早於修改餘額的交易",
@@ -1699,8 +1701,8 @@
     "Change Language": "變更語言",
     "Date is too early": "日期過早",
     "User Canceled": "使用者已取消",
-    "Welcome to Honey Ledger": "歡迎使用 Honey Ledger",
-    "Please log in with your Honey Ledger account": "請使用您的 Honey Ledger 帳號登入",
+    "Welcome to Farthing Register": "歡迎使用 Farthing Register",
+    "Please log in with your Farthing Register account": "請使用您的 Farthing Register 帳號登入",
     "Unlock Application": "解鎖應用程式",
     "Please enter your PIN code or use WebAuthn to unlock application": "請輸入您的 PIN 碼，或使用 WebAuthn 解鎖應用程式",
     "Please enter your PIN code to unlock application": "請輸入您的 PIN 碼解鎖應用程式",
@@ -2046,13 +2048,13 @@
     "Filter Description": "篩選描述",
     "How to import this file?": "如何匯入此檔案？",
     "How to export this file?": "如何匯出此檔案？",
-    "Honey Ledger File Format": "Honey Ledger 檔案格式",
+    "Farthing Register File Format": "Farthing Register 檔案格式",
     "Custom File Format": "自訂檔案格式",
     "General Data Exchange Format": "通用資料交換格式",
     "General Bank Statement Format": "通用銀行對帳單格式",
     "Other Bank/Payment App Statement File": "其他銀行/支付應用程式對帳單檔案",
     "Other Finance App File Format": "其他金融應用程式檔案格式",
-    "Honey Ledger Data Export File": "Honey Ledger 資料匯出檔案",
+    "Farthing Register Data Export File": "Farthing Register 資料匯出檔案",
     "Excel Workbook File": "Excel 工作簿檔案",
     "Excel Workbook File (.xlsx)": "Excel 工作簿檔案 (.xlsx)",
     "Excel 97-2003 Workbook File (.xls)": "Excel 97-2003 工作簿檔案 (.xls)",

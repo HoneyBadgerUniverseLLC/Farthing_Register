@@ -142,8 +142,8 @@ func generate(repositoryRoot string) ([]byte, []byte, error) {
 	document := map[string]any{
 		"openapi": "3.1.0",
 		"info": map[string]any{
-			"title":       "Honey Ledger API",
-			"description": "Self-hosted personal finance API exposed by the local Honey Ledger backend.",
+			"title":       "Farthing Register API",
+			"description": "Self-hosted personal finance API exposed by the local Farthing Register backend.",
 			"version":     version,
 		},
 		"paths": generatedPaths(),

@@ -2,7 +2,7 @@
 
 HB Money Extractor is a standalone program that reads a Microsoft Money data file
 (`.mny`) or backup (`.mbf`) and writes its accounts and transactions in the format
-you choose. It needs no Honey Ledger server, database or login, and it never
+you choose. It needs no Farthing Register server, database or login, and it never
 changes the file it reads.
 
 ## Using it
@@ -44,7 +44,7 @@ could not be read, extracted or written, and `2` for a bad option or format name
 | Key | File | Use it for |
 |-----|------|------------|
 | `csv` | `.csv` | Excel and other spreadsheets (UTF-8 with a byte order mark) |
-| `honeyledger` | `.honeyledger.csv` | Importing into Honey Ledger without mapping any column |
+| `honeyledger` | `.honeyledger.csv` | Importing into Farthing Register without mapping any column |
 | `tsv` | `.tsv` | Tab-separated tools (UTF-8 with a byte order mark) |
 | `xlsx` | `.xlsx` | An Excel workbook with Transactions and Accounts sheets |
 | `json` | `.json` | Scripts and other programs |
@@ -56,7 +56,7 @@ A transfer is listed once, in the account the money left, with the receiving
 account in the *Transfer Account* column. In QIF it appears in both accounts so the
 accounts balance.
 
-`honeyledger` writes the layout Honey Ledger itself exports, with the amount
+`honeyledger` writes the layout Farthing Register itself exports, with the amount
 unsigned and the type in its own column, so the file imports without column
 mapping. Every field is quoted when it needs to be, as RFC 4180 requires, so a
 memo containing a comma, a quote or a line break arrives intact.
@@ -84,7 +84,7 @@ go build -o hb-money-extractor ./cmd/hb-money-extractor
 scripts/build-money-extractor.sh   # Linux, Windows and macOS builds in dist-extractor/
 ```
 
-Each Honey Ledger release attaches the program for Linux (x86-64, arm64), Windows
+Each Farthing Register release attaches the program for Linux (x86-64, arm64), Windows
 (x86-64) and macOS (Intel, Apple silicon), named
 `hb-money-extractor-<os>-<arch>` (`hb-money-extractor-windows-amd64.exe` on
 Windows). Download the one for your machine, and run it: there is nothing to

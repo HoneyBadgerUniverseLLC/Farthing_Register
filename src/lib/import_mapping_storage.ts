@@ -5,7 +5,7 @@ import { ImportTransactionDataMapping } from '@/core/import_transaction.ts';
 
 import logger from '@/lib/logger.ts';
 
-const STORAGE_KEY = 'honey_ledger_import_mappings';
+const STORAGE_KEY = 'farthing_register_import_mappings';
 const MAX_SAVED_MAPPINGS = 20;
 
 // The browser storage the mappings are kept in. Narrowing it to the three methods

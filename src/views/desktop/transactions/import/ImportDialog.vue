@@ -415,7 +415,7 @@ onBeforeUnmount(() => {
     }
 });
 
-const fileType = ref<string>('honey_ledger');
+const fileType = ref<string>('farthing_register');
 const fileSubType = ref<string>('honey_ledger_csv');
 const fileEncoding = ref<string>('auto');
 const detectingFileEncoding = ref<boolean>(false);
@@ -568,7 +568,7 @@ const exportFileGuideDocumentUrl = computed<string | undefined>(() => {
     }
 
     const anchor = isCustomFileFormat.value ? 'custom-import-scripts' : 'supported-formats';
-    return `https://github.com/James-HoneyBadger/honey-ledger/blob/main/docs/USER_GUIDE.md#${anchor}`;
+    return `https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/blob/main/docs/USER_GUIDE.md#${anchor}`;
 });
 
 const exportFileGuideDocumentLanguageName = computed<string | undefined>(() => allSupportedImportFileTypesMap.value[fileType.value]?.document?.displayLanguageName);
@@ -618,7 +618,7 @@ function loadInitFileTypeFromSettings(): void {
 }
 
 function open(): Promise<void> {
-    fileType.value = 'honey_ledger';
+    fileType.value = 'farthing_register';
     fileSubType.value = 'honey_ledger_csv';
 
     if (settingsStore.appSettings.rememberLastSelectedFileTypeInImportTransactionDialog && settingsStore.appSettings.lastSelectedFileTypeInImportTransactionDialog) {

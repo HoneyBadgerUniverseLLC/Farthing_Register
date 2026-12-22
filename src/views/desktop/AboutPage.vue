@@ -32,8 +32,8 @@
                             <span class="text-body-1">{{ tt('Official Website') }}</span>
                         </v-col>
                         <v-col cols="12" md="10" class="mb-6">
-                            <a class="text-body-1" href="https://github.com/James-HoneyBadger/honey-ledger" target="_blank">
-                                https://github.com/James-HoneyBadger/honey-ledger
+                            <a class="text-body-1" href="https://github.com/HoneyBadgerUniverseLLC/Farthing_Register" target="_blank">
+                                https://github.com/HoneyBadgerUniverseLLC/Farthing_Register
                             </a>
                         </v-col>
                     </v-row>
@@ -42,8 +42,8 @@
                             <span class="text-body-1">{{ tt('Report Issue') }}</span>
                         </v-col>
                         <v-col cols="12" md="10" class="mb-6">
-                            <a class="text-body-1" href="https://github.com/James-HoneyBadger/honey-ledger/issues" target="_blank">
-                                https://github.com/James-HoneyBadger/honey-ledger/issues
+                            <a class="text-body-1" href="https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/issues" target="_blank">
+                                https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/issues
                             </a>
                         </v-col>
                     </v-row>
@@ -52,8 +52,8 @@
                             <span class="text-body-1">{{ tt('Getting help') }}</span>
                         </v-col>
                         <v-col cols="12" md="10">
-                            <a class="text-body-1" href="https://github.com/James-HoneyBadger/honey-ledger" target="_blank">
-                                https://github.com/James-HoneyBadger/honey-ledger
+                            <a class="text-body-1" href="https://github.com/HoneyBadgerUniverseLLC/Farthing_Register" target="_blank">
+                                https://github.com/HoneyBadgerUniverseLLC/Farthing_Register
                             </a>
                         </v-col>
                     </v-row>
@@ -109,10 +109,10 @@
                             <v-divider/>
                             <br/>
                             <p>
-                                <span>Copyright © 2026 Honey Badger Universe LLC (Honey Ledger contributions)</span>
+                                <span>Copyright © 2026 Honey Badger Universe LLC (Farthing Register contributions)</span>
                             </p>
                             <p class="mt-4 mb-4">
-                                <span>Honey Ledger is an independently developed derivative of ezBookkeeping by MaysWind. Honey Ledger also contains additional third party software and illustrations.</span><br/>
+                                <span>Farthing Register is an independently developed derivative of ezBookkeeping by MaysWind. Farthing Register also contains additional third party software and illustrations.</span><br/>
                                 <span>All the third party software / illustration included or linked is redistributed under the terms and conditions of their original licenses.</span>
                             </p>
                             <p :key="licenseInfo.name" v-for="licenseInfo in thirdPartyLicenses">

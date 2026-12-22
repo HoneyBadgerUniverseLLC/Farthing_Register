@@ -12,9 +12,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const EXPECTED_NAME = 'honey-ledger';
-const EXPECTED_PRODUCT_NAME = 'Honey Ledger';
-const EXPECTED_APP_ID_PREFIX = 'com.honeybadger.';
+const EXPECTED_NAME = 'farthing-register';
+const EXPECTED_PRODUCT_NAME = 'Farthing Register';
+const EXPECTED_APP_ID_PREFIX = 'com.honeybadger.farthingregister';
 const COPYRIGHT_HOLDER = 'Honey Badger Universe LLC';
 
 const read = path => readFileSync(join(root, path), 'utf8');
@@ -44,8 +44,8 @@ check(
 const appId = electronPkg.build?.appId ?? '';
 check(
     'electron build.appId',
-    appId.startsWith(EXPECTED_APP_ID_PREFIX),
-    `expected a "${EXPECTED_APP_ID_PREFIX}*" identifier, found "${appId}"`
+    appId === EXPECTED_APP_ID_PREFIX,
+    `expected "${EXPECTED_APP_ID_PREFIX}" identifier, found "${appId}"`
 );
 
 // The admin tool must live in the same reverse-DNS namespace as the app.
@@ -74,6 +74,13 @@ check('README copyright holder', readme.includes(COPYRIGHT_HOLDER), `"${COPYRIGH
 
 const mit = notice.replace(/\r\n/g, '\n').split('The original MIT license follows verbatim:\n\n')[1] ?? '';
 check('Original MIT notice intact', createHash('sha256').update(mit).digest('hex') === '25a41a6486f551c0a506054664732d07065683ff017376adf8f5da30d95e6131');
+check('Own release repository', electronPkg.homepage === 'https://github.com/HoneyBadgerUniverseLLC/Farthing_Register');
+check('No unqualified automatic release feed', electronPkg.build.publish === null);
+check('Own backend', electronPkg.build.extraResources.some(item => item.to === 'backend/' && item.filter?.includes('farthing-register.exe')));
+check('Own installer artifact', electronPkg.build.artifactName.startsWith('farthing-register-'));
+check('Own desktop profile', read('electron/userDataLayout.js').includes("'Farthing Register'"));
+check('Own configuration', read('pkg/settings/setting.go').includes('/conf/farthing-register.ini'));
+check('Own frontend locale', read('src/locales/en.json').includes('"title": "Farthing Register"'));
 check('Upstream README attribution', readme.includes('MaysWind') && readme.includes('ezBookkeeping'));
 check('About attribution', JSON.parse(read('third-party-dependencies.json')).some(entry => entry.name.includes('ezBookkeeping') && entry.copyright.includes('MaysWind')));
 

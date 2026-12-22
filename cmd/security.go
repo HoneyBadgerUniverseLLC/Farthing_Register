@@ -16,7 +16,7 @@ import (
 // SecurityUtils represents the security command
 var SecurityUtils = &cli.Command{
 	Name:  "security",
-	Usage: "Honey Ledger security utilities",
+	Usage: "Farthing Register security utilities",
 	Commands: []*cli.Command{
 		{
 			Name:   "gen-secret-key",

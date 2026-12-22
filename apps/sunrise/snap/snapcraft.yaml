@@ -2,7 +2,7 @@
 name: hb-sunrise
 title: HB SunRise
 base: core24
-version: '1.3.0-dev'
+version: '1.4.0-dev'
 summary: Recover historical Microsoft Money financial records
 description: |
   HB SunRise is an offline, open-source utility for reading supported
@@ -12,12 +12,14 @@ description: |
   The original archive is read-only. Some older formats, password-protected
   archives and investment records are not supported.
   Includes a desktop application and a separate command-line tool.
+  Independently developed; not affiliated with, endorsed by, or sponsored
+  by Microsoft Corporation.
 license: GPL-3.0-or-later
 grade: devel
 confinement: strict
-website: https://github.com/James-HoneyBadger/HB_SunRise
-source-code: https://github.com/James-HoneyBadger/HB_SunRise
-issues: https://github.com/James-HoneyBadger/HB_SunRise/issues
+website: https://github.com/HoneyBadgerUniverseLLC/HB_SunRise
+source-code: https://github.com/HoneyBadgerUniverseLLC/HB_SunRise
+issues: https://github.com/HoneyBadgerUniverseLLC/HB_SunRise/issues
 icon: snap/gui/hb-sunrise.svg
 platforms:
   amd64:
@@ -53,7 +55,8 @@ parts:
       export GOMODCACHE="$CRAFT_PART_BUILD/.gomodcache"
       export GOCACHE="$CRAFT_PART_BUILD/.gocache"
       version="$(craftctl get version)"
-      install -d "$CRAFT_PART_INSTALL/bin"
+      install -d "$CRAFT_PART_INSTALL/bin" "$CRAFT_PART_INSTALL/share/doc/hb-sunrise"
+      install -m 644 LICENSE NOTICE-HB.md THIRD-PARTY-NOTICES.txt "$CRAFT_PART_INSTALL/share/doc/hb-sunrise/"
       CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags "-s -w -X main.version=$version" -o "$CRAFT_PART_INSTALL/bin/hb-sunrise-cli" ./cmd/hb-sunrise
       cd desktop
       npm --prefix frontend ci

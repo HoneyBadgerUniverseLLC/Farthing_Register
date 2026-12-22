@@ -4,6 +4,7 @@
 package services
 
 import (
+	"crypto/sha256"
 	"fmt"
 	"math"
 	"sort"
@@ -197,8 +198,21 @@ func buildTransactionReview(transactions []*models.Transaction, startUnixTime in
 	}
 }
 
-func transactionReviewDuplicateKey(accountId int64, txnType models.TransactionDbType, amount int64) string {
-	return fmt.Sprintf("%d:%d:%d", accountId, txnType, amount)
+func transactionReviewDuplicateKey(accountId int64, txnType models.TransactionDbType, amount int64, items []*models.Transaction) string {
+	// Scope a dismissal to the exact group, not every transaction of the
+	// same amount in every time window. Hash the sorted row identities to
+	// keep the stored key bounded and independent of input ordering.
+	ids := make([]int64, 0, len(items))
+	for _, item := range items {
+		ids = append(ids, item.TransactionId)
+	}
+	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	hash := sha256.New()
+	fmt.Fprintf(hash, "%d:%d:%d:", accountId, txnType, amount)
+	for _, id := range ids {
+		fmt.Fprintf(hash, "%d,", id)
+	}
+	return fmt.Sprintf("v2:%x", hash.Sum(nil))
 }
 
 func transactionReviewUnusualKey(transactionId int64) string {
@@ -210,8 +224,8 @@ func transactionReviewSubscriptionKey(accountId int64, name string) string {
 }
 
 // detectDuplicateTransactions finds transactions with the same account, type
-// and amount within a short window, which usually means a charge was recorded
-// twice or billed twice.
+// and amount within a short window. Similarity is a review hint, never proof
+// of a duplicate payment or authority to remove a transaction.
 func detectDuplicateTransactions(transactions []*models.Transaction, options models.TransactionReviewOptions) []*models.TransactionReviewDuplicateGroup {
 	type bucketKey struct {
 		accountId int64
@@ -244,6 +258,9 @@ func detectDuplicateTransactions(transactions []*models.Transaction, options mod
 		}
 
 		sort.Slice(items, func(i, j int) bool {
+			if items[i].TransactionTime == items[j].TransactionTime {
+				return items[i].TransactionId < items[j].TransactionId
+			}
 			return items[i].TransactionTime < items[j].TransactionTime
 		})
 
@@ -258,7 +275,7 @@ func detectDuplicateTransactions(transactions []*models.Transaction, options mod
 
 			if j-i >= 2 {
 				group := &models.TransactionReviewDuplicateGroup{
-					Key:          transactionReviewDuplicateKey(key.accountId, key.txnType, key.amount),
+					Key:          transactionReviewDuplicateKey(key.accountId, key.txnType, key.amount, items[i:j]),
 					AccountId:    key.accountId,
 					Type:         key.txnType,
 					Amount:       key.amount,

@@ -66,7 +66,7 @@ jobs:
         run: go run ./cmd/openapi --check
 
       - name: Build backend
-        run: go build -trimpath -o /tmp/honey-ledger .
+        run: go build -trimpath -o /tmp/farthing-register .
 
       - name: Unit tests
         run: go test -short -race ./...
@@ -212,7 +212,7 @@ jobs:
 
       - name: Build
         working-directory: admin
-        run: go build -o /tmp/honey-ledger-admin .
+        run: go build -o /tmp/farthing-register-admin .
 
       - name: Vulnerability scan
         working-directory: admin

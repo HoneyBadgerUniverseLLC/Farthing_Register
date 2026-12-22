@@ -43,11 +43,11 @@ const webServerShutdownTimeout = 10 * time.Second
 // WebServer represents the server command
 var WebServer = &cli.Command{
 	Name:  "server",
-	Usage: "Honey Ledger web server operation",
+	Usage: "Farthing Register web server operation",
 	Commands: []*cli.Command{
 		{
 			Name:   "run",
-			Usage:  "Run Honey Ledger web server",
+			Usage:  "Run Farthing Register web server",
 			Action: bindAction(startWebServer),
 		},
 	},

@@ -33,7 +33,8 @@ jobs:
         id: version
         shell: bash
         run: |
-          version=1.3.0-dev
+          version="$(grep '^version:' snap/snapcraft.yaml | cut -d "'" -f2)"
+          test -n "$version"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
               echo "Expected a numeric release tag" >&2
@@ -56,6 +57,9 @@ jobs:
           sudo snap install --dangerous "$SNAP_FILE"
           snap run hb-sunrise.cli -version | grep -F "$EXPECTED_VERSION"
           snap run hb-sunrise.cli -help
+          for notice in LICENSE NOTICE-HB.md THIRD-PARTY-NOTICES.txt; do
+            cmp "$notice" "/snap/hb-sunrise/current/share/doc/hb-sunrise/$notice"
+          done
           snap connections hb-sunrise
           if snap connections hb-sunrise | awk '$1 == "network" || $1 == "network-bind" {found=1} END {exit !found}'; then
             echo "Unexpected network interface" >&2

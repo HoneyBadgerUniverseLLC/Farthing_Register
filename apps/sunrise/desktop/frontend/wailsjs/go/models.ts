@@ -109,6 +109,10 @@ export namespace main {
 	    }
 	}
 	export class splitView {
+	    parentHandle: string;
+	    sourceHandle: string;
+	    sourceAmount: string;
+	    currency: string;
 	    date: string;
 	    account: string;
 	    category: string;
@@ -122,7 +126,11 @@ export namespace main {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.date = source["date"];
+	        this.parentHandle = source["parentHandle"];
+            this.sourceHandle = source["sourceHandle"];
+            this.sourceAmount = source["sourceAmount"];
+            this.currency = source["currency"];
+            this.date = source["date"];
 	        this.account = source["account"];
 	        this.category = source["category"];
 	        this.subCategory = source["subCategory"];
@@ -449,6 +457,7 @@ export namespace msmoney {
 	
 	export class ExtractedDiagnostics {
 	    CorruptRows: number;
+	    RowAliases: number;
 	    UnresolvedRows: number;
 	    CorruptDefinitions: number;
 	    UnknownCatalogEntries: number;
@@ -461,6 +470,7 @@ export namespace msmoney {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.CorruptRows = source["CorruptRows"];
+	        this.RowAliases = source["RowAliases"];
 	        this.UnresolvedRows = source["UnresolvedRows"];
 	        this.CorruptDefinitions = source["CorruptDefinitions"];
 	        this.UnknownCatalogEntries = source["UnknownCatalogEntries"];

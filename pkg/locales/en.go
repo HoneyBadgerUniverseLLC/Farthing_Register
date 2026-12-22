@@ -10,7 +10,7 @@ import (
 
 var en = &LocaleTextItems{
 	GlobalTextItems: &GlobalTextItems{
-		AppName: "Honey Ledger",
+		AppName: "Farthing Register",
 	},
 	DefaultTypes: &DefaultTypes{
 		DecimalSeparator:    core.DECIMAL_SEPARATOR_DOT,

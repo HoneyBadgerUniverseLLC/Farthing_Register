@@ -17,7 +17,7 @@ import (
 // Database represents the database command
 var Database = &cli.Command{
 	Name:  "database",
-	Usage: "Honey Ledger database maintenance",
+	Usage: "Farthing Register database maintenance",
 	Commands: []*cli.Command{
 		{
 			Name:   "update",

@@ -100,6 +100,9 @@ func TestBuildExtractionViewSplits(t *testing.T) {
 	}
 
 	for _, fragment := range view.Splits {
+		if fragment.ParentHandle == 0 || fragment.ParentHandle != view.Splits[0].ParentHandle || fragment.SourceHandle == 0 || fragment.SourceAmount == 0 {
+			t.Errorf("missing exact source provenance: %+v", fragment)
+		}
 		if fragment.Account == "" {
 			t.Errorf("split fragment has empty account: %+v", fragment)
 		}

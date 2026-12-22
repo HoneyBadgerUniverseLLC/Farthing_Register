@@ -41,7 +41,7 @@ export class ImportTransactionColumnType implements TypeAndName {
     }
 }
 
-// Import files exported before the rename to Honey Ledger keep working: the root
+// Import files exported before the rename to Farthing Register keep working: the root
 // field is looked up under the current name first, then every legacy name.
 function pickRootField<T>(parsed: Record<string, unknown>, primary: string, legacy: readonly string[]): T | undefined {
     const candidates: string[] = [primary, ...legacy];

@@ -23,7 +23,7 @@ export const KNOWN_COLUMN_NAME_MAPPING: Record<string, ImportTransactionColumnTy
 
     return result;
 })([
-    // Columns of Honey Ledger Data Export File
+    // Columns of Farthing Register Data Export File
     {
         ['Time']: ImportTransactionColumnType.TransactionTime,
         ['Timezone']: ImportTransactionColumnType.TransactionTimezone,
@@ -159,7 +159,7 @@ export const KNOWN_TRANSACTION_TYPE_NAME_MAPPING: Record<string, TransactionType
 
     return result;
 })([
-    // Transaction types of Honey Ledger Data Export File
+    // Transaction types of Farthing Register Data Export File
     {
         ['Balance Modification']: TransactionType.ModifyBalance,
         ['Income']: TransactionType.Income,

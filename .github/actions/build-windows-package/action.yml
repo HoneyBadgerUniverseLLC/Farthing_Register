@@ -3,6 +3,10 @@ name: Build packages for windows
 description: Packages the Windows desktop application
 
 inputs:
+  architecture:
+    description: Windows package architecture (x64 or arm64)
+    required: false
+    default: "x64"
   package-file-name-prefix:
     description: Prefix for the package file name
     required: true
@@ -16,10 +20,10 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Download windows-x64 backend file
+    - name: Download native Windows backend file
       uses: actions/download-artifact@v4
       with:
-        name: ${{ inputs.backend-artifact-name-prefix }}-windows-x64
+        name: ${{ inputs.backend-artifact-name-prefix }}-windows-${{ inputs.architecture }}
         path: ${{ runner.temp }}\backend
 
     - name: Download linux-amd64 packaged files
@@ -31,30 +35,36 @@ runs:
     - name: Extract frontend files from linux-amd64 package
       shell: pwsh
       run: |
+        $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $true
         New-Item -ItemType Directory -Path package
         tar -xzf (Get-ChildItem ${{ runner.temp }}\package\${{ inputs.package-file-name-prefix }}-linux-amd64.tar.gz) -C package
 
-    - name: Package windows-x64 package
+    - name: Package native Windows archive
       shell: pwsh
       run: |
-        New-Item -ItemType Directory -Path "honey-ledger"
-        New-Item -ItemType Directory -Path "honey-ledger\data"
-        New-Item -ItemType Directory -Path "honey-ledger\storage"
-        New-Item -ItemType Directory -Path "honey-ledger\log"
-        Copy-Item ${{ runner.temp }}\backend\honey-ledger.exe -Destination honey-ledger\
-        Copy-Item -Recurse -Force package\public -Destination honey-ledger\public
-        Copy-Item -Recurse -Force conf -Destination honey-ledger\conf
-        Copy-Item -Recurse -Force templates -Destination honey-ledger\templates
-        Copy-Item .\LICENSE -Destination honey-ledger\
-        Copy-Item .\NOTICE -Destination honey-ledger\
-        Push-Location honey-ledger
-        7z a -r -tzip -mx9 ..\${{ inputs.package-file-name-prefix }}-windows-x64.zip *
+        $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $true
+        New-Item -ItemType Directory -Path "farthing-register"
+        New-Item -ItemType Directory -Path "farthing-register\data"
+        New-Item -ItemType Directory -Path "farthing-register\storage"
+        New-Item -ItemType Directory -Path "farthing-register\log"
+        $machine = if ("${{ inputs.architecture }}" -eq "arm64") { 43620 } else { 34404 }
+        .\scripts\assert-pe-machine.ps1 -Path "${{ runner.temp }}\backend\farthing-register.exe" -Machine $machine
+        Copy-Item ${{ runner.temp }}\backend\farthing-register.exe -Destination farthing-register\
+        Copy-Item -Recurse -Force package\public -Destination farthing-register\public
+        Copy-Item -Recurse -Force conf -Destination farthing-register\conf
+        Copy-Item -Recurse -Force templates -Destination farthing-register\templates
+        Copy-Item .\LICENSE -Destination farthing-register\
+        Copy-Item .\NOTICE -Destination farthing-register\
+        Push-Location farthing-register
+        7z a -r -tzip -mx9 ..\${{ inputs.package-file-name-prefix }}-windows-${{ inputs.architecture }}.zip *
         Pop-Location
-        Remove-Item -Recurse -Force honey-ledger
+        Remove-Item -Recurse -Force farthing-register
 
     - name: Upload windows artifact
       uses: actions/upload-artifact@v4
       with:
-        name: ${{ inputs.package-artifact-name-prefix }}-windows-x64
-        path: ${{ inputs.package-file-name-prefix }}-windows-x64.zip
+        name: ${{ inputs.package-artifact-name-prefix }}-windows-${{ inputs.architecture }}
+        path: ${{ inputs.package-file-name-prefix }}-windows-${{ inputs.architecture }}.zip
         if-no-files-found: error

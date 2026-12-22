@@ -22,34 +22,27 @@ import (
 )
 
 const (
-	defaultConfigPath     = "/conf/honey-ledger.ini"
+	defaultConfigPath     = "/conf/farthing-register.ini"
 	defaultRootUrl        = "%(protocol)s://%(domain)s:%(http_port)s/"
 	defaultStaticRootPath = "public"
 )
 
 // Names used to locate the working directory and to override configuration items
-// through the environment. The first entry is the current name; the others are
-// kept so installations that predate the rename to Honey Ledger keep working.
+// through the environment. Other applications have separate configuration.
 var (
-	workDirEnvNames = []string{"HONEY_WORK_DIR", "RATEL_WORK_DIR", "HBM_WORK_DIR"}
+	workDirEnvNames = []string{"FARTHING_WORK_DIR"}
 
 	configItemValueEnvNamePrefixes = []string{
-		"HONEY",
-		"RATEL",
-		"HBM",
+		"FARTHING",
 	}
 
 	configItemFilePathEnvNamePrefixes = []string{
-		"HONEYCFP",
-		"RATELCFP",
-		"HBMCFP",
+		"FARTHINGCFP",
 	}
 
-	// Config file paths, from the current name to the oldest one.
+	// Only the independent Farthing Register configuration.
 	configPaths = []string{
 		defaultConfigPath,
-		"/conf/ratel-ledger.ini",
-		"/conf/hbmoxie.ini",
 	}
 )
 
@@ -168,7 +161,7 @@ const (
 	defaultDomain   string = "localhost"
 
 	defaultDatabaseHost            string = "127.0.0.1:3306"
-	defaultDatabaseName            string = "honey_ledger"
+	defaultDatabaseName            string = "farthing_register"
 	defaultDatabaseMaxIdleConn     uint16 = 2
 	defaultDatabaseMaxOpenConn     uint16 = 0
 	defaultDatabaseConnMaxLifetime uint32 = 14400
@@ -887,7 +880,7 @@ func loadSecurityConfiguration(config *Config, configFile *ini.File, sectionName
 	config.SecretKey = getConfigItemStringValue(configFile, sectionName, "secret_key", defaultSecretKey)
 
 	// Generate a random secret key if none was configured
-	if config.SecretKey == "" || config.SecretKey == "honey_ledger" || config.SecretKey == "ratel_ledger" || config.SecretKey == "hbmoxie" {
+	if config.SecretKey == "" || config.SecretKey == "farthing_register" || config.SecretKey == "honey_ledger" || config.SecretKey == "ratel_ledger" || config.SecretKey == "hbmoxie" {
 		randomBytes := make([]byte, 32)
 		if _, err := rand.Read(randomBytes); err != nil {
 			return fmt.Errorf("failed to generate random secret key: %w", err)

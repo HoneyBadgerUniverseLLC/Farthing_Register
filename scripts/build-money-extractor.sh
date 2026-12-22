@@ -20,7 +20,7 @@ if [ -z "$version" ]; then
     exit 1
 fi
 
-for target in linux/amd64 linux/arm64 windows/amd64 darwin/amd64 darwin/arm64; do
+for target in linux/amd64 linux/arm64 windows/amd64 windows/arm64 darwin/amd64 darwin/arm64; do
     os="${target%/*}"
     arch="${target#*/}"
     ext=""

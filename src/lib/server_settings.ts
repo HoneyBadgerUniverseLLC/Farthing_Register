@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 function getServerSetting(key: string): string | number | boolean | Record<string, string> | undefined | null {
-    const settings = window.HONEY_LEDGER_SERVER_SETTINGS || {};
+    const settings = window.FARTHING_REGISTER_SERVER_SETTINGS || {};
     return settings[key];
 }
 

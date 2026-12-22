@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Package export writes ExtractedData in the formats the applications ship:
-// CSV, TSV, Honey Ledger CSV, XLSX, JSON and QIF. Both the Honey Ledger HB
+// CSV, TSV, Farthing Register CSV, XLSX, JSON and QIF. Both the Farthing Register HB
 // Money Extractor and HB SunRise call these writers, so every format is
 // maintained in exactly one place.
 //
@@ -12,14 +12,15 @@
 //     always positive; Type tells whether the money came in, went out or
 //     moved to the transfer account.
 //   - signedAmount gives the amount from the account's point of view
-//     everywhere except the Honey Ledger CSV, where the amount column always
+//     everywhere except the Farthing Register CSV, where the amount column always
 //     holds the positive amount.
 //   - a transfer is written once with the receiving account, except in QIF,
 //     where it appears in both accounts so the books balance.
-//   - the Honey Ledger CSV uses ExtractedTransaction.TransferAmount when it
+//   - the Farthing Register CSV uses ExtractedTransaction.TransferAmount when it
 //     is set, so a cross-currency transfer carries the amount the receiving
 //     account got; zero means the receiving amount is unknown and the source
-//     amount is used.
+//     amount is used only for the documented compatibility fallback; known
+//     cross-currency transfers without a receiving amount are rejected.
 package export
 
 import (
@@ -147,9 +148,24 @@ func WriteTSV(w io.Writer, data *msmoney.ExtractedData) error {
 	return writeDelimited(w, '\t', true, data)
 }
 
-// writeHoneyLedgerCSV writes the layout Honey Ledger exports and imports, so
+// validateTransferExport prevents compatibility formats from fabricating
+// exchange amounts when both currencies are known and different.
+func validateTransferExport(data *msmoney.ExtractedData) error {
+	for _, t := range data.Transactions {
+		if t.Type == msmoney.ExtractedTypeTransfer && t.TransferAmount == 0 &&
+			t.Currency != "" && t.TransferCurrency != "" && t.Currency != t.TransferCurrency {
+			return fmt.Errorf("cannot export an unresolved cross-currency receiving amount in this format; choose CSV, TSV or JSON to preserve the source-side record")
+		}
+	}
+	return nil
+}
+
+// writeHoneyLedgerCSV writes the layout Farthing Register exports and imports, so
 // the file can be imported without mapping any column.
 func WriteHoneyLedgerCSV(w io.Writer, data *msmoney.ExtractedData) error {
+	if err := validateTransferExport(data); err != nil {
+		return err
+	}
 	writer := csv.NewWriter(w)
 
 	header := []string{"Time", "Timezone", "Type", "Category", "Sub Category", "Account", "Account Currency", "Amount", "Account2", "Account2 Currency", "Account2 Amount", "Geographic Location", "Tags", "Description"}
@@ -381,6 +397,9 @@ func qifText(value string) string {
 // as an outflow in the source and an inflow in the destination, so the books
 // balance when the file is imported.
 func WriteQIF(w io.Writer, data *msmoney.ExtractedData) error {
+	if err := validateTransferExport(data); err != nil {
+		return err
+	}
 	type entry struct {
 		time     time.Time
 		amount   int64
@@ -410,7 +429,11 @@ func WriteQIF(w io.Writer, data *msmoney.ExtractedData) error {
 		if t.Type == msmoney.ExtractedTypeTransfer {
 			addAccount(t.TransferAccount)
 			entries[t.Account] = append(entries[t.Account], entry{t.Time, -t.Amount, t.Memo, t.Payee, "[" + t.TransferAccount + "]"})
-			entries[t.TransferAccount] = append(entries[t.TransferAccount], entry{t.Time, t.Amount, t.Memo, t.Payee, "[" + t.Account + "]"})
+			received := t.TransferAmount
+			if received == 0 {
+				received = t.Amount
+			} // documented same-currency compatibility fallback
+			entries[t.TransferAccount] = append(entries[t.TransferAccount], entry{t.Time, received, t.Memo, t.Payee, "[" + t.Account + "]"})
 
 			continue
 		}

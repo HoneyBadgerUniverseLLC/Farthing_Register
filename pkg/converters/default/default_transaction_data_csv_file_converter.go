@@ -4,12 +4,12 @@
 
 package _default
 
-// defaultTransactionDataCSVFileConverter defines the structure of Honey Ledger default csv file converter
+// defaultTransactionDataCSVFileConverter defines the structure of Farthing Register default csv file converter
 type defaultTransactionDataCSVFileConverter struct {
 	defaultTransactionDataPlainTextConverter
 }
 
-// Initialize a Honey Ledger default transaction data csv file converter singleton instance
+// Initialize a Farthing Register default transaction data csv file converter singleton instance
 var (
 	DefaultTransactionDataCSVFileConverter = &defaultTransactionDataCSVFileConverter{
 		defaultTransactionDataPlainTextConverter{

@@ -102,11 +102,11 @@ export const CHARDET_ENCODING_NAME_MAPPING: Record<string, string> = {
 
 export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndTypes[] = [
     {
-        categoryName: 'Honey Ledger File Format',
+        categoryName: 'Farthing Register File Format',
         fileTypes: [
             {
-                type: 'honey_ledger',
-                name: 'Honey Ledger Data Export File',
+                type: 'farthing_register',
+                name: 'Farthing Register Data Export File',
                 extensions: '.csv,.tsv',
                 subTypes: [
                     {
