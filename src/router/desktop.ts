@@ -36,7 +36,7 @@ import ExchangeRatesListPage from '@/views/desktop/exchangerates/ListPage.vue';
 import AboutPage from '@/views/desktop/AboutPage.vue';
 
 function checkLogin(): NavigationGuardReturn {
-    // Honey Ledger has no accounts: the backend serves the single local user, so
+    // Farthing Register has no accounts: the backend serves the single local user, so
     // there is no login step. Only the optional application lock can intervene.
     if (isUserLogined() && !isUserUnlocked()) {
         return {

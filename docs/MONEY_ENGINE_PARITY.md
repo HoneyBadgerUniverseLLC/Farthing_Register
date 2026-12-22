@@ -1,6 +1,6 @@
 # Shared Money engine compatibility
 
-The shared Go decoder and its tests are mirrored between HB SunRise and Honey Ledger.
+The shared Go decoder and its tests are mirrored between HB SunRise and Farthing Register.
 The checked-in manifest fingerprints every Go file in the shared decoder tree,
 normalizing only line endings and the two module import prefixes. Five Ledger-specific
 adapter files are explicitly excluded. New shared files are detected automatically.

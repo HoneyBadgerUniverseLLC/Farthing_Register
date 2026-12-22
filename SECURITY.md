@@ -1,6 +1,6 @@
 # Security Policy
 
-Honey Ledger stores personal financial records, so security reports are taken
+Farthing Register stores personal financial records, so security reports are taken
 seriously and handled privately.
 
 ## Supported Versions
@@ -25,7 +25,7 @@ configure. Nothing is sent in the background on its own.
 | Mail | Your `[mail]` SMTP server | Only when a mail action runs | `enable_smtp = false` |
 | Object storage | Your MinIO or WebDAV server | Only when a picture or avatar is saved | Keep `[storage] type = local_filesystem` |
 | OAuth2/OIDC login | Your identity provider | Only when you sign in through it | `enable_oauth2_auth = false` |
-| Update check | GitHub releases | Background check in packaged AppImage and Windows builds | `HONEY_DISABLE_UPDATE_CHECK=1` |
+| Update check | GitHub releases | Background check in packaged AppImage and Windows builds | `FARTHING_DISABLE_UPDATE_CHECK=1` |
 
 A remote MySQL or PostgreSQL database is contacted whenever you configure one;
 the default SQLite database is a local file. Settings are stored in that
@@ -33,7 +33,7 @@ database only; there is no cloud sync.
 
 ### No third-party model access
 
-Honey Ledger has no built-in large language model integration. Receipt
+Farthing Register has no built-in large language model integration. Receipt
 recognition and the AI assistant were removed in 2.0; financial analysis is
 performed locally with deterministic rules (`POST /api/v1/analysis.json`) and
 never leaves the machine. If you want to use your own model, export your data or
@@ -50,7 +50,7 @@ Release artifacts can be checked without trusting this repository's hosting:
 the release workflow of this repository. Verify any artifact with:
 
 ```bash
-gh attestation verify <file> --repo James-HoneyBadger/honey-ledger
+gh attestation verify <file> --repo James-HoneyBadger/farthing-register
 ```
 
 **Detached signature.** Artifacts are signed with
@@ -70,7 +70,7 @@ prefer the provenance attestation, or build from source.
 problem.**
 
 1. **Preferred:** open a private advisory at
-   <https://github.com/James-HoneyBadger/honey-ledger/security/advisories/new>.
+   <https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/security/advisories/new>.
    GitHub private vulnerability reporting is enabled for this repository.
 2. **Alternative:** email <james@amiga-fan.net> with a description of the
    issue and reproduction steps.
@@ -121,7 +121,7 @@ Reporters are credited in the release notes unless they ask to stay anonymous.
 
 ## Threat Model
 
-Honey Ledger is a single-user desktop application:
+Farthing Register is a single-user desktop application:
 
 - The Go backend binds to loopback only and refuses non-loopback bind
   addresses.

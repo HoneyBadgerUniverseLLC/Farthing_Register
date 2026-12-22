@@ -35,12 +35,12 @@ export default defineConfig(() => {
         publicDir: PUBLIC_DIR,
         base: './',
         define: {
-            __HONEY_LEDGER_IS_PRODUCTION__: process.env['NODE_ENV'] === 'production',
-            __HONEY_LEDGER_VERSION__: JSON.stringify(packageFile.version),
-            __HONEY_LEDGER_BUILD_UNIX_TIME__: JSON.stringify(buildUnixTime),
-            __HONEY_LEDGER_BUILD_COMMIT_HASH__: JSON.stringify(getBuildCommitHash()),
-            __HONEY_LEDGER_LICENSE__: JSON.stringify(licenseContent),
-            __HONEY_LEDGER_THIRD_PARTY_LICENSES__: JSON.stringify(thirdPartyLicenseFile)
+            __FARTHING_REGISTER_IS_PRODUCTION__: process.env['NODE_ENV'] === 'production',
+            __FARTHING_REGISTER_VERSION__: JSON.stringify(packageFile.version),
+            __FARTHING_REGISTER_BUILD_UNIX_TIME__: JSON.stringify(buildUnixTime),
+            __FARTHING_REGISTER_BUILD_COMMIT_HASH__: JSON.stringify(getBuildCommitHash()),
+            __FARTHING_REGISTER_LICENSE__: JSON.stringify(licenseContent),
+            __FARTHING_REGISTER_THIRD_PARTY_LICENSES__: JSON.stringify(thirdPartyLicenseFile)
         },
         plugins: [
             vue(),

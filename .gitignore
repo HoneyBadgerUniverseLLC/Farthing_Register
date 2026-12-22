@@ -156,9 +156,9 @@ node_modules/
 __pycache__/
 
 # Binary and build files
-honey-ledger
-honey-ledger_bin
-admin/honey-ledger-admin
+farthing-register
+farthing-register_bin
+admin/farthing-register-admin
 admin/admin
 /package/
 

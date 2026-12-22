@@ -1,6 +1,6 @@
 # Microsoft Money Data File Format
 
-Microsoft Money is a product of Microsoft Corporation. Honey Ledger and HB SunRise are independently developed applications and are not affiliated with, endorsed by, or sponsored by Microsoft Corporation. References to Microsoft Money identify compatible file formats only.
+Microsoft Money is a product of Microsoft Corporation. Farthing Register and HB SunRise are independently developed applications and are not affiliated with, endorsed by, or sponsored by Microsoft Corporation. References to Microsoft Money identify compatible file formats only.
 
 Microsoft Money keeps its data in a single-file database whose header names the
 MSISAM engine instead of the Access engine. That rename is why every Jet and
@@ -47,7 +47,7 @@ which are investments that hold shares rather than money. See
 | Money version | Notes |
 |---------------|-------|
 | Money 2001 through Money Plus 2008, including the Sunset edition | The Jet 4 / 4096-byte page layout, which this package reads |
-| Backups (`.mbf`) | A Microsoft Cabinet around the same database. Honey Ledger reads the cabinet itself (stored, MSZIP or LZX) and imports the database inside |
+| Backups (`.mbf`) | A Microsoft Cabinet around the same database. Farthing Register reads the cabinet itself (stored, MSZIP or LZX) and imports the database inside |
 | Money 2000 and earlier | Not supported yet: those files use the older 2048-byte page layout |
 | Password protected files | Reported as `ErrEncryptedDatabase`; remove the password in Money first |
 
@@ -70,7 +70,7 @@ A backup is compressed, but a large ledger can still exceed the default 64 MiB
 upload limit (`[data] max_import_file_size`); raise that setting for a `.mbf` that
 is refused for size rather than for content.
 
-To convert a Money file without Honey Ledger, use the standalone
+To convert a Money file without Farthing Register, use the standalone
 [HB Money Extractor](HB_MONEY_EXTRACTOR.md).
 
 ## Header page

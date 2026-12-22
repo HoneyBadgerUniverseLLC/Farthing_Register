@@ -7,34 +7,34 @@ import { isEnableDebug } from './settings.ts';
 function logDebug(msg: string, obj?: unknown): void {
     if (isEnableDebug()) {
         if (obj) {
-            console.debug('[Honey Ledger Debug] ' + msg, obj);
+            console.debug('[Farthing Register Debug] ' + msg, obj);
         } else {
-            console.debug('[Honey Ledger Debug] ' + msg);
+            console.debug('[Farthing Register Debug] ' + msg);
         }
     }
 }
 
 function logInfo(msg: string, obj?: unknown): void {
     if (obj) {
-        console.info('[Honey Ledger Info] ' + msg, obj);
+        console.info('[Farthing Register Info] ' + msg, obj);
     } else {
-        console.info('[Honey Ledger Info] ' + msg);
+        console.info('[Farthing Register Info] ' + msg);
     }
 }
 
 function logWarn(msg: string, obj?: unknown): void {
     if (obj) {
-        console.warn('[Honey Ledger Warn] ' + msg, obj);
+        console.warn('[Farthing Register Warn] ' + msg, obj);
     } else {
-        console.warn('[Honey Ledger Warn] ' + msg);
+        console.warn('[Farthing Register Warn] ' + msg);
     }
 }
 
 function logError(msg: string, obj?: unknown): void {
     if (obj) {
-        console.error('[Honey Ledger Error] ' + msg, obj);
+        console.error('[Farthing Register Error] ' + msg, obj);
     } else {
-        console.error('[Honey Ledger Error] ' + msg);
+        console.error('[Farthing Register Error] ' + msg);
     }
 }
 

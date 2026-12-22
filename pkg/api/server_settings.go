@@ -14,7 +14,7 @@ import (
 	"github.com/James-HoneyBadger/honey-ledger/pkg/utils"
 )
 
-const honeyLedgerServerSettingsGlobalVariableName = "HONEY_LEDGER_SERVER_SETTINGS"
+const honeyLedgerServerSettingsGlobalVariableName = "FARTHING_REGISTER_SERVER_SETTINGS"
 const honeyLedgerServerSettingsGlobalVariableFullName = "window." + honeyLedgerServerSettingsGlobalVariableName
 const honeyLedgerServerSettingsJavascriptFileHeader = honeyLedgerServerSettingsGlobalVariableFullName +
 	"=" + honeyLedgerServerSettingsGlobalVariableFullName + "||{};\n"

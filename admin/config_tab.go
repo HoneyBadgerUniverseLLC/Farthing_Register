@@ -94,7 +94,7 @@ func (a *AdminApp) makeConfigTab() fyne.CanvasObject {
 	// Save button
 	saveBtn := widget.NewButton("Save Configuration", func() {
 		dialog.ShowConfirm("Save Configuration",
-			"Save changes to honey-ledger.ini?\nA backup will be created before saving.",
+			"Save changes to farthing-register.ini?\nA backup will be created before saving.",
 			func(ok bool) {
 				if !ok {
 					return
@@ -131,7 +131,7 @@ func (a *AdminApp) makeConfigTab() fyne.CanvasObject {
 				statusLabel.SetText("Saved! Backup: " + backupPath)
 				dialog.ShowInformation("Configuration Saved",
 					"Configuration saved successfully.\nBackup created at:\n"+backupPath+
-						"\n\nRestart Honey Ledger for changes to take effect.",
+						"\n\nRestart Farthing Register for changes to take effect.",
 					a.window)
 			}, a.window)
 	})

@@ -112,14 +112,17 @@ func clearWorkingPathEnvironment(t *testing.T) {
 	}
 }
 
-func TestGetWorkingPath_LegacyEnvFallback(t *testing.T) {
+func TestGetWorkingPath_IgnoresLegacyEnv(t *testing.T) {
 	legacyPath := t.TempDir()
 	clearWorkingPathEnvironment(t)
 	t.Setenv("HBM_WORK_DIR", legacyPath)
 
 	actual, err := getWorkingPath()
 	assert.NoError(t, err)
-	assert.Equal(t, legacyPath, actual)
+	cwd, cwdErr := os.Getwd()
+	assert.NoError(t, cwdErr)
+	assert.Equal(t, cwd, actual)
+	assert.NotEqual(t, legacyPath, actual)
 }
 
 func TestGetWorkingPath_PrefersCurrentEnv(t *testing.T) {
@@ -134,18 +137,21 @@ func TestGetWorkingPath_PrefersCurrentEnv(t *testing.T) {
 	assert.Equal(t, currentPath, actual)
 }
 
-func TestGetWorkingPath_RatelEnvFallback(t *testing.T) {
+func TestGetWorkingPath_IgnoresRatelEnv(t *testing.T) {
 	renamedPath := t.TempDir()
 	clearWorkingPathEnvironment(t)
 	t.Setenv("RATEL_WORK_DIR", renamedPath)
 
 	actual, err := getWorkingPath()
 	assert.NoError(t, err)
-	assert.Equal(t, renamedPath, actual)
+	cwd, cwdErr := os.Getwd()
+	assert.NoError(t, cwdErr)
+	assert.Equal(t, cwd, actual)
+	assert.NotEqual(t, renamedPath, actual)
 }
 
 func TestLoadSecurityConfiguration_EnvironmentSecretIsNotPersisted(t *testing.T) {
-	t.Setenv("HONEY_SECURITY_SECRET_KEY", "environment-secret")
+	t.Setenv("FARTHING_SECURITY_SECRET_KEY", "environment-secret")
 
 	cfgFile, err := ini.LoadSources(ini.LoadOptions{IgnoreInlineComment: true}, []byte(`[security]
 secret_key =
@@ -157,4 +163,16 @@ secret_key =
 	assert.NoError(t, err)
 	assert.False(t, config.SecretKeyNoSet)
 	assert.Equal(t, "environment-secret", config.SecretKey)
+}
+
+func TestGetWorkingPath_IgnoresHoneyLedgerEnv(t *testing.T) {
+	legacyPath := t.TempDir()
+	clearWorkingPathEnvironment(t)
+	t.Setenv("HONEY_WORK_DIR", legacyPath)
+	actual, err := getWorkingPath()
+	assert.NoError(t, err)
+	cwd, cwdErr := os.Getwd()
+	assert.NoError(t, cwdErr)
+	assert.Equal(t, cwd, actual)
+	assert.NotEqual(t, legacyPath, actual)
 }

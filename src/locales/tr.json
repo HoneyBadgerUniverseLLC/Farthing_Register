@@ -1,7 +1,7 @@
 {
     "global": {
         "app": {
-            "title": "Honey Ledger"
+            "title": "Farthing Register"
         }
     },
     "language": {
@@ -137,22 +137,22 @@
             "clearTransactionsInAccountTip": "Bu işlem GERİ ALINAMAZ. Bu, {account} hesabındaki işlem verilerinizi silecektir. Onaylamak için lütfen mevcut şifrenizi girin.",
             "accountActivationAndResendValidationEmailTip": "Hesap aktivasyon bağlantısı e-posta adresinize ({email}) gönderildi. Eğer e-postayı almadıysanız, lütfen şifrenizi tekrar girin ve doğrulama postasını yeniden göndermek için aşağıdaki butona tıklayın.",
             "resendValidationEmailTip": "Eğer e-postayı almadıysanız, lütfen şifrenizi tekrar girin ve doğrulama postasını şu adrese yeniden göndermek için aşağıdaki butona tıklayın: {email}",
-            "oauth2bindTip": "{providerName} kullanarak {userName} hesabına giriş yapıyorsunuz. Doğrulamak için lütfen Honey Ledger şifrenizi girin.",
+            "oauth2bindTip": "{providerName} kullanarak {userName} hesabına giriş yapıyorsunuz. Doğrulamak için lütfen Farthing Register şifrenizi girin.",
             "createdMissingItems": "Created {count} missing accounts, categories or tags.",
             "confirmImportInvalidTransactions": "{invalidCount} of the selected transactions cannot be imported and will be skipped. Import the remaining {count} transactions?"
         }
     },
     "dataExport": {
-        "defaultExportFilename": "honey-ledger_disa_aktarim_verisi",
-        "exportFilename": "honey-ledger_{nickname}_disa_aktarim_verisi",
-        "defaultExportStatisticsFileName": "honey-ledger_istatistik_verisi",
-        "exportStatisticsFileName": "honey-ledger_{nickname}_istatistik_verisi",
-        "defaultExportReconciliationStatementsFileName": "honey-ledger_mutabakat_ekstreleri",
-        "exportReconciliationStatementsFileName": "honey-ledger_{nickname}_mutabakat_ekstreleri",
-        "defaultImportDataMappingFileName": "honey-ledger_ice_aktarim_eslemesi",
-        "defaultImportHandlingScript": "honey-ledger_isleme_betigi",
-        "defaultImportReplaceRuleFileName": "honey-ledger_ice_aktarim_degistirme_kurali",
-        "defaultImportCheckResultFileName": "honey-ledger_import_check_result"
+        "defaultExportFilename": "farthing-register_disa_aktarim_verisi",
+        "exportFilename": "farthing-register_{nickname}_disa_aktarim_verisi",
+        "defaultExportStatisticsFileName": "farthing-register_istatistik_verisi",
+        "exportStatisticsFileName": "farthing-register_{nickname}_istatistik_verisi",
+        "defaultExportReconciliationStatementsFileName": "farthing-register_mutabakat_ekstreleri",
+        "exportReconciliationStatementsFileName": "farthing-register_{nickname}_mutabakat_ekstreleri",
+        "defaultImportDataMappingFileName": "farthing-register_ice_aktarim_eslemesi",
+        "defaultImportHandlingScript": "farthing-register_isleme_betigi",
+        "defaultImportReplaceRuleFileName": "farthing-register_ice_aktarim_degistirme_kurali",
+        "defaultImportCheckResultFileName": "farthing-register_import_check_result"
     },
     "calendar": {
         "Gregorian": "Miladi",
@@ -1181,10 +1181,10 @@
         "transaction has too many pictures": "Bu işlemde çok fazla resim var",
         "import file type is empty": "İçe aktarım dosya türü boş",
         "import file type not supported": "İçe aktarım dosya türü desteklenmiyor",
-        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Honey Ledger does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
+        "microsoft money data file cannot be read directly": "Microsoft Money could not read this file. It is either damaged or uses a layout Farthing Register does not understand. In Money, choose File > Export > QIF (or OFX) and import the exported file instead.",
         "microsoft money data file is password protected": "Microsoft Money protected this file with a password, which scrambles the data it holds. Remove the password in Microsoft Money and import the file again.",
         "microsoft money backup file cannot be read": "This Microsoft Money backup could not be opened. It is either damaged, not a complete Microsoft Money backup, or does not contain a Microsoft Money database.",
-        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Honey Ledger will import. Check that the file is a Microsoft Money backup.",
+        "microsoft money backup file is too large": "This Microsoft Money backup expands to a database that is larger than Farthing Register will import. Check that the file is a Microsoft Money backup.",
         "quicken data file cannot be read directly": "Quicken saves its data in a proprietary data file that cannot be read directly. In Quicken, choose File > Export > QIF (or QFX/OFX) and import the exported file instead.",
         "no data to import": "İçe aktarılacak veri yok",
         "cannot add transaction before balance modification transaction": "Bakiye düzeltme işleminden önceki bir tarihe işlem eklenemez",
@@ -1699,8 +1699,8 @@
     "Change Language": "Dili Değiştir",
     "Date is too early": "Tarih çok erken",
     "User Canceled": "Kullanıcı İptal Etti",
-    "Welcome to Honey Ledger": "Honey Ledger'e Hoş Geldiniz",
-    "Please log in with your Honey Ledger account": "Lütfen Honey Ledger hesabınızla giriş yapın",
+    "Welcome to Farthing Register": "Farthing Register'e Hoş Geldiniz",
+    "Please log in with your Farthing Register account": "Lütfen Farthing Register hesabınızla giriş yapın",
     "Unlock Application": "Uygulamanın Kilidini Aç",
     "Please enter your PIN code or use WebAuthn to unlock application": "Uygulamanın kilidini açmak için PIN kodunuzu girin veya WebAuthn kullanın",
     "Please enter your PIN code to unlock application": "Uygulamanın kilidini açmak için PIN kodunuzu girin",
@@ -2046,13 +2046,13 @@
     "Filter Description": "Açıklamayı Filtrele",
     "How to import this file?": "Bu dosya nasıl içe aktarılır?",
     "How to export this file?": "Bu dosya nasıl dışa aktarılır?",
-    "Honey Ledger File Format": "Honey Ledger Dosya Formatı",
+    "Farthing Register File Format": "Farthing Register Dosya Formatı",
     "Custom File Format": "Özel Dosya Formatı",
     "General Data Exchange Format": "Genel Veri Değişim Formatı",
     "General Bank Statement Format": "Genel Banka Ekstresi Formatı",
     "Other Bank/Payment App Statement File": "Diğer Banka/Ödeme Uygulaması Ekstre Dosyası",
     "Other Finance App File Format": "Diğer Finans Uygulaması Dosya Formatı",
-    "Honey Ledger Data Export File": "Honey Ledger Veri Dışa Aktarım Dosyası",
+    "Farthing Register Data Export File": "Farthing Register Veri Dışa Aktarım Dosyası",
     "Excel Workbook File": "Excel Çalışma Kitabı Dosyası",
     "Excel Workbook File (.xlsx)": "Excel Workbook File (.xlsx)",
     "Excel 97-2003 Workbook File (.xls)": "Excel 97-2003 Workbook File (.xls)",

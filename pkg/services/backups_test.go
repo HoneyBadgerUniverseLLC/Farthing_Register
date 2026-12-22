@@ -61,7 +61,7 @@ func TestCreateAndRestoreBackup_SQLite(t *testing.T) {
 		WorkingPath: workingDir,
 		DatabaseConfig: &settings.DatabaseConfig{
 			DatabaseType:      settings.Sqlite3DbType,
-			DatabasePath:      filepath.Join(databaseDir, "honey-ledger.db"),
+			DatabasePath:      filepath.Join(databaseDir, "farthing-register.db"),
 			MaxIdleConnection: 1,
 			MaxOpenConnection: 1,
 		},
@@ -114,7 +114,7 @@ func TestRestoreBackup_CorruptDatabaseLeavesLiveDatabaseIntact(t *testing.T) {
 
 	assert.Nil(t, os.MkdirAll(databaseDir, 0750))
 
-	databasePath := filepath.Join(databaseDir, "honey-ledger.db")
+	databasePath := filepath.Join(databaseDir, "farthing-register.db")
 	config := &settings.Config{
 		WorkingPath: workingDir,
 		DatabaseConfig: &settings.DatabaseConfig{
@@ -144,7 +144,7 @@ func TestRestoreBackup_CorruptDatabaseLeavesLiveDatabaseIntact(t *testing.T) {
 	assert.Nil(t, err)
 
 	zipWriter := zip.NewWriter(archive)
-	databaseEntry, err := zipWriter.Create("database/honey-ledger.db")
+	databaseEntry, err := zipWriter.Create("database/farthing-register.db")
 	assert.Nil(t, err)
 	_, err = databaseEntry.Write([]byte("this is not a sqlite database"))
 	assert.Nil(t, err)
@@ -382,7 +382,7 @@ func TestRestoreWithCorruptedArchive(t *testing.T) {
 		WorkingPath: dir,
 		DatabaseConfig: &settings.DatabaseConfig{
 			DatabaseType:      settings.Sqlite3DbType,
-			DatabasePath:      filepath.Join(databaseDir, "honey-ledger.db"),
+			DatabasePath:      filepath.Join(databaseDir, "farthing-register.db"),
 			MaxIdleConnection: 1,
 			MaxOpenConnection: 1,
 		},
@@ -475,7 +475,7 @@ func TestRestoreBackup_RejectsPendingJournal(t *testing.T) {
 		WorkingPath: dir,
 		DatabaseConfig: &settings.DatabaseConfig{
 			DatabaseType:      settings.Sqlite3DbType,
-			DatabasePath:      filepath.Join(databaseDir, "honey-ledger.db"),
+			DatabasePath:      filepath.Join(databaseDir, "farthing-register.db"),
 			MaxIdleConnection: 1,
 			MaxOpenConnection: 1,
 		},
@@ -512,7 +512,7 @@ func TestRestoreBackup_RejectsPendingJournal(t *testing.T) {
 	require.NoError(t, os.MkdirAll(recoveryDir, 0750))
 
 	// Create a fake journal file
-	journalContent, err := json.Marshal(restoreJournal{Version: 1, Originals: []restoreOriginal{{Destination: filepath.Join(databaseDir, "honey-ledger.db"), Existed: true, SHA256: strings.Repeat("0", 64)}}})
+	journalContent, err := json.Marshal(restoreJournal{Version: 1, Originals: []restoreOriginal{{Destination: filepath.Join(databaseDir, "farthing-register.db"), Existed: true, SHA256: strings.Repeat("0", 64)}}})
 	require.NoError(t, err)
 	require.NoError(t, os.WriteFile(filepath.Join(recoveryDir, journalName), journalContent, 0600))
 
@@ -588,7 +588,7 @@ func TestRestoreBackup_PreservesExactBalancesAndAttachments(t *testing.T) {
 		WorkingPath: workingDir,
 		DatabaseConfig: &settings.DatabaseConfig{
 			DatabaseType:      settings.Sqlite3DbType,
-			DatabasePath:      filepath.Join(databaseDir, "honey-ledger.db"),
+			DatabasePath:      filepath.Join(databaseDir, "farthing-register.db"),
 			MaxIdleConnection: 1,
 			MaxOpenConnection: 1,
 		},
@@ -675,7 +675,7 @@ func TestRestoreBackup_PreservesEncryptedSecretCiphertext(t *testing.T) {
 		WorkingPath: workingDir,
 		DatabaseConfig: &settings.DatabaseConfig{
 			DatabaseType:      settings.Sqlite3DbType,
-			DatabasePath:      filepath.Join(databaseDir, "honey-ledger.db"),
+			DatabasePath:      filepath.Join(databaseDir, "farthing-register.db"),
 			MaxIdleConnection: 1,
 			MaxOpenConnection: 1,
 		},

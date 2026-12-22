@@ -47,7 +47,7 @@ goto :pre_parse_args
     goto :check_dependency
 
 :show_help
-    echo Honey Ledger build script for Windows
+    echo Farthing Register build script for Windows
     echo.
     echo Usage:
     echo     build.cmd type [options]
@@ -178,7 +178,7 @@ goto :pre_parse_args
 
     echo Building backend binary file (%RELEASE_TYPE%)...
 
-    call go build -a -v -trimpath -tags timetzdata -ldflags "-w -s -linkmode external -extldflags '-static' %backend_build_extra_arguments%" -o honey-ledger.exe .
+    call go build -a -v -trimpath -tags timetzdata -ldflags "-w -s -linkmode external -extldflags '-static' %backend_build_extra_arguments%" -o farthing-register.exe .
     endlocal
 
     set "CGO_ENABLED="
@@ -235,7 +235,7 @@ goto :pre_parse_args
         set "package_file_name=%package_file_name%-%build_date%"
     )
 
-    set "package_file_name=honey-ledger-%package_file_name%-windows.zip"
+    set "package_file_name=farthing-register-%package_file_name%-windows.zip"
 
     if defined PACKAGE_FILENAME set "package_file_name=%PACKAGE_FILENAME%"
 
@@ -258,7 +258,7 @@ goto :pre_parse_args
     mkdir package\data
     mkdir package\storage
     mkdir package\log
-    xcopy honey-ledger.exe package\
+    xcopy farthing-register.exe package\
     xcopy dist package\public /e /i
     xcopy conf package\conf /e /i
     xcopy templates package\templates /e /i

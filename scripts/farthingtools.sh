@@ -3,8 +3,8 @@
 # SPDX-FileCopyrightText: 2026 Honey Badger Universe LLC (modifications)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# Honey Ledger API Tools
-# A command-line tool for calling Honey Ledger APIs
+# Farthing Register API Tools
+# A command-line tool for calling Farthing Register APIs
 
 # API Configuration Structure
 API_CONFIGS='[
@@ -517,7 +517,7 @@ API_CONFIGS='[
   },
   {
     "Name": "server-version",
-    "Description": "Retrieve Honey Ledger server version information",
+    "Description": "Retrieve Farthing Register server version information",
     "Method": "GET",
     "Path": "systems/version.json",
     "RequiresTimezone": false,
@@ -534,8 +534,8 @@ API_CONFIGS='[
   }
 ]'
 
-HONEYTOOL_SERVER_BASEURL="${HONEYTOOL_SERVER_BASEURL}"
-HONEYTOOL_TOKEN="${HONEYTOOL_TOKEN}"
+FARTHINGTOOL_SERVER_BASEURL="${FARTHINGTOOL_SERVER_BASEURL}"
+FARTHINGTOOL_TOKEN="${FARTHINGTOOL_TOKEN}"
 TIMEZONE_NAME=""
 TIMEZONE_OFFSET=""
 RAW_RESPONSE="false"
@@ -581,7 +581,7 @@ load_env_file() {
         value="$(echo "$value" | sed -e 's/^["'"'"']//' -e 's/["'"'"']$//')"
 
         case "$key" in
-            HONEYTOOL_SERVER_BASEURL|HONEYTOOL_TOKEN)
+            FARTHINGTOOL_SERVER_BASEURL|FARTHINGTOOL_TOKEN)
                 eval "$key=\"\$value\""
                 ;;
         esac
@@ -591,7 +591,7 @@ load_env_file() {
 }
 
 load_env_from_paths() {
-    if [ -n "$HONEYTOOL_SERVER_BASEURL" ] && [ -n "$HONEYTOOL_TOKEN" ]; then
+    if [ -n "$FARTHINGTOOL_SERVER_BASEURL" ] && [ -n "$FARTHINGTOOL_TOKEN" ]; then
         return 0
     fi
 
@@ -599,25 +599,25 @@ load_env_from_paths() {
     parent_dir="$(dirname "$current_dir")"
     home_dir="$HOME"
 
-    if [ -z "$HONEYTOOL_SERVER_BASEURL" ] || [ -z "$HONEYTOOL_TOKEN" ]; then
+    if [ -z "$FARTHINGTOOL_SERVER_BASEURL" ] || [ -z "$FARTHINGTOOL_TOKEN" ]; then
         if load_env_file "$current_dir/.env"; then
-            if [ -n "$HONEYTOOL_SERVER_BASEURL" ] && [ -n "$HONEYTOOL_TOKEN" ]; then
+            if [ -n "$FARTHINGTOOL_SERVER_BASEURL" ] && [ -n "$FARTHINGTOOL_TOKEN" ]; then
                 return 0
             fi
         fi
     fi
 
-    if [ -z "$HONEYTOOL_SERVER_BASEURL" ] || [ -z "$HONEYTOOL_TOKEN" ]; then
+    if [ -z "$FARTHINGTOOL_SERVER_BASEURL" ] || [ -z "$FARTHINGTOOL_TOKEN" ]; then
         if load_env_file "$parent_dir/.env"; then
-            if [ -n "$HONEYTOOL_SERVER_BASEURL" ] && [ -n "$HONEYTOOL_TOKEN" ]; then
+            if [ -n "$FARTHINGTOOL_SERVER_BASEURL" ] && [ -n "$FARTHINGTOOL_TOKEN" ]; then
                 return 0
             fi
         fi
     fi
 
-    if [ -z "$HONEYTOOL_SERVER_BASEURL" ] || [ -z "$HONEYTOOL_TOKEN" ]; then
+    if [ -z "$FARTHINGTOOL_SERVER_BASEURL" ] || [ -z "$FARTHINGTOOL_TOKEN" ]; then
         if load_env_file "$home_dir/.env"; then
-            if [ -n "$HONEYTOOL_SERVER_BASEURL" ] && [ -n "$HONEYTOOL_TOKEN" ]; then
+            if [ -n "$FARTHINGTOOL_SERVER_BASEURL" ] && [ -n "$FARTHINGTOOL_TOKEN" ]; then
                 return 0
             fi
         fi
@@ -809,16 +809,16 @@ show_help() {
     example_timezone_offset="$(get_example_timezone_offset)"
 
     cat <<-EOF
-Honey Ledger API Tools
+Farthing Register API Tools
 
-A command-line tool for calling Honey Ledger APIs
+A command-line tool for calling Farthing Register APIs
 
 Usage:
-    honeytools.sh [--tz-name <name>] [--tz-offset <offset>] [--raw-response] <command> [command-options]
+    farthingtools.sh [--tz-name <name>] [--tz-offset <offset>] [--raw-response] <command> [command-options]
 
 Environment Variables (Required):
-    HONEYTOOL_SERVER_BASEURL      Honey Ledger server base URL (e.g., http://localhost:8080)
-    HONEYTOOL_TOKEN               Honey Ledger API token
+    FARTHINGTOOL_SERVER_BASEURL      Farthing Register server base URL (e.g., http://localhost:8080)
+    FARTHINGTOOL_TOKEN               Farthing Register API token
 
     You can also set the above environment variables in a '.env' file located in the current directory, parent directory or home directory.
 
@@ -834,23 +834,23 @@ Commands:
 
 Examples:
     # Set environment variables
-    export HONEYTOOL_SERVER_BASEURL="http://localhost:8080"
-    export HONEYTOOL_TOKEN="YOUR_TOKEN"
+    export FARTHINGTOOL_SERVER_BASEURL="http://localhost:8080"
+    export FARTHINGTOOL_TOKEN="YOUR_TOKEN"
 
     # List all available commands
-    honeytools.sh list
+    farthingtools.sh list
 
     # Show help for a specific command
-    honeytools.sh help server-version
+    farthingtools.sh help server-version
 
     # Call server-version API
-    honeytools.sh server-version
+    farthingtools.sh server-version
 
     # Call API with timezone name
-    honeytools.sh --tz-name ${example_timezone_name} transactions-list --count 10
+    farthingtools.sh --tz-name ${example_timezone_name} transactions-list --count 10
 
     # Call API with timezone offset
-    honeytools.sh --tz-offset ${example_timezone_offset} transactions-list --count 10
+    farthingtools.sh --tz-offset ${example_timezone_offset} transactions-list --count 10
 EOF
 }
 
@@ -863,7 +863,7 @@ list_commands() {
     done
 
     echo ""
-    echo "Use 'honeytools.sh help <api-command>' to see detailed information about an API command."
+    echo "Use 'farthingtools.sh help <api-command>' to see detailed information about an API command."
 }
 
 show_command_help() {
@@ -873,7 +873,7 @@ show_command_help() {
     if [ -z "$config" ]; then
         echo_red "Error: Unknown command '$command_name'"
         echo ""
-        echo "Use 'honeytools.sh list' to see all available commands."
+        echo "Use 'farthingtools.sh list' to see all available commands."
         exit 1
     fi
 
@@ -925,13 +925,13 @@ show_command_help() {
     current_tz_name="$(get_system_timezone_name)"
     current_tz_offset="$(get_system_timezone_offset)"
     if [ "$requires_timezone" = "true" ] && [ -n "$current_tz_name" ]; then
-        echo "  honeytools.sh --tz-name ${current_tz_name} $name"
+        echo "  farthingtools.sh --tz-name ${current_tz_name} $name"
     elif [ "$requires_timezone" = "true" ] && [ -n "$current_tz_offset" ]; then
-        echo "  honeytools.sh --tz-offset ${current_tz_offset} $name"
+        echo "  farthingtools.sh --tz-offset ${current_tz_offset} $name"
     elif [ "$requires_timezone" = "true" ]; then
-        echo "  honeytools.sh --tz-name <name> $name"
+        echo "  farthingtools.sh --tz-name <name> $name"
     else
-        echo "  honeytools.sh $name"
+        echo "  farthingtools.sh $name"
     fi
 }
 
@@ -944,21 +944,21 @@ call_api() {
     if [ -z "$config" ]; then
         echo_red "Error: Unknown command '$command_name'"
         echo ""
-        echo "Use 'honeytools.sh list' to see all available commands."
+        echo "Use 'farthingtools.sh list' to see all available commands."
         exit 1
     fi
 
-    serverBaseUrl="$HONEYTOOL_SERVER_BASEURL"
-    authToken="$HONEYTOOL_TOKEN"
+    serverBaseUrl="$FARTHINGTOOL_SERVER_BASEURL"
+    authToken="$FARTHINGTOOL_TOKEN"
 
     if [ -z "$serverBaseUrl" ]; then
-        echo_red "Error: Environment variable 'HONEYTOOL_SERVER_BASEURL' is not set."
-        echo "Please set it to your Honey Ledger server base URL (e.g., http://localhost:8080)"
+        echo_red "Error: Environment variable 'FARTHINGTOOL_SERVER_BASEURL' is not set."
+        echo "Please set it to your Farthing Register server base URL (e.g., http://localhost:8080)"
         exit 1
     fi
 
     if [ -z "$authToken" ]; then
-        echo_red "Error: Environment variable 'HONEYTOOL_TOKEN' is not set."
+        echo_red "Error: Environment variable 'FARTHINGTOOL_TOKEN' is not set."
         echo "Please set it to your API token."
         exit 1
     fi
@@ -981,8 +981,8 @@ call_api() {
         echo "Please provide either '--tz-name' or '--tz-offset' parameter."
         echo ""
         echo "Examples:"
-        echo "  honeytools.sh --tz-name <name> $command_name ..."
-        echo "  honeytools.sh --tz-offset <offset> $command_name ..."
+        echo "  farthingtools.sh --tz-name <name> $command_name ..."
+        echo "  farthingtools.sh --tz-offset <offset> $command_name ..."
         exit 1
     fi
 
@@ -1127,7 +1127,7 @@ call_api() {
         if [ "$json_params" != "{}" ]; then
             if [ -n "$timezone_headers" ]; then
                 response="$(curl -s -X "POST" \
-                    -H "Authorization: Bearer $HONEYTOOL_TOKEN" \
+                    -H "Authorization: Bearer $FARTHINGTOOL_TOKEN" \
                     -H "Content-Type: application/json" \
                     -H "$timezone_headers" \
                     -d "$json_params" \
@@ -1135,7 +1135,7 @@ call_api() {
                 curl_exit_code=$?
             else
                 response="$(curl -s -X "POST" \
-                    -H "Authorization: Bearer $HONEYTOOL_TOKEN" \
+                    -H "Authorization: Bearer $FARTHINGTOOL_TOKEN" \
                     -H "Content-Type: application/json" \
                     -d "$json_params" \
                     "$url")"
@@ -1144,13 +1144,13 @@ call_api() {
         else
             if [ -n "$timezone_headers" ]; then
                 response="$(curl -s -X "POST" \
-                    -H "Authorization: Bearer $HONEYTOOL_TOKEN" \
+                    -H "Authorization: Bearer $FARTHINGTOOL_TOKEN" \
                     -H "$timezone_headers" \
                     "$url")"
                 curl_exit_code=$?
             else
                 response="$(curl -s -X "POST" \
-                    -H "Authorization: Bearer $HONEYTOOL_TOKEN" \
+                    -H "Authorization: Bearer $FARTHINGTOOL_TOKEN" \
                     "$url")"
                 curl_exit_code=$?
             fi
@@ -1165,12 +1165,12 @@ call_api() {
 
         if [ -n "$timezone_headers" ]; then
             response="$(curl -s -X "$method" \
-                -H "Authorization: Bearer $HONEYTOOL_TOKEN" \
+                -H "Authorization: Bearer $FARTHINGTOOL_TOKEN" \
                 -H "$timezone_headers" \
                 "$url")"
         else
             response="$(curl -s -X "$method" \
-                -H "Authorization: Bearer $HONEYTOOL_TOKEN" \
+                -H "Authorization: Bearer $FARTHINGTOOL_TOKEN" \
                 "$url")"
         fi
         curl_exit_code=$?

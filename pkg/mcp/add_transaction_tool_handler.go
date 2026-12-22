@@ -54,7 +54,7 @@ func (h *mcpAddTransactionToolHandler) Name() string {
 
 // Description returns the description of the MCP tool
 func (h *mcpAddTransactionToolHandler) Description() string {
-	return "Add a new transaction in Honey Ledger."
+	return "Add a new transaction in Farthing Register."
 }
 
 // InputType returns the input type for the MCP tool request

@@ -1,6 +1,6 @@
 # Development Guide
 
-Instructions for setting up a development environment, building, testing, and debugging Honey Ledger.
+Instructions for setting up a development environment, building, testing, and debugging Farthing Register.
 
 ---
 
@@ -56,8 +56,8 @@ brew install go node gcc git
 ## Repository Setup
 
 ```bash
-git clone https://github.com/James-HoneyBadger/honey-ledger.git
-cd honey-ledger
+git clone https://github.com/HoneyBadgerUniverseLLC/Farthing_Register.git
+cd farthing-register
 ```
 
 ### Backend Dependencies
@@ -80,7 +80,7 @@ The typical development loop:
 
 1. **Start the backend** in one terminal:
    ```bash
-   go build -o honey-ledger . && ./honey-ledger server run
+   go build -o farthing-register . && ./farthing-register server run
    ```
 
 2. **Start the frontend dev server** in another terminal:
@@ -155,9 +155,9 @@ pkg/
 ### Configuration Loading
 
 Configuration is loaded in `pkg/settings/setting.go`:
-- Reads from INI file (`conf/honey-ledger.ini`)
-- Environment variables take precedence (`HONEY_{SECTION}_{KEY}`)
-- File-path variables for secrets (`HONEYCFP_{SECTION}_{KEY}`)
+- Reads from INI file (`conf/farthing-register.ini`)
+- Environment variables take precedence (`FARTHING_{SECTION}_{KEY}`)
+- File-path variables for secrets (`FARTHINGCFP_{SECTION}_{KEY}`)
 
 ### Database Access
 
@@ -266,7 +266,7 @@ This builds the backend, builds the frontend when needed, installs missing depen
 
 ```bash
 # Terminal 1 — Backend
-go build -o honey-ledger . && ./honey-ledger server run
+go build -o farthing-register . && ./farthing-register server run
 
 # Terminal 2 — Frontend (dev server with HMR)
 npm run serve
@@ -281,7 +281,7 @@ Access at `http://localhost:8081` for frontend development (or run the Electron 
 npm run build
 
 # Build and run backend
-go build -o honey-ledger . && ./honey-ledger server run
+go build -o farthing-register . && ./farthing-register server run
 ```
 
 Access via the Electron app, or at `http://localhost:8080` for backend-only testing.
@@ -343,7 +343,7 @@ npx jest --watch
 - Backend: Standard Go test framework
 - Frontend: Jest with `tsconfig.jest.json` and `jest.config.ts`
 - Electron helper: `node --test electron/userDataLayout.test.js` covers the
-  legacy user data and config directory migration
+  independent profile and configuration paths
 
 ### Repository Hygiene Checks
 
@@ -423,7 +423,7 @@ CGO_ENABLED=1 go build \
   -ldflags "-X main.Version=dev \
             -X main.CommitHash=$(git rev-parse --short HEAD) \
             -X main.BuildUnixTime=$(date +%s)" \
-  -o honey-ledger .
+  -o farthing-register .
 ```
 
 ### Manual Frontend Build
@@ -461,12 +461,12 @@ Rules for a new migration:
   changes the same migration already made. Opening a session (`db.NewSession`)
   inside `Up` would run outside that transaction — don't.
 - Migrations run after the schema sync, on every startup and for
-  `honey-ledger database update`.
+  `farthing-register database update`.
 
 ### Manual Update
 
 ```bash
-./honey-ledger database update
+./farthing-register database update
 ```
 
 ### Tables
@@ -624,7 +624,7 @@ log_query = true
 Or via environment:
 
 ```bash
-HONEY_GLOBAL_MODE=development HONEY_LOG_LEVEL=debug ./honey-ledger server run
+FARTHING_GLOBAL_MODE=development FARTHING_LOG_LEVEL=debug ./farthing-register server run
 ```
 
 ### Frontend Debugging
@@ -638,7 +638,7 @@ Vue DevTools extension is recommended for inspecting component state, Pinia stor
 Every request gets a unique ID. Parse it for debugging:
 
 ```bash
-./honey-ledger utility parse-default-request-id --id <request-id>
+./farthing-register utility parse-default-request-id --id <request-id>
 ```
 
 This decodes the server ID, instance, timestamp, sequence, and client IP from the request ID.
@@ -648,5 +648,5 @@ This decodes the server ID, instance, timestamp, sequence, and client IP from th
 Verify SMTP configuration:
 
 ```bash
-./honey-ledger utility send-test-mail --to user@example.com
+./farthing-register utility send-test-mail --to user@example.com
 ```

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # Fails when analytics, crash-reporting, or telemetry endpoints appear in the
-# code that ships to users. Honey Ledger is local-first: it must not phone home.
+# code that ships to users. Farthing Register is local-first: it must not phone home.
 
 set -eu
 
@@ -38,7 +38,7 @@ if [ -n "$matches" ]; then
     echo ""
     echo "$matches"
     echo ""
-    echo "Honey Ledger is local-first and must not report usage data. Remove the"
+    echo "Farthing Register is local-first and must not report usage data. Remove the"
     echo "reference, or extend scripts/check-no-telemetry.sh if it is a false"
     echo "positive (for example a user-configured provider)."
     exit 1

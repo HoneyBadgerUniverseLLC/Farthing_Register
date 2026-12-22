@@ -79,7 +79,7 @@ func TestGetPostgreSQLConnectionString_UnixSocket(t *testing.T) {
 func TestGetSqlite3ConnectionString_EnablesReliableConcurrencySettings(t *testing.T) {
 	actualValue, err := getSqlite3ConnectionString(&settings.DatabaseConfig{
 		DatabaseType: settings.Sqlite3DbType,
-		DatabasePath: "/tmp/honey-ledger.db",
+		DatabasePath: "/tmp/farthing-register.db",
 	})
 
 	assert.Nil(t, err)

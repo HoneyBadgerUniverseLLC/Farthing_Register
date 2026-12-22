@@ -16,7 +16,7 @@ import (
 func newTestAdminApp(t *testing.T) *AdminApp {
 	t.Helper()
 
-	dbPath := filepath.Join(t.TempDir(), "honey-ledger.db")
+	dbPath := filepath.Join(t.TempDir(), "farthing-register.db")
 
 	db, err := sql.Open("sqlite3", dbPath)
 

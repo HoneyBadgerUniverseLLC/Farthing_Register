@@ -37,7 +37,7 @@ func main() {
 	core.BuildTime = BuildUnixTime
 
 	cmd := &cli.Command{
-		Name:    "Honey Ledger",
+		Name:    "Farthing Register",
 		Usage:   "A lightweight, self-hosted personal finance app with a user-friendly interface and powerful finance management features.",
 		Version: GetFullVersion(),
 		Commands: []*cli.Command{
@@ -63,7 +63,7 @@ func main() {
 	err := cmd.Run(context.Background(), os.Args)
 
 	if err != nil {
-		log.Fatalf("Failed to run Honey Ledger with %s: %v", os.Args, err)
+		log.Fatalf("Failed to run Farthing Register with %s: %v", os.Args, err)
 	}
 }
 

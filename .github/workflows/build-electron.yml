@@ -54,7 +54,7 @@ on:
         description: Prefix for uploaded artifacts
         required: true
         type: string
-        default: honey-ledger-electron-dev
+        default: farthing-register-electron-dev
       release-build:
         description: Build as release
         required: false
@@ -150,7 +150,7 @@ jobs:
           COMMIT_HASH="$(git rev-parse --short=7 HEAD)"
           go build -trimpath -tags timetzdata \
             -ldflags "-X main.Version=${VERSION} -X main.CommitHash=${COMMIT_HASH} -X main.BuildUnixTime=${{ inputs.build-unix-time }}" \
-            -o honey-ledger .
+            -o farthing-register .
 
       - name: Build frontend
         shell: bash

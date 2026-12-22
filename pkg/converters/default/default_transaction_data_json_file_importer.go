@@ -30,10 +30,10 @@ var allJsonDataSupportedColumns = []datatable.TransactionDataTableColumn{
 	datatable.TRANSACTION_DATA_TABLE_DESCRIPTION,
 }
 
-// defaultTransactionDataJsonImporter defines the structure of Honey Ledger default json importer for transaction data
+// defaultTransactionDataJsonImporter defines the structure of Farthing Register default json importer for transaction data
 type defaultTransactionDataJsonImporter struct{}
 
-// Initialize a Honey Ledger default transaction data json file importer singleton instance
+// Initialize a Farthing Register default transaction data json file importer singleton instance
 var (
 	DefaultTransactionDataJsonFileImporter = &defaultTransactionDataJsonImporter{}
 )

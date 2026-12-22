@@ -1,8 +1,8 @@
 {
-  "name": "honey-ledger-desktop",
+  "name": "farthing-register-desktop",
   "version": "2.3.2",
-  "description": "Honey Ledger — private, local-first personal finance management",
-  "homepage": "https://github.com/HoneyBadgerUniverseLLC/Honey_Ledger",
+  "description": "Farthing Register — private, local-first personal finance management",
+  "homepage": "https://github.com/HoneyBadgerUniverseLLC/Farthing_Register",
   "main": "main.js",
   "author": {
     "name": "Honey Badger Universe LLC",
@@ -25,16 +25,10 @@
     "electron-builder": "27.0.0-alpha.17"
   },
   "build": {
-    "appId": "com.honeybadger.honeyledger",
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "HoneyBadgerUniverseLLC",
-        "repo": "Honey_Ledger"
-      }
-    ],
-    "productName": "Honey Ledger",
-    "artifactName": "honey-ledger-${version}-${arch}.${ext}",
+    "appId": "com.honeybadger.farthingregister",
+    "publish": null,
+    "productName": "Farthing Register",
+    "artifactName": "farthing-register-${version}-${arch}.${ext}",
     "directories": {
       "output": "dist"
     },
@@ -50,8 +44,8 @@
         "from": "../",
         "to": "backend/",
         "filter": [
-          "honey-ledger",
-          "honey-ledger.exe"
+          "farthing-register",
+          "farthing-register.exe"
         ]
       },
       {

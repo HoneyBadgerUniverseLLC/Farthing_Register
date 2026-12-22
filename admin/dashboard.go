@@ -27,7 +27,7 @@ func (a *AdminApp) makeDashboard() fyne.CanvasObject {
 		dbSize = formatBytes(info.Size())
 	}
 
-	title := widget.NewLabel("Honey Ledger System Administration")
+	title := widget.NewLabel("Farthing Register System Administration")
 	title.TextStyle = fyne.TextStyle{Bold: true}
 	title.Alignment = fyne.TextAlignCenter
 

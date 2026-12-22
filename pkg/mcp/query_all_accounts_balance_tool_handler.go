@@ -48,7 +48,7 @@ func (h *mcpQueryAllAccountsBalanceToolHandler) Name() string {
 
 // Description returns the description of the MCP tool
 func (h *mcpQueryAllAccountsBalanceToolHandler) Description() string {
-	return "Query all accounts balance for the current user in Honey Ledger."
+	return "Query all accounts balance for the current user in Farthing Register."
 }
 
 // InputType returns the input type for the MCP tool request

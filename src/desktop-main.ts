@@ -455,7 +455,7 @@ const vuetify = createVuetify({
         rtl: getRtlLocales(),
         adapter: ((i18nGlobal: Composer) => {
             const instance: LocaleInstance = {
-                name: 'Honey Ledger i18n',
+                name: 'Farthing Register i18n',
                 decimalSeparator: ref<string>(DecimalSeparator.Default.symbol), // should never use vuetify to format numbers
                 messages: i18nGlobal.messages,
                 current: i18nGlobal.locale,
@@ -496,7 +496,7 @@ const vuetify = createVuetify({
     }
 });
 
-// key is in the original i18n text of vuetify (in vuetify/lib/locale/en.js), value is the text in the Honey Ledger i18n files
+// key is in the original i18n text of vuetify (in vuetify/lib/locale/en.js), value is the text in the Farthing Register i18n files
 const vuetifyI18nTextKeyMap: Record<string, string> = {
     'open': 'Open',
     'close': 'Close'
@@ -592,7 +592,7 @@ app.component('AccountAndCategorySankeyChart', AccountAndCategorySankeyChart);
 
 app.directive('TextFieldAutoWidth', TextFieldAutoWidth);
 
-// A Honey Ledger installation owns exactly one user, so the session is created
+// A Farthing Register installation owns exactly one user, so the session is created
 // once at startup instead of asking for credentials. Doing it here — rather
 // than in a router guard, which runs on every navigation — keeps it to a single
 // request and cannot loop.

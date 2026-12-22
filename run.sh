@@ -15,7 +15,7 @@ NO_BUILD="0"
 
 usage() {
     cat <<'EOF'
-Honey Ledger run script
+Farthing Register run script
 
 Usage:
     ./run.sh [options]
@@ -79,12 +79,12 @@ mkdir -p data log storage
 if [ "$NO_BUILD" = "0" ]; then
     require_command go
 
-    echo "==> Building backend (honey-ledger)"
-    go build -o honey-ledger .
+    echo "==> Building backend (farthing-register)"
+    go build -o farthing-register .
 fi
 
-if [ ! -x honey-ledger ]; then
-    echo "Error: backend binary \"honey-ledger\" is missing. Run without --no-build." >&2
+if [ ! -x farthing-register ]; then
+    echo "Error: backend binary \"farthing-register\" is missing. Run without --no-build." >&2
     exit 1
 fi
 
@@ -106,7 +106,7 @@ if [ "$BUILD_ONLY" = "1" ]; then
 fi
 
 if [ "$MODE" = "server" ]; then
-    exec ./honey-ledger server run
+    exec ./farthing-register server run
 fi
 
 if [ ! -f dist/desktop.html ]; then

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Package export writes ExtractedData in the formats the applications ship:
-// CSV, TSV, Honey Ledger CSV, XLSX, JSON and QIF. Both the Honey Ledger HB
+// CSV, TSV, Farthing Register CSV, XLSX, JSON and QIF. Both the Farthing Register HB
 // Money Extractor and HB SunRise call these writers, so every format is
 // maintained in exactly one place.
 //
@@ -12,11 +12,11 @@
 //     always positive; Type tells whether the money came in, went out or
 //     moved to the transfer account.
 //   - signedAmount gives the amount from the account's point of view
-//     everywhere except the Honey Ledger CSV, where the amount column always
+//     everywhere except the Farthing Register CSV, where the amount column always
 //     holds the positive amount.
 //   - a transfer is written once with the receiving account, except in QIF,
 //     where it appears in both accounts so the books balance.
-//   - the Honey Ledger CSV uses ExtractedTransaction.TransferAmount when it
+//   - the Farthing Register CSV uses ExtractedTransaction.TransferAmount when it
 //     is set, so a cross-currency transfer carries the amount the receiving
 //     account got; zero means the receiving amount is unknown and the source
 //     amount is used.
@@ -147,7 +147,7 @@ func WriteTSV(w io.Writer, data *msmoney.ExtractedData) error {
 	return writeDelimited(w, '\t', true, data)
 }
 
-// writeHoneyLedgerCSV writes the layout Honey Ledger exports and imports, so
+// writeHoneyLedgerCSV writes the layout Farthing Register exports and imports, so
 // the file can be imported without mapping any column.
 func WriteHoneyLedgerCSV(w io.Writer, data *msmoney.ExtractedData) error {
 	writer := csv.NewWriter(w)

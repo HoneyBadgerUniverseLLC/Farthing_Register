@@ -2,12 +2,12 @@
 // SPDX-FileCopyrightText: 2026 Honey Badger Universe LLC (modifications)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-declare const __HONEY_LEDGER_IS_PRODUCTION__: boolean;
-declare const __HONEY_LEDGER_VERSION__: string;
-declare const __HONEY_LEDGER_BUILD_UNIX_TIME__: string;
-declare const __HONEY_LEDGER_BUILD_COMMIT_HASH__: string;
-declare const __HONEY_LEDGER_LICENSE__: string;
-declare const __HONEY_LEDGER_THIRD_PARTY_LICENSES__: LicenseInfo[];
+declare const __FARTHING_REGISTER_IS_PRODUCTION__: boolean;
+declare const __FARTHING_REGISTER_VERSION__: string;
+declare const __FARTHING_REGISTER_BUILD_UNIX_TIME__: string;
+declare const __FARTHING_REGISTER_BUILD_COMMIT_HASH__: string;
+declare const __FARTHING_REGISTER_LICENSE__: string;
+declare const __FARTHING_REGISTER_THIRD_PARTY_LICENSES__: LicenseInfo[];
 
 declare interface LicenseInfo {
     name: string;
@@ -18,10 +18,10 @@ declare interface LicenseInfo {
 }
 
 interface Window {
-    HONEY_LEDGER_SERVER_SETTINGS?: {
+    FARTHING_REGISTER_SERVER_SETTINGS?: {
         [key: string]: string | number | boolean | undefined | null;
     };
-    honeyLedger?: {
+    farthingRegister?: {
         platform: string;
         isDesktopApp: boolean;
         apiBaseUrl?: string;

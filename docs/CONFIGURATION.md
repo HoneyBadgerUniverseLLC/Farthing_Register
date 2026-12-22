@@ -1,8 +1,8 @@
 # Configuration Reference
 
-Complete reference for every Honey Ledger configuration option.
+Complete reference for every Farthing Register configuration option.
 
-Settings live in `conf/honey-ledger.ini` (INI format) inside the working directory. The file is not generated at startup — the server exits with `cannot get default configuration path` when it is missing. The Electron app copies the bundled template into the user data directory on first launch, packaged releases ship the template as `conf/honey-ledger.ini`, and `./run.sh` uses the one in the repository.
+Settings live in `conf/farthing-register.ini` (INI format) inside the working directory. The file is not generated at startup — the server exits with `cannot get default configuration path` when it is missing. The Electron app copies the bundled template into the user data directory on first launch, packaged releases ship the template as `conf/farthing-register.ini`, and `./run.sh` uses the one in the repository.
 
 ---
 
@@ -32,45 +32,38 @@ Settings live in `conf/honey-ledger.ini` (INI format) inside the working directo
 
 ## Environment Variable Overrides
 
-Every configuration key in `honey-ledger.ini` can be overridden by an environment variable without modifying the file.
+Every configuration key in `farthing-register.ini` can be overridden by an environment variable without modifying the file.
 
 ### Direct Value Override
 
-Pattern: `HONEY_{SECTION}_{KEY}`
+Pattern: `FARTHING_{SECTION}_{KEY}`
 
 ```bash
 # Override [server] http_port
-export HONEY_SERVER_HTTP_PORT=9090
+export FARTHING_SERVER_HTTP_PORT=9090
 
 # Override [database] type
-export HONEY_DATABASE_TYPE=mysql
+export FARTHING_DATABASE_TYPE=mysql
 ```
 
 ### File-Based Override
 
-Pattern: `HONEYCFP_{SECTION}_{KEY}` — the value is read from the file path specified.
+Pattern: `FARTHINGCFP_{SECTION}_{KEY}` — the value is read from the file path specified.
 
 ```bash
 # Read database password from a file
-export HONEYCFP_DATABASE_PASSWD=/run/secrets/db_password
+export FARTHINGCFP_DATABASE_PASSWD=/run/secrets/db_password
 ```
 
 ### Working Directory Override
 
 ```bash
-export HONEY_WORK_DIR=/opt/honey-ledger
+export FARTHING_WORK_DIR=/opt/farthing-register
 ```
 
-### Legacy Compatibility
+### Independent configuration
 
-Installs created before the rename to Honey Ledger keep working. Each name is checked in order, newest first:
-
-| Setting | Lookup order |
-|---------|--------------|
-| Working directory | `HONEY_WORK_DIR`, `RATEL_WORK_DIR`, `HBM_WORK_DIR` |
-| Value override | `HONEY_{SECTION}_{KEY}`, `RATEL_{SECTION}_{KEY}`, `HBM_{SECTION}_{KEY}` |
-| File-based override | `HONEYCFP_{SECTION}_{KEY}`, `RATELCFP_{SECTION}_{KEY}`, `HBMCFP_{SECTION}_{KEY}` |
-| Config file | `conf/honey-ledger.ini`, `conf/ratel-ledger.ini`, `conf/hbmoxie.ini` |
+Farthing Register reads its own configuration file and FARTHING/FARTHINGCFP overrides only. It does not automatically adopt Honey Ledger, Ratel Ledger or HB Moxie configurations. Explicit file import remains available for compatible export formats.
 
 Section and key names are **uppercase** in the environment variable. Underscores in key names remain underscores.
 
@@ -133,11 +126,11 @@ mcp_allowed_remote_ips =
 [database]
 type = sqlite3
 host = 127.0.0.1:3306
-name = honey_ledger
+name = farthing_register
 user = root
 passwd = 
 ssl_mode = disable
-db_path = data/honey-ledger.db
+db_path = data/farthing-register.db
 max_idle_conn = 2
 max_open_conn = 0
 conn_max_lifetime = 14400
@@ -149,11 +142,11 @@ auto_update_database = true
 |-----|------|---------|-------------|
 | `type` | string | `sqlite3` | `sqlite3`, `mysql`, or `postgres`. The shipped template sets `sqlite3`; if the key is omitted entirely the parser falls back to `mysql` |
 | `host` | string | `127.0.0.1:3306` | Connection address, for `mysql` and `postgres` |
-| `name` | string | `honey_ledger` | Database name, for `mysql` and `postgres` |
+| `name` | string | `farthing_register` | Database name, for `mysql` and `postgres` |
 | `user` | string | `root` | Database user, for `mysql` and `postgres` |
 | `passwd` | string | *(empty)* | Database password, for `mysql` and `postgres` |
 | `ssl_mode` | string | `disable` | For `postgres` only: `disable`, `require`, or `verify-full` |
-| `db_path` | string | `data/honey-ledger.db` | For `sqlite3` only: database file path, relative to the working directory or absolute |
+| `db_path` | string | `data/farthing-register.db` | For `sqlite3` only: database file path, relative to the working directory or absolute |
 | `max_idle_conn` | int | `2` | Max idle connections (0 - 65535, 0 retains none) |
 | `max_open_conn` | int | `0` | Max open connections (0 - 65535, 0 is unlimited). For SQLite an empty or zero value is treated as 1 because SQLite serializes writers |
 | `conn_max_lifetime` | int | `14400` | Max connection lifetime in seconds (0 - 4294967295) |
@@ -191,7 +184,7 @@ from_address =
 [log]
 mode = console file
 level = info
-log_path = log/honey-ledger.log
+log_path = log/farthing-register.log
 request_log_path = 
 query_log_path = 
 log_file_rotate = false
@@ -203,7 +196,7 @@ log_file_max_days = 7
 |-----|------|---------|-------------|
 | `mode` | string | `console file` | `console`, `file`, or both separated by a space |
 | `level` | string | `info` | `debug`, `info`, `warn`, or `error` |
-| `log_path` | string | `log/honey-ledger.log` | For `file` mode: log file path, relative to the working directory or absolute |
+| `log_path` | string | `log/farthing-register.log` | For `file` mode: log file path, relative to the working directory or absolute |
 | `request_log_path` | string | *(empty)* | For `file` mode: separate request log path. Empty writes requests into the main log |
 | `query_log_path` | string | *(empty)* | For `file` mode: separate query log path. Empty writes queries into the main log |
 | `log_file_rotate` | bool | `false` | Rotate log files |
@@ -226,7 +219,7 @@ minio_access_key_id =
 minio_secret_access_key = 
 minio_use_ssl = false
 minio_skip_tls_verify = false
-minio_bucket = honey-ledger
+minio_bucket = farthing-register
 minio_root_path = /
 webdav_url = 
 webdav_username = 
@@ -247,7 +240,7 @@ webdav_skip_tls_verify = false
 | `minio_secret_access_key` | string | *(empty)* | For `minio` only: secret key |
 | `minio_use_ssl` | bool | `false` | For `minio` only: use SSL |
 | `minio_skip_tls_verify` | bool | `false` | For `minio` only: skip TLS verification |
-| `minio_bucket` | string | `honey-ledger` | For `minio` only: bucket name |
+| `minio_bucket` | string | `farthing-register` | For `minio` only: bucket name |
 | `minio_root_path` | string | `/` | For `minio` only: root path inside the bucket |
 | `webdav_url` | string | *(empty)* | For `webdav` only: server URL |
 | `webdav_username` | string | *(empty)* | For `webdav` only: user name |
@@ -541,7 +534,7 @@ custom_map_tile_server_default_zoom_level = 14
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `map_provider` | string | `openstreetmap` | See the provider table below. Empty disables the map |
-| `map_data_fetch_proxy` | bool | `false` | Fetch map data through the Honey Ledger server instead of directly from the browser. Supported for `openstreetmap`, `openstreetmap_humanitarian`, `opentopomap`, `opnvkarte`, `cyclosm`, `cartodb`, `tomtom`, `tianditu`, and `custom` |
+| `map_data_fetch_proxy` | bool | `false` | Fetch map data through the Farthing Register server instead of directly from the browser. Supported for `openstreetmap`, `openstreetmap_humanitarian`, `opentopomap`, `opnvkarte`, `cyclosm`, `cartodb`, `tomtom`, `tianditu`, and `custom` |
 | `proxy` | string | `system` | Proxy used when `map_data_fetch_proxy` is on: `system`, `none`, or a proxy URL starting with `http://`, `https://`, or `socks5://` |
 | `tomtom_map_api_key` | string | *(empty)* | For `tomtom` only: API key |
 | `tianditu_map_app_key` | string | *(empty)* | For `tianditu` only: application key |

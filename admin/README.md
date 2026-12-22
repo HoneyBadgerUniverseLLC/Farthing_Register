@@ -1,6 +1,6 @@
-# Honey Ledger System Administration Tool
+# Farthing Register System Administration Tool
 
-A standalone desktop application for managing Honey Ledger configuration, users, and database. Built with [Fyne](https://fyne.io/) — a native Go GUI toolkit.
+A standalone desktop application for managing Farthing Register configuration, users, and database. Built with [Fyne](https://fyne.io/) — a native Go GUI toolkit.
 
 ## Features
 
@@ -10,7 +10,7 @@ A standalone desktop application for managing Honey Ledger configuration, users,
 - System info (config path, database path, database size)
 
 ### Configuration Management
-- Browse all `honey-ledger.ini` sections in a sidebar list
+- Browse all `farthing-register.ini` sections in a sidebar list
 - Edit any configuration key with live form fields
 - Password/secret fields are masked by default
 - **Save** creates a timestamped backup before writing
@@ -53,19 +53,19 @@ sudo apt install -y gcc libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev
 
 ```bash
 cd admin
-go build -o honey-ledger-admin .
+go build -o farthing-register-admin .
 ```
 
 ## Running
 
-Run from the Honey Ledger project root so the tool can find `conf/honey-ledger.ini`:
+Run from the Farthing Register project root so the tool can find `conf/farthing-register.ini`:
 
 ```bash
-./admin/honey-ledger-admin
+./admin/farthing-register-admin
 ```
 
 The tool will:
-1. Load `conf/honey-ledger.ini` to find database settings
+1. Load `conf/farthing-register.ini` to find database settings
 2. Open the SQLite database directly
 3. Launch a native desktop window (1400x850)
 

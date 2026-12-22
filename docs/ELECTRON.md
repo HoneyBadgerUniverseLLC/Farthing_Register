@@ -1,6 +1,6 @@
 # Electron Desktop Application
 
-Guide for building, running, and packaging the Honey Ledger standalone desktop application.
+Guide for building, running, and packaging the Farthing Register standalone desktop application.
 
 ---
 
@@ -19,10 +19,10 @@ Guide for building, running, and packaging the Honey Ledger standalone desktop a
 
 ## Overview
 
-The Electron shell wraps Honey Ledger into a native desktop application. It:
+The Electron shell wraps Farthing Register into a native desktop application. It:
 
 - Spawns the Go backend as a child process on a random free port
-- Serves the Vue.js frontend via a custom `app://honey-ledger` protocol
+- Serves the Vue.js frontend via a custom `app://farthing-register` protocol
 - Proxies API requests to the Go backend
 - Provides native window management (menu bar, window controls, system tray)
 
@@ -48,7 +48,7 @@ Users get a self-contained application with no browser or terminal needed.
 From the project root:
 
 ```bash
-go build -o honey-ledger .
+go build -o farthing-register .
 ```
 
 ### 2. Build the Frontend
@@ -67,9 +67,9 @@ npm start
 
 The Electron app will:
 1. Find a free port
-2. Start `../honey-ledger server run` as a child process
+2. Start `../farthing-register server run` as a child process
 3. Wait for the backend TCP port to accept connections
-4. Open the main window pointing to `app://honey-ledger/desktop.html`
+4. Open the main window pointing to `app://farthing-register/desktop.html`
 
 ---
 
@@ -80,22 +80,22 @@ The Electron app will:
 ```
 Electron Main Process (main.js)
 │
-├── Child Process: Go Backend (honey-ledger server run)
+├── Child Process: Go Backend (farthing-register server run)
 │     └── Listens on 127.0.0.1:<random-port>
 │
-├── Custom Protocol: app://honey-ledger
+├── Custom Protocol: app://farthing-register
 │     └── Serves files from dist/ directory
 │
 ├── Request Interception
 │     └── Proxies /api/*, /avatar/*, /pictures/*, etc. to Go backend
 │
 └── BrowserWindow
-      └── Loads app://honey-ledger/desktop.html
+      └── Loads app://farthing-register/desktop.html
 ```
 
 ### Custom Protocol
 
-The `app://honey-ledger` protocol serves frontend files directly from the filesystem without an HTTP server, improving security and performance.
+The `app://farthing-register` protocol serves frontend files directly from the filesystem without an HTTP server, improving security and performance.
 
 ### API Proxying
 
@@ -117,13 +117,13 @@ These URL paths are intercepted and forwarded to the Go backend:
 ### Preload Script
 
 `electron/preload.js` exposes a limited API to the renderer over
-`window.honeyLedger`:
+`window.farthingRegister`:
 
 | Member | Kind | Purpose |
 |--------|------|---------|
 | `platform` | value | `'linux'`, `'darwin'` or `'win32'` |
 | `isDesktopApp` | value | Always `true`; the renderer uses it to tell desktop from browser |
-| `apiBaseUrl` | value | `app://honey-ledger`, the origin API calls go to |
+| `apiBaseUrl` | value | `app://farthing-register`, the origin API calls go to |
 | `showNotification(title, body)` | send | Displays a native notification |
 | `onQuickAddTransaction(cb)` | listen | Fires when the quick-add shortcut is used |
 | `onImportTransactions(cb)` | listen | Fires when **File → Import Transactions…** is chosen |
@@ -167,7 +167,7 @@ A cancelled dialog writes nothing.
 
 ### Backend Lifecycle
 
-- **Startup**: The Go binary is spawned with `HONEY_WORK_DIR=<userData>`, `HONEY_SERVER_HTTP_ADDR=127.0.0.1`, and `HONEY_SERVER_HTTP_PORT=<port>`.
+- **Startup**: The Go binary is spawned with `FARTHING_WORK_DIR=<userData>`, `FARTHING_SERVER_HTTP_ADDR=127.0.0.1`, and `FARTHING_SERVER_HTTP_PORT=<port>`.
 - **Readiness**: The main process waits until the backend TCP port accepts connections.
 - **Single instance**: A second launch focuses the existing window instead of starting another backend against the same SQLite file.
 - **Shutdown**: On app quit, `SIGTERM` is sent to the Go process. If it doesn't exit within 3 seconds, `SIGKILL` is sent.
@@ -219,10 +219,10 @@ The `electron/package.json` contains the `electron-builder` configuration:
 ```json
 {
   "build": {
-    "appId": "com.honeybadger.honeyledger",
-    "productName": "Honey Ledger",
+    "appId": "com.honeybadger.farthingregister",
+    "productName": "Farthing Register",
     "extraResources": [
-      { "from": "../", "to": "backend/", "filter": ["honey-ledger", "honey-ledger.exe"] },
+      { "from": "../", "to": "backend/", "filter": ["farthing-register", "farthing-register.exe"] },
       { "from": "../conf", "to": "backend/conf" },
       { "from": "../templates", "to": "backend/templates" },
       { "from": "../dist", "to": "backend/public" }
@@ -239,60 +239,30 @@ Before building a distributable package:
 
 1. Build the Go backend binary for the target platform
 2. Build the frontend (`npm run build` from project root)
-3. Ensure `conf/honey-ledger.ini` has sensible defaults
+3. Ensure `conf/farthing-register.ini` has sensible defaults
 4. Run `cd electron && npm run build:<platform>`
 
 ---
 
 ## Updates
 
-Linux AppImage builds check GitHub releases in the background, download a newer
-version, and install it the next time the app quits. The user sees a desktop
-notification when the download is ready; nothing is installed while the app is
-running.
-
-| Install type | Behaviour |
-|--------------|-----------|
-| AppImage (Linux) | Self-updates |
-| NSIS installer (Windows) | Manual download from official GitHub releases; no unsigned automatic update |
-| `.deb` (Linux) | Handled by the package manager; the app only logs that self-update is unavailable |
-| `.dmg` (macOS) | Manual download; no automatic update feed |
-| Development build | Disabled (only packaged builds check) |
-
-How it fits together:
-
-- `build.publish` in `electron/package.json` points at this GitHub repository.
-  `electron-builder` turns that into `resources/app-update.yml`, which
-  `electron-updater` reads at runtime.
-- Only Linux AppImage builds emit `latest-linux.yml`. Windows and macOS do not emit automatic update metadata. Windows users upgrading from older versions must download the installer manually. **The release must be published,
-  not left as a draft** — `electron-updater` cannot see draft releases.
-- Update failures are logged as warnings and never affect the running app.
-
-To disable the check — for packaging tests or offline verification — set:
-
-```bash
-HONEY_DISABLE_UPDATE_CHECK=1
-```
-
-The tray menu gains a **Check for Updates** entry on platforms where
-self-update is supported; otherwise the tray provides a link to official releases.
-
----
+Automatic updates are disabled for this independent product on every platform.
+Use manually reviewed [Farthing Register releases](https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/releases) or the supported package manager. No Honey Ledger feed is used. Automatic updates require a separately qualified Farthing Register feed and signed-package verification.
 
 ## Configuration
 
-The Electron app uses `conf/honey-ledger.ini` for configuration. On first launch of a packaged build, the template is copied from the read-only application resources into Electron's per-user data directory (`app.getPath('userData')`):
+The Electron app uses `conf/farthing-register.ini` for configuration. On first launch of a packaged build, the template is copied from the read-only application resources into Electron's per-user data directory (`app.getPath('userData')`):
 
 ```
 <userData>/
-  conf/honey-ledger.ini
+  conf/farthing-register.ini
   templates/
-  data/honey-ledger.db
-  log/honey-ledger.log
+  data/farthing-register.db
+  log/farthing-register.log
   storage/
 ```
 
-Subsequent launches reuse the existing files, so generated secrets and user data survive upgrades. On first launch after the rename, a pre-rename user-data directory (`Ratel Ledger` or `HB Moxie`) and its config file (`conf/ratel-ledger.ini` or `conf/hbmoxie.ini`) are migrated automatically, so an upgrade keeps the accounts, transactions, and settings. The backend binary itself remains in `resources/backend/`. If Electron has already created the destination, migration copies without overwriting existing files and retains the complete legacy directory as a recovery copy. Transient Chromium caches and runtime locks are left behind. An interrupted or conflicting merge blocks startup and keeps both directories; do not delete either directory or remove the incomplete-migration marker before reviewing or restoring the data from a verified backup.
+Subsequent launches reuse Farthing Register's own configuration and data. No sibling application profile is copied, renamed, merged or automatically opened. To bring data from another application, use a separately reviewed compatible export/import procedure; retain and verify your original backup. The backend binary remains in resources/backend/.
 
 ---
 
@@ -300,7 +270,7 @@ Subsequent launches reuse the existing files, so generated secrets and user data
 
 ### Backend Fails to Start
 
-- Check that the backend binary (`honey-ledger`, or `honey-ledger.exe` on Windows) exists and is executable.
+- Check that the backend binary (`farthing-register`, or `farthing-register.exe` on Windows) exists and is executable.
 - Check the log output in the terminal (when running `npm start`).
 - Ensure no other process is blocking the randomly selected port.
 

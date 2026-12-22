@@ -157,7 +157,7 @@ func jwtAuthorization(config *settings.Config, source TokenSourceType) core.Midd
 		claims, tokenContext, err := getTokenClaims(c, source)
 
 		if err != nil {
-			// Honey Ledger has no accounts: a loopback caller is the owner of the
+			// Farthing Register has no accounts: a loopback caller is the owner of the
 			// single local ledger, so it is served without a token. The server
 			// only listens on the loopback address, so this cannot be reached
 			// from another machine.
@@ -236,7 +236,7 @@ func parseToken(c *core.WebContext, source TokenSourceType) (*jwt.Token, *core.U
 }
 
 // getLocalUserClaims returns the claims of the single local user when the
-// request comes from the loopback address. It is the whole of Honey Ledger's
+// request comes from the loopback address. It is the whole of Farthing Register's
 // authentication: there is one user and one machine.
 func getLocalUserClaims(c *core.WebContext) (*core.UserTokenClaims, error) {
 	clientIP := net.ParseIP(c.ClientIP())

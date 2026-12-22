@@ -82,5 +82,5 @@ runs:
       uses: actions/upload-artifact@v4
       with:
         name: ${{ inputs.backend-artifact-name-prefix }}-windows-x64
-        path: honey-ledger.exe
+        path: farthing-register.exe
         if-no-files-found: error

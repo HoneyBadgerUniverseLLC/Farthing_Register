@@ -1,8 +1,8 @@
-# Contributing to honey-ledger
+# Contributing to farthing-register
 
 This is an independently maintained Honey Badger project. Small, evidence-backed fixes are welcome; no support or review timetable is promised.
 
-- Start with the README and existing documentation; use the canonical repository at https://github.com/James-HoneyBadger/honey-ledger.
+- Start with the README and existing documentation; use the canonical repository at https://github.com/HoneyBadgerUniverseLLC/Farthing_Register.
 - Fork and branch from the default branch. Describe the problem, reproduction, expected result and affected platform.
 - Use synthetic financial fixtures. Preserve import fidelity, currency precision, CSV injection defenses and optional network behavior; never attach personal ledgers. Run relevant Go and frontend checks documented in the repository.
 - Include a regression test where practical; report commands actually run, their results and any skipped checks. Update documentation with behavior changes; do not claim untested support.

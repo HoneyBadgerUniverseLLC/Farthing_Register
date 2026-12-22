@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Farthing Register identity
+
+- Independent product name, application IDs, package names, profile, configuration, environment keys, and release destination. No automatic adoption of sibling applications or update feeds. Existing export/import wire formats and shared decoder are preserved.
+
+
 All notable changes to Honey Ledger are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),

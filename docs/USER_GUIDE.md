@@ -1,6 +1,6 @@
 # User Guide
 
-A complete guide to using Honey Ledger for personal finance management.
+A complete guide to using Farthing Register for personal finance management.
 
 ---
 
@@ -36,7 +36,7 @@ A complete guide to using Honey Ledger for personal finance management.
 
 ### First Login
 
-Honey Ledger is a single-user application that runs on your own computer, so it
+Farthing Register is a single-user application that runs on your own computer, so it
 opens straight into your data: there is no login screen, and the API trusts
 connections from the local machine only.
 
@@ -45,7 +45,7 @@ action needs confirmation, such as creating or restoring a backup. Change it in
 **Settings → Security**, or from the command line:
 
 ```bash
-./honey-ledger userdata user-modify-password --username admin --password "newpassword"
+./farthing-register userdata user-modify-password --username admin --password "newpassword"
 ```
 
 Then set your preferred currency, timezone, and language in **Settings → Basic**.
@@ -155,7 +155,7 @@ If enabled by your administrator, you can attach pictures (receipts, invoices) t
 
 ### Draft Auto-Save
 
-Honey Ledger can automatically save transaction drafts as you type. Enable this in **Settings → Basic → Auto-save transaction draft**.
+Farthing Register can automatically save transaction drafts as you type. Enable this in **Settings → Basic → Auto-save transaction draft**.
 
 ---
 
@@ -207,7 +207,7 @@ Categories have two levels:
 
 ### Preset Categories
 
-Honey Ledger includes preset category sets you can import during initial setup:
+Farthing Register includes preset category sets you can import during initial setup:
 1. Go to **Categories**.
 2. Click **Import Preset**.
 3. Select a preset group and confirm.
@@ -246,7 +246,7 @@ Import transactions from external financial software and bank exports.
 
 | Category | Formats |
 |----------|---------|
-| **Honey Ledger** | CSV, TSV |
+| **Farthing Register** | CSV, TSV |
 | **Custom** | CSV/TSV/SSV (configurable), Excel (.xlsx, .xls) |
 | **Quicken** | QFX, QIF (Y/M/D, M/D/Y, D/M/Y date formats), IIF, QDF (guided — see below) |
 | **Microsoft Money** | OFX, MNY (`.mny` read directly), MBF (`.mbf` backups read directly — see below) |
@@ -294,7 +294,7 @@ step — see [MONEY_FILE_FORMAT.md](./MONEY_FILE_FORMAT.md) for the format itsel
 
 Select **Microsoft Money Data File (MNY)**, upload the file and review the parsed
 transactions. Money's backups work the same way: choose **Microsoft Money Backup
-File (MBF)** and upload the `.mbf` itself — Honey Ledger unpacks the cabinet in
+File (MBF)** and upload the `.mbf` itself — Farthing Register unpacks the cabinet in
 memory, so there is nothing to extract first. The import reads:
 
 | In Money | Becomes |
@@ -312,14 +312,14 @@ a Money password is refused, because its pages are scrambled; remove the
 password in Money and import again.
 
 Quicken still saves its ledger in a proprietary B-tree file (SQLite with a
-private schema on macOS), which Honey Ledger cannot decode. For Quicken, choose
+private schema on macOS), which Farthing Register cannot decode. For Quicken, choose
 **File** → **Export** → **QIF**, or **QFX**/**OFX** for a single account, and
 import the exported file here.
 
 Accounts, categories and transfers in either route are created during the import
 review, so a full history migrates in one pass.
 
-To get the data out of Money without Honey Ledger — on a machine that does not run
+To get the data out of Money without Farthing Register — on a machine that does not run
 it, or to feed another application — use [HB Money Extractor](./HB_MONEY_EXTRACTOR.md),
 a small standalone program built from this repository. It reads the same `.mny` and
 `.mbf` files and writes CSV, an Excel workbook, JSON or QIF.
@@ -329,7 +329,7 @@ a small standalone program built from this repository. It reads the same `.mny` 
 For non-standard file formats, you can:
 1. Upload the file.
 2. Use the **Custom Script** tab to write a transformation script.
-3. Map the transformed data to Honey Ledger's transaction fields.
+3. Map the transformed data to Farthing Register's transaction fields.
 
 ### Import Tips
 
@@ -530,7 +530,7 @@ totals in different currencies are never mixed.
 
 ## Exchange Rates
 
-Honey Ledger automatically fetches exchange rates for multi-currency support.
+Farthing Register automatically fetches exchange rates for multi-currency support.
 
 ### Automatic Updates
 
@@ -550,7 +550,7 @@ The exchange rate page shows all available currency pairs and their current rate
 
 ## Financial Analysis
 
-Honey Ledger can analyse your ledger locally, with deterministic rules — no AI,
+Farthing Register can analyse your ledger locally, with deterministic rules — no AI,
 no model endpoint, and nothing sent off the machine. The analysis reports:
 
 - income, expense and net totals per currency,
@@ -664,7 +664,7 @@ If configured by the administrator, you can log in using an external identity pr
 1. Go to **Settings → Security**.
 2. Click **Link** next to the OAuth2 provider.
 3. Authorize the application in the provider's interface.
-4. Your Honey Ledger account is now linked.
+4. Your Farthing Register account is now linked.
 
 ### Unlinking
 
@@ -674,7 +674,7 @@ Go to **Settings → Security** and click **Unlink** to disconnect the external 
 
 ## API Tokens
 
-Generate tokens for programmatic access to the Honey Ledger API.
+Generate tokens for programmatic access to the Farthing Register API.
 
 ### Generating a Token
 
@@ -711,7 +711,7 @@ When the lock is active, you'll need to enter your PIN or use WebAuthn after a p
 
 ## Keyboard Shortcuts
 
-Global shortcuts work anywhere in the system while Honey Ledger is running:
+Global shortcuts work anywhere in the system while Farthing Register is running:
 
 | Shortcut | Action |
 |----------|--------|
