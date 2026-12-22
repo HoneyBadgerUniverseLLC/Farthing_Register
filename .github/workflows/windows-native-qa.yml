@@ -129,3 +129,35 @@ jobs:
           Get-FileHash $installers[0].FullName
           if (Test-Path dist/latest.yml) { throw 'Unexpected update manifest' }
           if (@(Get-ChildItem dist -Filter app-update.yml -Recurse -File).Count -ne 0) { throw 'Unexpected embedded update feed' }
+      - name: Validate unsigned MSIX payload (synthetic identity)
+        env:
+          STORE_ARCH: ${{ matrix.nodearch }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          python --version
+          python -B -m unittest discover -s packaging/windows/msix -p test_stage.py -v
+          $sdkRoot = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Windows Kits\10\bin'
+          $sdkDirs = Get-ChildItem -LiteralPath $sdkRoot -Directory | Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' } | Sort-Object { [version]$_.Name } -Descending
+          $makeappx = $sdkDirs | ForEach-Object { Join-Path $_.FullName "$env:STORE_ARCH\makeappx.exe" } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+          if (!$makeappx) { throw "Native MakeAppx unavailable: $env:STORE_ARCH" }
+          if ((Get-AuthenticodeSignature -LiteralPath $makeappx).Status -ne 'Valid') { throw 'MakeAppx signature is invalid' }
+          Write-Host "Using SDK: $makeappx"
+          $apps = @(Get-ChildItem 'electron/dist' -Recurse -File -Filter 'Farthing Register.exe')
+          if ($apps.Count -ne 1) { throw 'Expected one unpacked Farthing Register application' }
+          $payload = $apps[0].DirectoryName
+          $stage = Join-Path $env:RUNNER_TEMP 'qa-msix-stage'
+          $package = Join-Path $env:RUNNER_TEMP 'qa-unsigned.msix'
+          $unpacked = Join-Path $env:RUNNER_TEMP 'qa-msix-unpacked'
+          # These are synthetic manifest values, not actual Partner Center identity/version.
+          python -B packaging/windows/msix/stage.py --payload $payload --output $stage --arch $env:STORE_ARCH --identity-name 'HBU.QA.FarthingRegister' --publisher 'CN=HBU QA Test Only' --publisher-display-name 'HBU QA Test Only' --version 1.0.0.0 --max-version-tested 10.0.26100.0
+          & $makeappx pack /d $stage /p $package
+          Get-FileHash -LiteralPath $package -Algorithm SHA256
+          & $makeappx unpack /p $package /d $unpacked
+          foreach ($file in (Get-ChildItem -LiteralPath $stage -Recurse -File)) {
+            $relative = [IO.Path]::GetRelativePath($stage, $file.FullName)
+            $copy = Join-Path $unpacked $relative
+            if (!(Test-Path -LiteralPath $copy -PathType Leaf)) { throw "Missing round-trip payload: $relative" }
+            if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $copy).Hash) { throw "Round-trip payload mismatch: $relative" }
+          }
+          Write-Host "Unsigned synthetic-identity MSIX round trip passed; no install/sign/publish."

@@ -16,10 +16,15 @@ defines outstanding release gates; it is not certification evidence.
   target OS, visual assets and architecture; package the app payload rather
   than embedding the setup EXE. Store deployment provides the Start menu entry;
   a desktop shortcut is user-created where applicable.
-- Install a verified Windows SDK and run Windows App Certification Kit against
-  the exact package on both native architectures. Record package SHA-256,
-  manifest identity, certification output and all unresolved findings. A native
-  x64 test must not be replaced with x64 emulation on ARM64.
+- Run Windows App Certification Kit (WACK) on a supported native x64 Windows
+  host against the exact applicable candidate package. SDK 10.1.26100.9457's
+  signed setup manifest gates the WACK engines/native components to x86 or
+  amd64; on Windows ARM64 the API-list component alone installs. Record this
+  ARM64 host limitation as an unresolved qualification gate, not a pass.
+  Preserve native ARM64 runtime QA and seek supported ARM64 certification
+  evidence, including Store validation. Record package SHA-256, manifest
+  identity, certification output and all unresolved findings. Do not substitute
+  x64 emulation on ARM64 for native x64 testing.
 - Microsoft Store signs MSIX on publication following certification. Do not
   claim certification, trusted signing or universal warning-free installation
   before the approved Store package is actually available and verified.
@@ -61,3 +66,12 @@ NSIS setup EXE. A synthetic stage test only exercises manifest generation and
 validation; it does not certify a package. Do not assume that MSIX uninstall
 retains redirected AppData; verify real upgrade, export/restore and uninstall
 behavior with synthetic data. Add any needed durable-data migration before release.
+
+## Automated unsigned package validation
+
+Native Windows QA runs the staging unit tests, stages the built application with
+an explicitly synthetic identity and manifest version, uses native signed SDK
+MakeAppx with validation enabled, and verifies every staged file after unpacking.
+The synthetic identity/version is not a Partner Center reservation or actual
+release version. This tests package integrity only; no signing, installation,
+artifact publication, or certification is performed by this step.
