@@ -47,3 +47,17 @@ defines outstanding release gates; it is not certification evidence.
 
 References: https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/app-package-requirements
 and https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/app-certification-process
+
+## MSIX staging (developer-only, not customer installation)
+
+The repository provides branded base-resolution Store logo assets and
+`packaging/windows/msix/stage.py`. Pass the actual tested application payload
+(the Farthing Register unpacked Electron directory or the SunRise desktop EXE),
+architecture, exact assigned Partner Center name and publisher subject/display
+name, actual Store version and tested Windows OS version. The stage tool refuses
+existing output, architecture mismatches, and unexpected update feeds. Run
+Microsoft MakeAppx against the resulting staging directory; never package the
+NSIS setup EXE. A synthetic stage test only exercises manifest generation and
+validation; it does not certify a package. Do not assume that MSIX uninstall
+retains redirected AppData; verify real upgrade, export/restore and uninstall
+behavior with synthetic data. Add any needed durable-data migration before release.
