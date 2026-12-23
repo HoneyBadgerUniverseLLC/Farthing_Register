@@ -1,0 +1,275 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Native Windows installer lifecycle
+on:
+  push:
+    branches: [qa/windows-installer-lifecycle-20261223]
+permissions:
+  contents: read
+jobs:
+  native:
+    name: Windows ${{ matrix.goarch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-11-arm
+            goarch: arm64
+            nodearch: arm64
+            machine: 43620
+          - runner: windows-latest
+            goarch: amd64
+            nodearch: x64
+            machine: 34404
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GOARCH: ${{ matrix.goarch }}
+      GOOS: windows
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: '44381dbb78aa32c7ca20a629a66a16968d38aec3'
+      - name: Assert frozen candidate source
+        run: |
+          if ((git rev-parse HEAD) -ne '44381dbb78aa32c7ca20a629a66a16968d38aec3') { throw 'Wrong frozen candidate' }
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.5'
+          architecture: ${{ matrix.nodearch }}
+          cache: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          architecture: ${{ matrix.nodearch }}
+      - name: Verify native runner and toolchains
+        env:
+          EXPECTED_NODE: ${{ matrix.nodearch }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $osArch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
+          if ($osArch -ne $env:EXPECTED_NODE) { throw "Wrong native operating system: $osArch" }
+          $hostArch = go env GOHOSTARCH
+          if ($hostArch -ne $env:GOARCH) { throw "Wrong Go host architecture: $hostArch" }
+          $nodeArch = node -p 'process.arch'
+          if ($nodeArch -ne $env:EXPECTED_NODE) { throw "Wrong Node architecture: $nodeArch" }
+          go version
+          node --version
+      - name: Verify and install pinned native LLVM-MinGW
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:GOARCH -eq 'arm64') {
+            $arch = 'aarch64'
+            $hash = '229e7ee3a76c1a8a1814691508bbd1671976262f7b63b9c260aeac3bad047bc6'
+          } else {
+            $arch = 'x86_64'
+            $hash = '3a8a99a53ba23f48e8f9c41214e3170a97aeb1b0b7d9dd2eb4e2c514669a2797'
+          }
+          $name = "llvm-mingw-20261215-ucrt-$arch"
+          $archive = Join-Path $env:RUNNER_TEMP "$name.zip"
+          Invoke-WebRequest "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/$name.zip" -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $hash) { throw 'Compiler archive hash mismatch' }
+          Expand-Archive -LiteralPath $archive -DestinationPath $env:RUNNER_TEMP
+          $bin = Join-Path $env:RUNNER_TEMP "$name/bin"
+          $cc = Join-Path $bin "$arch-w64-mingw32-clang.exe"
+          if (!(Test-Path -LiteralPath $cc -PathType Leaf)) { throw 'Compiler missing' }
+          & $cc --version
+          "CC=$cc" >> $env:GITHUB_ENV
+          'CGO_ENABLED=1' >> $env:GITHUB_ENV
+          $bin >> $env:GITHUB_PATH
+      - name: Backend tests and native build
+        env:
+          PE_MACHINE: ${{ matrix.machine }}
+          BUILD_PIPELINE: '1'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          go vet ./...
+          go test -count=1 -v ./...
+          go run ./cmd/openapi --check
+          go build -trimpath -tags timetzdata -ldflags "-linkmode external -extldflags '-static'" -o farthing-register.exe .
+          .\scripts\assert-pe-machine.ps1 -Path farthing-register.exe -Machine $env:PE_MACHINE
+          $version = & .\farthing-register.exe --version
+          if (($version -join ' ') -notmatch 'Farthing Register') { throw 'Incorrect backend product identity' }
+          Write-Host $version
+      - name: Frontend tests and build
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm ci --no-audit --no-fund
+          npm run lint
+          npm run test -- --runInBand
+          node --test electron/updatePolicy.test.js electron/userDataLayout.test.js
+          npm run build
+      - name: Build unsigned Windows installer and verify its payload
+        working-directory: electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          PE_MACHINE: ${{ matrix.machine }}
+          ELECTRON_ARCH: ${{ matrix.nodearch }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm ci --no-audit --no-fund
+          npm exec -- electron-builder --win nsis "--$env:ELECTRON_ARCH" --publish never
+          $app = @(Get-ChildItem dist -Recurse -File -Filter 'Farthing Register.exe')
+          if ($app.Count -ne 1) { throw 'Expected exactly one unpacked Farthing Register application' }
+          $backend = Join-Path $app[0].DirectoryName 'resources/backend/farthing-register.exe'
+          ..\scripts\assert-pe-machine.ps1 -Path $app[0].FullName -Machine $env:PE_MACHINE
+          ..\scripts\assert-pe-machine.ps1 -Path $backend -Machine $env:PE_MACHINE
+          if ((Get-FileHash $backend).Hash -ne (Get-FileHash ..\farthing-register.exe).Hash) { throw 'Packaged backend differs from tested binary' }
+          $installers = @(Get-ChildItem dist -File -Filter "farthing-register-*-$env:ELECTRON_ARCH.exe")
+          if ($installers.Count -ne 1) { throw 'Expected one architecture-specific NSIS installer' }
+          foreach ($file in @($app[0], $installers[0])) {
+            if ($file.VersionInfo.ProductName -cne 'Farthing Register') { throw "Wrong product metadata: $($file.Name)" }
+            if ($file.VersionInfo.CompanyName -cne 'Honey Badger Universe LLC') { throw "Wrong publisher metadata: $($file.Name)" }
+          }
+          Get-FileHash $installers[0].FullName
+          if (Test-Path dist/latest.yml) { throw 'Unexpected update manifest' }
+          if (@(Get-ChildItem dist -Filter app-update.yml -Recurse -File).Count -ne 0) { throw 'Unexpected embedded update feed' }
+      - name: Validate unsigned MSIX payload (synthetic identity)
+        env:
+          STORE_ARCH: ${{ matrix.nodearch }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          python --version
+          python -B -m unittest discover -s packaging/windows/msix -p test_stage.py -v
+          $sdkRoot = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Windows Kits\10\bin'
+          $sdkDirs = Get-ChildItem -LiteralPath $sdkRoot -Directory | Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' } | Sort-Object { [version]$_.Name } -Descending
+          $makeappx = $sdkDirs | ForEach-Object { Join-Path $_.FullName "$env:STORE_ARCH\makeappx.exe" } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+          if (!$makeappx) { throw "Native MakeAppx unavailable: $env:STORE_ARCH" }
+          if ((Get-AuthenticodeSignature -LiteralPath $makeappx).Status -ne 'Valid') { throw 'MakeAppx signature is invalid' }
+          Write-Host "Using SDK: $makeappx"
+          $apps = @(Get-ChildItem 'electron/dist' -Recurse -File -Filter 'Farthing Register.exe')
+          if ($apps.Count -ne 1) { throw 'Expected one unpacked Farthing Register application' }
+          $payload = $apps[0].DirectoryName
+          $stage = Join-Path $env:RUNNER_TEMP 'qa-msix-stage'
+          $package = Join-Path $env:RUNNER_TEMP 'qa-unsigned.msix'
+          $unpacked = Join-Path $env:RUNNER_TEMP 'qa-msix-unpacked'
+          # These are synthetic manifest values, not actual Partner Center identity/version.
+          python -B packaging/windows/msix/stage.py --payload $payload --output $stage --arch $env:STORE_ARCH --identity-name 'HBU.QA.FarthingRegister' --publisher 'CN=HBU QA Test Only' --publisher-display-name 'HBU QA Test Only' --version 1.0.0.0 --max-version-tested 10.0.26100.0
+          & $makeappx pack /d $stage /p $package
+          Get-FileHash -LiteralPath $package -Algorithm SHA256
+          & $makeappx unpack /p $package /d $unpacked
+          foreach ($file in (Get-ChildItem -LiteralPath $stage -Recurse -File)) {
+            $relative = [IO.Path]::GetRelativePath($stage, $file.FullName)
+            $copy = Join-Path $unpacked $relative
+            if (!(Test-Path -LiteralPath $copy -PathType Leaf)) { throw "Missing round-trip payload: $relative" }
+            if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $copy).Hash) { throw "Round-trip payload mismatch: $relative" }
+          }
+          Write-Host "Unsigned synthetic-identity MSIX round trip passed; no install/sign/publish."
+
+      - name: Actual native NSIS installer lifecycle
+        env:
+          PE_MACHINE: ${{ matrix.machine }}
+          QA_NODE_ARCH: ${{ matrix.nodearch }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $product = 'Farthing Register'
+          $processNames = @('Farthing Register','farthing-register')
+          $installerFiles = @(Get-ChildItem electron/dist -File -Filter "farthing-register-*-$env:QA_NODE_ARCH.exe")
+          if ($installerFiles.Count -ne 1) { throw 'Expected one installer' }
+          $installer = $installerFiles[0].FullName
+          $packaged = @(Get-ChildItem electron/dist -Recurse -File -Filter 'Farthing Register.exe')
+          if ($packaged.Count -ne 1) { throw 'Expected one packaged app' }
+          $expectedApp = $packaged[0].FullName
+          $dest = Join-Path $env:RUNNER_TEMP 'qa-nsis-lifecycle'
+          $appPath = Join-Path $dest 'Farthing Register.exe'
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $reg = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*')
+          function Entries { @(Get-ItemProperty $reg -ErrorAction SilentlyContinue | Where-Object DisplayName -eq $product) }
+          function Run-Setup($file,$arguments) {
+            $p = Start-Process -FilePath $file -ArgumentList $arguments -PassThru
+            if (!$p.WaitForExit(240000)) { throw 'Installer timed out' }
+            if ($p.ExitCode -ne 0) { throw "Installer exit $($p.ExitCode)" }
+          }
+          function Owned-Processes {
+            @(Get-Process -Name $processNames -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith("$dest\",[StringComparison]::OrdinalIgnoreCase) })
+          }
+          if (@(Entries).Count -or @(Get-Process -Name $processNames -ErrorAction SilentlyContinue).Count) { throw 'Runner is not clean' }
+          $dest = Join-Path $env:RUNNER_TEMP 'qa-nsis-lifecycle'
+          if (Test-Path $dest) { throw 'QA install directory already exists' }
+          if ($dest -match '\s') { throw 'Unexpected whitespace in silent-install destination' }
+          $installerHash = (Get-FileHash -LiteralPath $installer).Hash
+          Write-Host "INSTALLER SHA256 $installerHash"
+          $uninstall = $null
+          $failure = $null
+          try {
+            Run-Setup $installer @('/S',"/D=$dest")
+            if (!(Test-Path -LiteralPath $appPath)) { throw 'Installed executable missing' }
+            & .\scripts\assert-pe-machine.ps1 -Path $appPath -Machine $env:PE_MACHINE
+            if ((Get-FileHash -LiteralPath $appPath).Hash -ne (Get-FileHash -LiteralPath $expectedApp).Hash) { throw 'Installed application differs from packaged payload' }
+            $entries = @(Entries)
+            if ($entries.Count -ne 1) { throw 'Expected exactly one uninstall registration' }
+            $uninstall = $entries[0].UninstallString.Trim('"')
+            if (!$uninstall.StartsWith("$dest\",[StringComparison]::OrdinalIgnoreCase) -or !(Test-Path -LiteralPath $uninstall -PathType Leaf)) { $uninstall = $null; throw 'Uninstaller path is not inside QA destination' }
+            Write-Host 'INSTALL PAYLOAD, ARCHITECTURE AND REGISTRATION PASS'
+            $backend = Join-Path $dest 'resources/backend/farthing-register.exe'
+            & .\scripts\assert-pe-machine.ps1 -Path $backend -Machine $env:PE_MACHINE
+            if ((Get-FileHash -LiteralPath $backend).Hash -ne (Get-FileHash farthing-register.exe).Hash) { throw 'Installed backend differs from tested binary' }
+            Start-Process -FilePath $appPath -WorkingDirectory $dest | Out-Null
+            $window = $null; $bp = $null
+            for ($i = 0; $i -lt 60; $i++) {
+              Start-Sleep -Seconds 1
+              $window = @(Owned-Processes | Where-Object { $_.Path -eq $appPath -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1)
+              $bp = @(Owned-Processes | Where-Object Path -eq $backend)
+              if ($window.Count -eq 1 -and $bp.Count -eq 1) { break }
+            }
+            if ($bp.Count -ne 1) { throw 'Installed backend process not observed' }
+            $ports = @(Get-NetTCPConnection -OwningProcess $bp[0].Id -State Listen)
+            if ($ports.Count -ne 1 -or $ports[0].LocalAddress -ne '127.0.0.1') { throw 'Expected exclusively loopback backend listener' }
+            $health = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$($ports[0].LocalPort)/healthz.json" -TimeoutSec 15
+            if ($health.StatusCode -ne 200) { throw 'Installed backend health check failed' }
+            Write-Host 'INSTALLED BACKEND HEALTH AND LOOPBACK PASS'
+            if ($window.Count -ne 1) { throw 'Interactive GUI window not observed on runner; GUI gate not passed' }
+            $p = $window[0]
+            Write-Host "GUI WINDOW $($p.MainWindowTitle)"
+            $shell = New-Object -ComObject WScript.Shell
+            if (!$shell.AppActivate($p.Id)) { throw 'Cannot activate exact QA window' }
+            $shell.SendKeys('^q')
+            if (!$p.WaitForExit(10000)) {
+              Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+              $root = [System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
+              $file = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'File')))
+              if (!$file) { throw 'File menu inaccessible; GUI normal-close gate not passed' }
+              try { $file.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand() } catch { $file.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
+              Start-Sleep -Milliseconds 500
+              $quit = $null
+              foreach ($name in @('Quit','Exit')) { $quit = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if ($quit) { break } }
+              if (!$quit) { throw 'Quit menu inaccessible' }
+              $quit.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+              if (!$p.WaitForExit(30000)) { throw 'Normal quit not verified' }
+            }
+            for ($i=0; $i -lt 15 -and @(Owned-Processes).Count; $i++) { Start-Sleep -Seconds 1 }
+            if (@(Owned-Processes).Count) { throw 'App/backend subprocesses remain after normal quit' }
+            Write-Host 'GUI LAUNCH AND NORMAL QUIT PASS'
+          } catch {
+            $failure = $_
+            Write-Host "LIFECYCLE CHECK FAILED: $($_.Exception.Message)"
+          } finally {
+            # Only disposable runner processes from this exact isolated installation.
+            $owned = @(Owned-Processes)
+            if ($owned.Count) {
+              Write-Host 'Cleaning up QA processes; this does not count as normal quit.'
+              $owned | Stop-Process -Force -ErrorAction SilentlyContinue
+              Start-Sleep -Seconds 2
+            }
+            if ($uninstall) {
+              Run-Setup $uninstall @('/S')
+              for ($i=0; $i -lt 15 -and (Test-Path $appPath); $i++) { Start-Sleep -Seconds 1 }
+              if ((Test-Path $appPath) -or @(Entries).Count) { throw 'Uninstall left payload or registration' }
+              Write-Host 'UNINSTALL PASS'
+            }
+          }
+          if ($failure) { throw $failure }
+          if (!$uninstall) { throw 'Uninstall not verified' }
+          if ((Get-FileHash -LiteralPath $installer).Hash -ne $installerHash) { throw 'Installer bytes changed' }
+          Write-Host 'NATIVE NSIS INSTALL LAUNCH CLOSE UNINSTALL PASS'
