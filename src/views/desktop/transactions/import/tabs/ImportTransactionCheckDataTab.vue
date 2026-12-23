@@ -3,6 +3,24 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
 <template>
+    <v-alert v-if="parseDiagnostics && (parseDiagnostics.skippedCount > 0 || (parseDiagnostics.decodingProblemCount ?? 0) > 0)"
+             density="compact" variant="tonal" color="info" class="mb-2">
+        <div v-if="parseDiagnostics.skippedCount > 0">
+            {{ tt('moneySkippedSummary', { count: getDisplayCount(parseDiagnostics.skippedCount) }) }}<span v-if="parseDiagnostics.skippedReasons && parseDiagnostics.skippedReasons.length > 0">: {{ parseDiagnostics.skippedReasons.join(', ') }}</span>
+        </div>
+        <div v-if="(parseDiagnostics.decodingProblemCount ?? 0) > 0">
+            {{ tt('moneyDecodingProblems', { count: getDisplayCount(parseDiagnostics.decodingProblemCount ?? 0) }) }}<span v-if="parseDiagnostics.decodingProblemSummary">: {{ parseDiagnostics.decodingProblemSummary }}</span>
+        </div>
+    </v-alert>
+    <v-alert v-if="duplicateSummary && (duplicateSummary.rowsWithMatches > 0 || duplicateSummary.unavailable)"
+             density="compact" variant="tonal" color="warning" class="mb-2">
+        <div v-if="duplicateSummary.unavailable">{{ tt('duplicateCheckUnavailable') }}</div>
+        <div v-if="duplicateSummary.rowsWithMatches > 0">
+            {{ tt('duplicateReviewSummary', { count: getDisplayCount(duplicateSummary.rowsWithMatches), existing: getDisplayCount(duplicateSummary.rowsWithExistingMatch), batch: getDisplayCount(duplicateSummary.rowsWithBatchMatch) }) }}
+        </div>
+        <div v-if="duplicateSummary.truncated">{{ tt('duplicateReviewTruncated') }}</div>
+        <div>{{ tt('duplicateReviewDisclaimer') }}</div>
+    </v-alert>
     <v-data-table
         fixed-header
         fixed-footer
@@ -81,6 +99,21 @@
                     @click="editTransaction(item)">
             </v-icon>
             <v-tooltip activator="parent" v-if="!disabled">{{ tt('Edit') }}</v-tooltip>
+        </template>
+        <template #item.duplicate="{ item }">
+            <div v-if="hasDuplicateMatches(item)" class="d-inline-flex align-center">
+                <v-chip size="x-small" variant="flat" :color="getDuplicateChipColor(item)">{{ getDuplicateChipText(item) }}</v-chip>
+                <v-tooltip activator="parent" max-width="420">
+                    <div class="text-start">
+                        <div :key="matchIndex" v-for="(match, matchIndex) in item.duplicateReview?.matches ?? []" class="mb-1">
+                            <strong>{{ getDuplicateMatchTitle(match) }}</strong><br/>
+                            <span>{{ match.reasons.join('; ') }}</span>
+                        </div>
+                        <div v-if="item.duplicateReview?.truncated">{{ tt('duplicateReviewRowTruncated') }}</div>
+                    </div>
+                </v-tooltip>
+            </div>
+            <span v-else class="text-medium-emphasis">-</span>
         </template>
         <template #item.time="{ item }">
             <span>{{ getDisplayDateTime(item) }}</span>
@@ -437,7 +470,7 @@ import { ImportTransactionColumnType } from '@/core/import_transaction.ts';
 import { Account, type CategorizedAccountWithDisplayBalance } from '@/models/account.ts';
 import { TransactionCategory, type TransactionCategoryCreateRequest, type TransactionCategoryCreateWithSubCategories } from '@/models/transaction_category.ts';
 import { TransactionTag } from '@/models/transaction_tag.ts';
-import { ImportTransaction } from '@/models/imported_transaction.ts';
+import { ImportTransaction, type ImportDuplicateMatch, type ImportDuplicateSummary, type ImportPreviewDiagnostics } from '@/models/imported_transaction.ts';
 
 import { AUTOMATICALLY_CREATED_CATEGORY_ICON_ID } from '@/consts/icon.ts';
 import { DEFAULT_CATEGORY_COLOR } from '@/consts/color.ts';
@@ -502,6 +535,7 @@ interface ImportTransactionCheckDataFilter {
     account: string | null | undefined; // null for 'All Account', undefined for 'Invalid Account'
     tag: string | null | undefined; // null for 'All Tag', undefined for 'Invalid Tag'
     description: string | null; // null for 'All Description'
+    duplicate: string | null; // null for 'All Duplicates', 'match', 'exact' or 'none'
 }
 
 interface ImportTransactionCheckDataMenuGroup {
@@ -521,6 +555,8 @@ interface ImportTransactionCheckDataMenu {
 
 const props = defineProps<{
     importTransactions?: ImportTransaction[]
+    duplicateSummary?: ImportDuplicateSummary
+    parseDiagnostics?: ImportPreviewDiagnostics
     disabled?: boolean;
 }>();
 
@@ -557,7 +593,8 @@ const filters = ref<ImportTransactionCheckDataFilter>({
     amount: null,
     account: null,
     tag: null,
-    description: null
+    description: null,
+    duplicate: null
 });
 
 const currentPage = ref<number>(1);
@@ -609,7 +646,8 @@ const filterMenus = computed<ImportTransactionCheckDataMenuGroup[]>(() => [
                     && filters.value.amount === null
                     && filters.value.account === null
                     && filters.value.tag === null
-                    && filters.value.description === null,
+                    && filters.value.description === null
+                    && filters.value.duplicate === null,
                 onClick: () => {
                     filters.value.minDatetime = null;
                     filters.value.maxDatetime = null;
@@ -619,7 +657,33 @@ const filterMenus = computed<ImportTransactionCheckDataMenuGroup[]>(() => [
                     filters.value.account = null;
                     filters.value.tag = null;
                     filters.value.description = null;
+                    filters.value.duplicate = null;
                 }
+            }
+        ]
+    },
+    {
+        title: tt('Duplicate Check'),
+        items: [
+            {
+                title: tt('All'),
+                appendIcon: filters.value.duplicate === null ? mdiCheck : undefined,
+                onClick: () => filters.value.duplicate = null
+            },
+            {
+                title: tt('Possible Duplicates'),
+                appendIcon: filters.value.duplicate === 'match' ? mdiCheck : undefined,
+                onClick: () => filters.value.duplicate = 'match'
+            },
+            {
+                title: tt('Exact Matches'),
+                appendIcon: filters.value.duplicate === 'exact' ? mdiCheck : undefined,
+                onClick: () => filters.value.duplicate = 'exact'
+            },
+            {
+                title: tt('No Duplicates'),
+                appendIcon: filters.value.duplicate === 'none' ? mdiCheck : undefined,
+                onClick: () => filters.value.duplicate = 'none'
             }
         ]
     },
@@ -924,6 +988,19 @@ const toolMenus = computed<ImportTransactionCheckDataMenu[]>(() => [
         onClick: () => showBatchCreateInvalidItemDialog('tag', allInvalidTransactionTagNames.value)
     },
     {
+        prependIcon: mdiSelectAll,
+        title: tt('Select Rows Flagged as Possible Duplicates'),
+        disabled: isEditing.value || duplicateTransactionCount.value < 1,
+        divider: true,
+        onClick: selectDuplicateTransactions
+    },
+    {
+        prependIcon: mdiSelect,
+        title: tt('Deselect Rows Flagged as Possible Duplicates'),
+        disabled: isEditing.value || duplicateTransactionCount.value < 1,
+        onClick: deselectDuplicateTransactions
+    },
+    {
         prependIcon: mdiPencilBoxMultipleOutline,
         title: tt('Batch Convert Expense Transaction to Income Transaction'),
         disabled: isEditing.value || selectedExpenseTransactionCount.value < 1,
@@ -1006,6 +1083,7 @@ const importTransactionHeaders = computed<object[]>(() => {
     return [
         { key: 'data-table-select', fixed: true },
         { value: 'valid', sortable: true, nowrap: true, width: 35, fixed: true },
+        { value: 'duplicate', title: tt('Duplicate Check'), sortable: false, nowrap: true },
         { value: 'time', title: tt('Transaction Time'), sortable: true, nowrap: true },
         { value: 'type', title: tt('Type'), sortable: true, nowrap: true },
         { value: 'actualCategoryName', title: tt('Category'), sortable: true, nowrap: true },
@@ -1212,6 +1290,78 @@ const allInvalidIncomeCategoryNames = computed<NameValue[]>(() => getCurrentInva
 const allInvalidTransferCategoryNames = computed<NameValue[]>(() => getCurrentInvalidCategoryNames(TransactionType.Transfer));
 const allInvalidAccountNames = computed<NameValue[]>(() => getCurrentInvalidAccountNames());
 const allInvalidTransactionTagNames = computed<NameValue[]>(() => getCurrentInvalidTagNames());
+
+const duplicateTransactionCount = computed<number>(() => {
+    let count = 0;
+
+    for (const transaction of props.importTransactions ?? []) {
+        if (hasDuplicateMatches(transaction)) {
+            count++;
+        }
+    }
+
+    return count;
+});
+
+function hasDuplicateMatches(transaction: ImportTransaction): boolean {
+    return !!(transaction.duplicateReview && transaction.duplicateReview.matches && transaction.duplicateReview.matches.length > 0);
+}
+
+function hasExactDuplicateMatch(transaction: ImportTransaction): boolean {
+    return !!transaction.duplicateReview?.matches?.some(match => match.confidence === 'exact');
+}
+
+function getDuplicateChipColor(transaction: ImportTransaction): string {
+    return hasExactDuplicateMatch(transaction) ? 'error' : 'warning';
+}
+
+function getDuplicateChipText(transaction: ImportTransaction): string {
+    return hasExactDuplicateMatch(transaction) ? tt('Exact Match') : tt('Possible Duplicate');
+}
+
+function getDuplicateMatchTitle(match: ImportDuplicateMatch): string {
+    const source = match.source === 'existing' ? tt('Existing Transaction') : tt('Another Row in This File');
+    const confidence = match.confidence === 'exact' ? tt('Exact Match') : tt('Possible Duplicate');
+    return `${source} (${confidence})`;
+}
+
+function selectDuplicateTransactions(): void {
+    if (!props.importTransactions || props.importTransactions.length < 1) {
+        return;
+    }
+
+    let updated = 0;
+
+    for (const transaction of props.importTransactions) {
+        if (isTransactionDisplayed(transaction) && hasDuplicateMatches(transaction) && !transaction.selected) {
+            transaction.selected = true;
+            updated++;
+        }
+    }
+
+    if (updated > 0) {
+        snackbar.value?.showMessage('duplicateRowsSelected', { count: getDisplayCount(updated) });
+    }
+}
+
+function deselectDuplicateTransactions(): void {
+    if (!props.importTransactions || props.importTransactions.length < 1) {
+        return;
+    }
+
+    let updated = 0;
+
+    for (const transaction of props.importTransactions) {
+        if (isTransactionDisplayed(transaction) && hasDuplicateMatches(transaction) && transaction.selected) {
+            transaction.selected = false;
+            updated++;
+        }
+    }
+
+    if (updated > 0) {
+        snackbar.value?.showMessage('duplicateRowsDeselected', { count: getDisplayCount(updated) });
+    }
+}
 const allOriginalTransactionTagNames = computed<NameValue[]>(() => getAllOriginalTagNames());
 
 const displayFilterCustomDateRange = computed<string>(() => {
@@ -1341,6 +1491,18 @@ function isTransactionDisplayed(transaction: ImportTransaction): boolean {
         if (filters.value.description === '' && transaction.comment !== '') {
             return false;
         } else if (filters.value.description !== '' && transaction.comment.indexOf(filters.value.description) < 0) {
+            return false;
+        }
+    }
+
+    if (isString(filters.value.duplicate)) {
+        const hasMatch = hasDuplicateMatches(transaction);
+
+        if (filters.value.duplicate === 'match' && !hasMatch) {
+            return false;
+        } else if (filters.value.duplicate === 'exact' && !hasExactDuplicateMatch(transaction)) {
+            return false;
+        } else if (filters.value.duplicate === 'none' && hasMatch) {
             return false;
         }
     }
@@ -2704,6 +2866,7 @@ function reset(): void {
     filters.value.account = null;
     filters.value.tag = null;
     filters.value.description = null;
+    filters.value.duplicate = null;
     currentPage.value = 1;
     countPerPage.value = 10;
 }

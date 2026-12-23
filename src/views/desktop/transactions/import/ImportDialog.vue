@@ -240,6 +240,8 @@
                         <import-transaction-check-data-tab
                             ref="importTransactionCheckDataTab"
                             :import-transactions="importTransactions"
+                            :duplicate-summary="duplicateSummary"
+                            :parse-diagnostics="importPreviewDiagnostics"
                             :disabled="loading || submitting"
                         />
                     </v-window-item>
@@ -315,7 +317,7 @@ import {
 } from '@/core/file.ts';
 import { UTF_8 } from '@/consts/file.ts';
 
-import { ImportTransaction } from '@/models/imported_transaction.ts';
+import { ImportTransaction, type ImportDuplicateSummary, type ImportPreviewDiagnostics } from '@/models/imported_transaction.ts';
 
 import { isDefined, isNumber } from '@/lib/common.ts';
 import { findExtensionByType, isFileExtensionSupported, detectFileEncoding } from '@/lib/file.ts';
@@ -426,6 +428,8 @@ const importData = ref<string>('');
 const importAdditionalOptions = ref<ImportFileTypeSupportedAdditionalOptions>({});
 const parsedFileData = ref<string[][] | undefined>(undefined);
 const importTransactions = ref<ImportTransaction[] | undefined>(undefined);
+const duplicateSummary = ref<ImportDuplicateSummary | undefined>(undefined);
+const importPreviewDiagnostics = ref<ImportPreviewDiagnostics | undefined>(undefined);
 
 const importedCount = ref<number | null>(null);
 const loading = ref<boolean>(true);
@@ -638,6 +642,8 @@ function open(): Promise<void> {
     importTransactionDefineColumnTab.value?.reset();
     importTransactionExecuteCustomScriptTab.value?.reset();
     importTransactions.value = undefined;
+    duplicateSummary.value = undefined;
+    importPreviewDiagnostics.value = undefined;
     importTransactionCheckDataTab.value?.reset();
     showState.value = true;
     clientSessionId.value = generateRandomUUID();
@@ -909,6 +915,8 @@ function parseData(): void {
             }
 
             importTransactions.value = parsedTransactions;
+            duplicateSummary.value = response.duplicateSummary;
+            importPreviewDiagnostics.value = response.diagnostics;
             currentStep.value = 'checkData';
             submitting.value = false;
         }).catch(error => {
@@ -1074,6 +1082,8 @@ watch(fileType, (newValue) => {
     parsedFileData.value = undefined;
     importAdditionalOptions.value = Object.assign({}, supportedAdditionalOptions.value ?? {});
     importTransactions.value = undefined;
+    duplicateSummary.value = undefined;
+    importPreviewDiagnostics.value = undefined;
 });
 
 watch(fileSubType, (newValue) => {

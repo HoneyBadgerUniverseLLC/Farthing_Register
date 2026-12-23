@@ -265,7 +265,16 @@ Import transactions from external financial software and bank exports.
 3. Upload your file.
 4. **For custom formats:** Define column mappings (which column maps to amount, date, category, etc.).
 5. **Review:** Check the parsed transactions. Use batch replace to fix categories or accounts.
-6. Click **Import** to save the transactions.
+6. **Duplicate Check:** Rows that look like an existing ledger transaction or
+   another row in the same file carry a warning chip. Open the tooltip to see the
+   matching row and the reasons (account, signed amount and type, local date,
+   description, transfer destination and amount). The review never deletes,
+   merges or changes ledger entries. Use each row's checkbox to keep or skip it
+   explicitly; the menu can select or deselect all rows flagged by the current
+   filter. A same-day identical amount can be a legitimate separate purchase, so
+   review before skipping. Duplicate detection is a review aid, not a correctness
+   guarantee.
+7. Click **Import** to save the selected transactions.
 
 ### Missing Accounts, Categories and Tags
 
@@ -307,9 +316,13 @@ memory, so there is nothing to extract first. The import reads:
 | Memos | Transaction descriptions |
 
 Investment activity — shares bought, sold or held — has no counterpart in Honey
-Ledger, so those rows are skipped and the count is logged. A file protected with
-a Money password is refused, because its pages are scrambled; remove the
-password in Money and import again.
+Ledger, so those rows are skipped. The import preview shows how many source rows
+were skipped and why (split totals, investment rows, zero or unreadable amounts,
+missing account or date, transfer receiving sides, transfers whose destination
+account is unknown), together with any decoding problems recorded while reading
+the file. These are counts and reasons only, not financial values. A file
+protected with a Money password is refused, because its pages are scrambled;
+remove the password in Money and import again.
 
 Quicken still saves its ledger in a proprietary B-tree file (SQLite with a
 private schema on macOS), which Farthing Register cannot decode. For Quicken, choose
@@ -339,7 +352,12 @@ For non-standard file formats, you can:
   [Configuration](./CONFIGURATION.md)); the whole file is held in memory while it
   is parsed.
 - Use **Batch Replace** to fix account/category assignments before importing.
-- Duplicate detection prevents importing the same transaction twice.
+- **Duplicate Check** flags likely duplicates against existing transactions and
+  other rows in the same file, and reports when the list was capped. It does not
+  prove two transactions are the same, and it never removes rows for you. The
+  separate in-flight submission guard only stops the same import dialog session
+  from being submitted twice at once; re-importing an overlapping file is still
+  possible and each row is your explicit keep/skip choice.
 - The column mapping you set for a custom format is remembered for files with the
   same layout, so importing the same export again skips the mapping step.
   **Forget Saved Mapping** in the import menu drops what was remembered.

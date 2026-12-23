@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/James-HoneyBadger/honey-ledger/pkg/converters/converter"
+	"github.com/James-HoneyBadger/honey-ledger/pkg/converters/msmoney/synthetic"
 	"github.com/James-HoneyBadger/honey-ledger/pkg/core"
 	"github.com/James-HoneyBadger/honey-ledger/pkg/errs"
 	"github.com/James-HoneyBadger/honey-ledger/pkg/models"
@@ -441,4 +442,31 @@ func TestParseImportedDataAcceptsBackupFile(t *testing.T) {
 	assert.NotEmpty(t, expenseCategories)
 	assert.NotEmpty(t, incomeCategories)
 	assert.NotEmpty(t, transferCategories)
+}
+
+func TestParseImportedDataWithDiagnosticsReportsSafeSkippedCounts(t *testing.T) {
+	importer := MicrosoftMoneyTransactionDataFileImporter
+	context := core.NewNullContext()
+
+	user := &models.User{
+		Uid:             1234567890,
+		DefaultCurrency: "USD",
+	}
+
+	imported, _, _, _, _, _, diagnostics, err := importer.ParseImportedDataWithDiagnostics(
+		context, user, synthetic.MoneyFile(), time.UTC, converter.DefaultImporterOptions, nil, nil, nil, nil, nil,
+	)
+	require.NoError(t, err)
+	require.NotNil(t, diagnostics)
+
+	assert.Equal(t, "microsoft_money", diagnostics.SourceFormat)
+	assert.Equal(t, int32(len(imported)), diagnostics.ParsedCount)
+	assert.Equal(t, int32(3), diagnostics.SkippedCount)
+	assert.Equal(t, []string{"1 split total", "1 investment row", "1 receiving side of a transfer"}, diagnostics.SkippedReasons)
+	require.NotNil(t, diagnostics.SkippedBreakdown)
+	assert.Equal(t, int32(1), diagnostics.SkippedBreakdown.SplitTotals)
+	assert.Equal(t, int32(1), diagnostics.SkippedBreakdown.Investments)
+	assert.Equal(t, int32(1), diagnostics.SkippedBreakdown.TransferReceivingSide)
+	assert.Zero(t, diagnostics.SkippedBreakdown.NoAmount)
+	assert.Zero(t, diagnostics.DecodingProblemCount)
 }

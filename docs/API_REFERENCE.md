@@ -599,7 +599,27 @@ Upload and parse a custom-format file for import preview.
 POST /api/v1/transactions/parse_import.json
 ```
 
-Upload and parse a standard-format file for import preview.
+Upload and parse a standard-format file for import preview. The preview is read-only.
+
+Each returned item may contain `duplicateReview`:
+
+- `matches`: bounded list of possible duplicates. Each match has `source`
+  (`existing` ledger row or `batch` row in the same file), `confidence` (`exact`
+  or `probable`), user-facing `reasons`, and the matched row summary
+  (`transactionId` for existing rows, `batchIndex` for in-file rows).
+- `truncated`: true when more candidate matches existed than were listed.
+
+The top-level `duplicateSummary` reports `checked`, `rowsWithMatches`,
+`rowsWithExistingMatch`, `rowsWithBatchMatch`, `exactMatchCount`,
+`probableMatchCount`, `truncated`, `existingScanTruncated`, and `unavailable`
+(if the existing ledger lookup failed; in-file checking still runs).
+
+For importers that support it (Microsoft Money), the top-level `diagnostics`
+reports safe decoder counts only: `parsedCount`, `skippedCount`,
+`skippedReasons`, `skippedBreakdown` by reason, and decoding problem counts.
+Neither duplicate review nor diagnostics mutates the ledger. Duplicate matching
+is a review aid, not a correctness guarantee; the client chooses each row's
+keep/skip state before `import.json`.
 
 ### Import Transactions
 

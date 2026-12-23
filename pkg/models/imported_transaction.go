@@ -57,12 +57,15 @@ type ImportTransactionResponse struct {
 	OriginalTagNames                   []string                        `json:"originalTagNames"`
 	Comment                            string                          `json:"comment"`
 	GeoLocation                        *TransactionGeoLocationResponse `json:"geoLocation,omitempty"`
+	DuplicateReview                    *ImportDuplicateReview          `json:"duplicateReview,omitempty"`
 }
 
 // ImportTransactionResponsePageWrapper represents a response of imported transaction which contains items and count
 type ImportTransactionResponsePageWrapper struct {
-	Items      []*ImportTransactionResponse `json:"items"`
-	TotalCount int64                        `json:"totalCount"`
+	Items            []*ImportTransactionResponse `json:"items"`
+	TotalCount       int64                        `json:"totalCount"`
+	DuplicateSummary *ImportDuplicateSummary      `json:"duplicateSummary,omitempty"`
+	Diagnostics      *ImportPreviewDiagnostics    `json:"diagnostics,omitempty"`
 }
 
 // ToImportTransactionResponse returns the a view-objects according to imported transaction data

@@ -23,6 +23,14 @@ type TransactionDataImporter interface {
 	ParseImportedData(ctx core.Context, user *models.User, data []byte, defaultTimezone *time.Location, additionalOptions TransactionDataImporterOptions, accountMap map[string]*models.Account, expenseCategoryMap map[string]map[string]*models.TransactionCategory, incomeCategoryMap map[string]map[string]*models.TransactionCategory, transferCategoryMap map[string]map[string]*models.TransactionCategory, tagMap map[string]*models.TransactionTag) (models.ImportedTransactionSlice, []*models.Account, []*models.TransactionCategory, []*models.TransactionCategory, []*models.TransactionCategory, []*models.TransactionTag, error)
 }
 
+// TransactionDataImporterWithDiagnostics is optional for importers that can
+// report safe decoder counts (parsed and skipped rows with reasons) to the
+// import preview. Diagnostics never include financial values.
+type TransactionDataImporterWithDiagnostics interface {
+	TransactionDataImporter
+	ParseImportedDataWithDiagnostics(ctx core.Context, user *models.User, data []byte, defaultTimezone *time.Location, additionalOptions TransactionDataImporterOptions, accountMap map[string]*models.Account, expenseCategoryMap map[string]map[string]*models.TransactionCategory, incomeCategoryMap map[string]map[string]*models.TransactionCategory, transferCategoryMap map[string]map[string]*models.TransactionCategory, tagMap map[string]*models.TransactionTag) (models.ImportedTransactionSlice, []*models.Account, []*models.TransactionCategory, []*models.TransactionCategory, []*models.TransactionCategory, []*models.TransactionTag, *models.ImportPreviewDiagnostics, error)
+}
+
 // TransactionDataConverter defines the structure of transaction data converter
 type TransactionDataConverter interface {
 	TransactionDataExporter

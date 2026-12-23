@@ -1439,22 +1439,80 @@ func (a *TransactionsApi) TransactionParseImportFileHandler(c *core.WebContext) 
 
 	tagMap := a.transactionTags.GetVisibleTagNameMapByList(tags)
 
-	parsedTransactions, _, _, _, _, _, err := dataImporter.ParseImportedData(c, user, fileData, clientTimezone, additionalOptions, accountMap, expenseCategoryMap, incomeCategoryMap, transferCategoryMap, tagMap)
+	var parsedTransactions models.ImportedTransactionSlice
+	var previewDiagnostics *models.ImportPreviewDiagnostics
+
+	if diagnosticsImporter, ok := dataImporter.(converter.TransactionDataImporterWithDiagnostics); ok {
+		parsedTransactions, _, _, _, _, _, previewDiagnostics, err = diagnosticsImporter.ParseImportedDataWithDiagnostics(c, user, fileData, clientTimezone, additionalOptions, accountMap, expenseCategoryMap, incomeCategoryMap, transferCategoryMap, tagMap)
+	} else {
+		parsedTransactions, _, _, _, _, _, err = dataImporter.ParseImportedData(c, user, fileData, clientTimezone, additionalOptions, accountMap, expenseCategoryMap, incomeCategoryMap, transferCategoryMap, tagMap)
+	}
 
 	if err != nil {
 		log.Errorf(c, "[transactions.TransactionParseImportFileHandler] failed to parse imported data for user \"uid:%d\", because %s", user.Uid, err.Error())
 		return nil, errs.Or(err, errs.ErrOperationFailed)
 	}
 
-	parsedTransactionRespsList := parsedTransactions.ToImportTransactionResponseList()
+	accountCurrencies := make(map[int64]string, len(accounts))
+
+	for _, account := range accounts {
+		if account != nil {
+			accountCurrencies[account.AccountId] = account.Currency
+		}
+	}
+
+	var duplicateExisting []*models.Transaction
+	existingScanTruncated := false
+	duplicateCheckAvailable := true
+
+	if accountIds := services.ImportDuplicateAccountIds(parsedTransactions); len(accountIds) > 0 {
+		if minUnixTime, maxUnixTime, ok := services.ImportDuplicateQueryRange(parsedTransactions); ok {
+			existing, scanTruncated, err := a.transactions.GetImportDuplicateCandidates(c, user.Uid, accountIds, minUnixTime, maxUnixTime, services.ImportDuplicateCandidateLimit)
+
+			if err != nil {
+				log.Errorf(c, "[transactions.TransactionParseImportFileHandler] failed to load duplicate candidates for user \"uid:%d\", because %s", user.Uid, err.Error())
+				duplicateCheckAvailable = false
+			} else {
+				duplicateExisting = existing
+				existingScanTruncated = scanTruncated
+			}
+		}
+	}
+
+	duplicateOptions := services.DefaultImportDuplicateOptions()
+	duplicateOptions.ExistingScanTruncated = existingScanTruncated
+	duplicateReviews, duplicateSummary := services.ReviewImportDuplicates(parsedTransactions, duplicateExisting, accountCurrencies, duplicateOptions)
+
+	if !duplicateCheckAvailable {
+		duplicateSummary.Unavailable = true
+		duplicateSummary.Notice = "Existing transactions could not be checked for possible duplicates. The file itself was still checked."
+	}
+
+	parsedTransactionRespsList := make([]*models.ImportTransactionResponse, 0, len(parsedTransactions))
+
+	for index, parsedTransaction := range parsedTransactions {
+		parsedTransactionResp := parsedTransaction.ToImportTransactionResponse()
+
+		if parsedTransactionResp == nil {
+			continue
+		}
+
+		if index < len(duplicateReviews) {
+			parsedTransactionResp.DuplicateReview = duplicateReviews[index]
+		}
+
+		parsedTransactionRespsList = append(parsedTransactionRespsList, parsedTransactionResp)
+	}
 
 	if len(parsedTransactionRespsList) < 1 {
 		return nil, errs.ErrNoDataToImport
 	}
 
 	parsedTransactionResps := &models.ImportTransactionResponsePageWrapper{
-		Items:      parsedTransactionRespsList,
-		TotalCount: int64(len(parsedTransactionRespsList)),
+		Items:            parsedTransactionRespsList,
+		TotalCount:       int64(len(parsedTransactionRespsList)),
+		DuplicateSummary: duplicateSummary,
+		Diagnostics:      previewDiagnostics,
 	}
 
 	return parsedTransactionResps, nil

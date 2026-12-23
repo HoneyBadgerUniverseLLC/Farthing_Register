@@ -24,6 +24,7 @@ export class ImportTransaction implements ImportTransactionResponse {
     public originalTagNames: string[];
     public comment: string;
     public geoLocation?: TransactionGeoLocationResponse;
+    public duplicateReview?: ImportDuplicateReview;
 
     public actualCategoryName: string;
     public actualSourceAccountName: string;
@@ -50,6 +51,7 @@ export class ImportTransaction implements ImportTransactionResponse {
         this.originalTagNames = response.originalTagNames || [];
         this.comment = response.comment;
         this.geoLocation = response.geoLocation;
+        this.duplicateReview = response.duplicateReview;
 
         this.actualCategoryName = response.originalCategoryName;
         this.actualSourceAccountName = response.originalSourceAccountName;
@@ -143,6 +145,61 @@ export interface ImportTransactionRequestItem {
     readonly comment?: string;
 }
 
+export interface ImportDuplicateMatch {
+    readonly source: string;
+    readonly confidence: string;
+    readonly reasons: string[];
+    readonly transactionId?: string;
+    readonly time?: number;
+    readonly utcOffset?: number;
+    readonly type?: number;
+    readonly accountId?: string;
+    readonly destinationAccountId?: string;
+    readonly sourceAmount?: number;
+    readonly destinationAmount?: number;
+    readonly comment?: string;
+    readonly batchIndex?: number;
+}
+
+export interface ImportDuplicateReview {
+    readonly matches: ImportDuplicateMatch[];
+    readonly truncated: boolean;
+}
+
+export interface ImportDuplicateSummary {
+    readonly checked: number;
+    readonly rowsWithMatches: number;
+    readonly rowsWithExistingMatch: number;
+    readonly rowsWithBatchMatch: number;
+    readonly exactMatchCount: number;
+    readonly probableMatchCount: number;
+    readonly truncated: boolean;
+    readonly existingScanTruncated: boolean;
+    readonly unavailable?: boolean;
+    readonly notice?: string;
+}
+
+export interface ImportSkippedBreakdown {
+    readonly splitTotals: number;
+    readonly investments: number;
+    readonly noAmount: number;
+    readonly noSourceHandle: number;
+    readonly unreadableAmount: number;
+    readonly noAccountOrDate: number;
+    readonly transferReceivingSide: number;
+    readonly transferWithoutAccount: number;
+}
+
+export interface ImportPreviewDiagnostics {
+    readonly sourceFormat?: string;
+    readonly parsedCount: number;
+    readonly skippedCount: number;
+    readonly skippedReasons?: string[];
+    readonly skippedBreakdown?: ImportSkippedBreakdown;
+    readonly decodingProblemCount?: number;
+    readonly decodingProblemSummary?: string;
+}
+
 export interface ImportTransactionResponse {
     readonly type: number;
     readonly categoryId: string;
@@ -161,9 +218,12 @@ export interface ImportTransactionResponse {
     readonly originalTagNames: string[];
     readonly comment: string;
     readonly geoLocation?: TransactionGeoLocationResponse;
+    readonly duplicateReview?: ImportDuplicateReview;
 }
 
 export interface ImportTransactionResponsePageWrapper {
     readonly items: ImportTransactionResponse[];
     readonly totalCount: number;
+    readonly duplicateSummary?: ImportDuplicateSummary;
+    readonly diagnostics?: ImportPreviewDiagnostics;
 }

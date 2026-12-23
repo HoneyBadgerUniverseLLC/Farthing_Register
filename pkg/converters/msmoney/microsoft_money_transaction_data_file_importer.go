@@ -23,6 +23,13 @@ var MicrosoftMoneyTransactionDataFileImporter = &microsoftMoneyTransactionDataFi
 // ParseImportedData returns the imported data by parsing the Microsoft Money
 // transaction data
 func (c *microsoftMoneyTransactionDataFileImporter) ParseImportedData(ctx core.Context, user *models.User, data []byte, defaultTimezone *time.Location, additionalOptions converter.TransactionDataImporterOptions, accountMap map[string]*models.Account, expenseCategoryMap map[string]map[string]*models.TransactionCategory, incomeCategoryMap map[string]map[string]*models.TransactionCategory, transferCategoryMap map[string]map[string]*models.TransactionCategory, tagMap map[string]*models.TransactionTag) (models.ImportedTransactionSlice, []*models.Account, []*models.TransactionCategory, []*models.TransactionCategory, []*models.TransactionCategory, []*models.TransactionTag, error) {
+	imported, accounts, expenseCategories, incomeCategories, transferCategories, tags, _, err := c.ParseImportedDataWithDiagnostics(ctx, user, data, defaultTimezone, additionalOptions, accountMap, expenseCategoryMap, incomeCategoryMap, transferCategoryMap, tagMap)
+	return imported, accounts, expenseCategories, incomeCategories, transferCategories, tags, err
+}
+
+// ParseImportedDataWithDiagnostics returns the imported data and the safe
+// decoder counts (parsed/skipped rows and reasons) for the import preview.
+func (c *microsoftMoneyTransactionDataFileImporter) ParseImportedDataWithDiagnostics(ctx core.Context, user *models.User, data []byte, defaultTimezone *time.Location, additionalOptions converter.TransactionDataImporterOptions, accountMap map[string]*models.Account, expenseCategoryMap map[string]map[string]*models.TransactionCategory, incomeCategoryMap map[string]map[string]*models.TransactionCategory, transferCategoryMap map[string]map[string]*models.TransactionCategory, tagMap map[string]*models.TransactionTag) (models.ImportedTransactionSlice, []*models.Account, []*models.TransactionCategory, []*models.TransactionCategory, []*models.TransactionCategory, []*models.TransactionTag, *models.ImportPreviewDiagnostics, error) {
 	// A backup (.mbf) is a cabinet wrapping the database, so the extraction
 	// unwraps it and treats the database inside exactly like a selected .mny
 	// file.
@@ -30,7 +37,25 @@ func (c *microsoftMoneyTransactionDataFileImporter) ParseImportedData(ctx core.C
 
 	if err != nil {
 		log.Errorf(ctx, "[microsoft_money_transaction_data_file_importer.ParseImportedData] cannot extract the Microsoft Money data of the file of user \"uid:%d\", because %s", user.Uid, err.Error())
-		return nil, nil, nil, nil, nil, nil, mappedExtractionError(err)
+		return nil, nil, nil, nil, nil, nil, nil, mappedExtractionError(err)
+	}
+
+	diagnostics := &models.ImportPreviewDiagnostics{
+		SourceFormat:           "microsoft_money",
+		SkippedCount:           int32(moneyData.Skipped.Total()),
+		SkippedReasons:         moneyData.Skipped.Reasons(),
+		DecodingProblemCount:   int32(moneyData.Diagnostics.CorruptRows + moneyData.Diagnostics.RowAliases + moneyData.Diagnostics.UnresolvedRows + moneyData.Diagnostics.CorruptDefinitions + moneyData.Diagnostics.UnknownCatalogEntries),
+		DecodingProblemSummary: moneyData.Diagnostics.Summary(),
+		SkippedBreakdown: &models.ImportSkippedBreakdown{
+			SplitTotals:            int32(moneyData.Skipped.SplitTotals),
+			Investments:            int32(moneyData.Skipped.Investments),
+			NoAmount:               int32(moneyData.Skipped.NoAmount),
+			NoSourceHandle:         int32(moneyData.Skipped.NoSourceHandle),
+			UnreadableAmount:       int32(moneyData.Skipped.UnreadableAmount),
+			NoAccountOrDate:        int32(moneyData.Skipped.NoAccountOrDate),
+			TransferReceivingSide:  int32(moneyData.Skipped.TransferReceivingSide),
+			TransferWithoutAccount: int32(moneyData.Skipped.TransferWithoutAccount),
+		},
 	}
 
 	if moneyData.Skipped.Total() > 0 {
@@ -42,12 +67,18 @@ func (c *microsoftMoneyTransactionDataFileImporter) ParseImportedData(ctx core.C
 	}
 
 	if len(moneyData.Transactions) < 1 {
-		return nil, nil, nil, nil, nil, nil, errs.ErrNotFoundTransactionDataInFile
+		return nil, nil, nil, nil, nil, nil, diagnostics, errs.ErrNotFoundTransactionDataInFile
 	}
 
 	log.Infof(ctx, "[microsoft_money_transaction_data_file_importer.ParseImportedData] parsed %d transactions from the Microsoft Money data file of user \"uid:%d\"", len(moneyData.Transactions), user.Uid)
 
 	dataTableImporter := converter.CreateNewSimpleImporterWithTypeNameMapping(microsoftMoneyTransactionTypeNameMapping)
 
-	return dataTableImporter.ParseImportedData(ctx, user, createNewMicrosoftMoneyTransactionDataTable(moneyData.Transactions), defaultTimezone, additionalOptions, accountMap, expenseCategoryMap, incomeCategoryMap, transferCategoryMap, tagMap)
+	imported, accounts, expenseCategories, incomeCategories, transferCategories, tags, err := dataTableImporter.ParseImportedData(ctx, user, createNewMicrosoftMoneyTransactionDataTable(moneyData.Transactions), defaultTimezone, additionalOptions, accountMap, expenseCategoryMap, incomeCategoryMap, transferCategoryMap, tagMap)
+
+	if err == nil {
+		diagnostics.ParsedCount = int32(len(imported))
+	}
+
+	return imported, accounts, expenseCategories, incomeCategories, transferCategories, tags, diagnostics, err
 }
