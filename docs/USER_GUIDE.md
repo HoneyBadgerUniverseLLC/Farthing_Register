@@ -1,6 +1,6 @@
 # User Guide
 
-A complete guide to using Honey Ledger for personal finance management.
+A guide to the current Farthing Register repository source for everyday personal finance management. Historical builds and the current source may still show Honey Ledger branding. See [FAQ](FAQ.md) and [development roadmap](ROADMAP.md).
 
 ---
 
@@ -76,7 +76,7 @@ Accounts represent your bank accounts, credit cards, cash wallets, investment ac
 | **Virtual Account** | Digital wallet, gift card, prepaid card |
 | **Debt Account** | Loans, mortgages |
 | **Receivables** | Money owed to you |
-| **Investment Account** | Stocks, bonds, investment portfolios |
+| **Investment Account** | A category for accounts associated with investments; not a securities, holdings or cost-basis tracker. |
 
 ### Creating an Account
 
@@ -240,6 +240,9 @@ When creating or editing a transaction, select one or more tags. Tags can be use
 
 ## Data Import
 
+Importing is optional, not a promise of seamless migration from another application. Start with a new ledger or import selected records. Keep the original, work on a copy, back up the target ledger, preview the import and review accounts, transfers, dates and amounts. Large or complex historical files may contain duplicates, unresolved transfers, investment discrepancies or missed records. Compare the resulting balances with the source before relying on them.
+
+
 Import transactions from external financial software and bank exports.
 
 ### Supported Formats
@@ -339,7 +342,7 @@ For non-standard file formats, you can:
   [Configuration](./CONFIGURATION.md)); the whole file is held in memory while it
   is parsed.
 - Use **Batch Replace** to fix account/category assignments before importing.
-- Duplicate detection prevents importing the same transaction twice.
+- The duplicate-submission guard is not transaction matching. Importing overlapping records or the same file again may create duplicates. Transaction Review can flag possible duplicates after import, but manual review is still needed.
 - The column mapping you set for a custom format is remembered for files with the
   same layout, so importing the same export again skips the mapping step.
   **Forget Saved Mapping** in the import menu drops what was remembered.
