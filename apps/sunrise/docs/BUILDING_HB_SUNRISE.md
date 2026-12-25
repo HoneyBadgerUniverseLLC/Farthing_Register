@@ -4,7 +4,11 @@ How HB SunRise is built, using Honey Ledger's **HB Money Extractor** as the
 template. See [HONEY_LEDGER_REVIEW.md](HONEY_LEDGER_REVIEW.md) for the review of
 the source project.
 
-## The vision
+## Product focus
+
+HB SunRise is an offline recovery, conversion, export and analysis toolkit. The implemented scope is reading supported Money files and writing supported exports, with a desktop review workspace. The earlier proposals below are historical planning notes, not implemented features or current commitments. See [ROADMAP.md](ROADMAP.md).
+
+## Historical vision
 
 HB SunRise resurrects archived, obsolete Microsoft Money files:
 
@@ -80,7 +84,7 @@ expressed with the same `ExtractedAccount` / `ExtractedTransaction` structs,
 every output format works for it for free, so just register the new reader in
 `main.go`.
 
-## The roadmap
+## Historical development plan
 
 ### Phase 1 — extraction (done)
 
