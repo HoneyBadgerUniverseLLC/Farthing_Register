@@ -72,4 +72,6 @@ jobs:
           [[ "$(git rev-parse origin/main)" == "$base" ]] || { echo "Main advanced; retry on next schedule."; exit 0; }
           [[ "$(git ls-remote "https://github.com/$upstream.git" refs/heads/main | cut -f1)" == "$sha" ]] || { echo "Upstream advanced; retry on next schedule."; exit 0; }
           git push origin "HEAD:refs/heads/main"
-          git push origin --delete "$branch"
+          # Retain the qualified candidate as an audit ref; repository rules
+          # forbid branch deletion. Promotion is already complete.
+          echo "Preserved qualified candidate: $branch"
