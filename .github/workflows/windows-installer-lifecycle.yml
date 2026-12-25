@@ -264,16 +264,18 @@ jobs:
             if (!$shell.AppActivate($p.Id)) { throw 'Cannot activate exact QA window' }
             $shell.SendKeys('^q')
             if (!$p.WaitForExit(10000)) {
+              # Electron hides on window-close. Select the actual File > Quit
+              # command rather than terminating the process or hiding the window.
+              if (!$shell.AppActivate($p.Id)) { throw 'Cannot reactivate exact QA window' }
               Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-              $root = [System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
-              $file = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'File')))
-              if (!$file) { throw 'File menu inaccessible; GUI normal-close gate not passed' }
-              try { $file.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand() } catch { $file.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
+              $shell.SendKeys('%f')
               Start-Sleep -Milliseconds 500
-              $quit = $null
-              foreach ($name in @('Quit','Exit')) { $quit = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if ($quit) { break } }
-              if (!$quit) { throw 'Quit menu inaccessible' }
-              $quit.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+              $shell.SendKeys('{END}')
+              Start-Sleep -Milliseconds 300
+              $focused = [System.Windows.Automation.AutomationElement]::FocusedElement
+              $name = if ($focused) { ($focused.Current.Name -replace '&','' -split [char]9)[0].Trim() } else { '' }
+              if ($name -notin @('Quit','Exit')) { throw "Quit menu item not focused; normal quit not verified (focused: $name)" }
+              $shell.SendKeys('{ENTER}')
               if (!$p.WaitForExit(30000)) { throw 'Normal quit not verified' }
             }
             for ($i=0; $i -lt 15 -and @(Owned-Processes).Count; $i++) { Start-Sleep -Seconds 1 }
