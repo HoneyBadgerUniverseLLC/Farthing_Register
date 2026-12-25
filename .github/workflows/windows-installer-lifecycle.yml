@@ -168,12 +168,16 @@ jobs:
           }
           Write-Host "Unsigned synthetic-identity MSIX round trip passed; no install/sign/publish."
 
+      - name: Test strict NSIS uninstall registration parsing
+        run: .\scripts\test-qa-uninstaller.ps1
+
       - name: Actual native NSIS installer lifecycle
         env:
           PE_MACHINE: ${{ matrix.machine }}
           QA_NODE_ARCH: ${{ matrix.nodearch }}
         run: |
           $ErrorActionPreference = 'Stop'
+          . .\scripts\resolve-qa-uninstaller.ps1
           $product = 'Farthing Register'
           $processNames = @('Farthing Register','farthing-register')
           $installerFiles = @(Get-ChildItem electron/dist -File -Filter "farthing-register-*-$env:QA_NODE_ARCH.exe")
@@ -221,8 +225,9 @@ jobs:
               throw "Expected exactly one uninstall registration; found $($entries.Count)"
             }
             if ($entries[0].DisplayVersion -ne $version -or $entries[0].Publisher -ne 'Honey Badger Universe LLC') { throw 'Uninstall registration version or publisher mismatch' }
-            $uninstall = $entries[0].UninstallString.Trim('"')
-            if (!$uninstall.StartsWith("$dest\",[StringComparison]::OrdinalIgnoreCase) -or !(Test-Path -LiteralPath $uninstall -PathType Leaf)) { $uninstall = $null; throw 'Uninstaller path is not inside QA destination' }
+            $registration = Resolve-QaUninstaller $entries[0].UninstallString $dest
+            $uninstall = $registration.Path
+            $uninstallArguments = $registration.Arguments
             Write-Host 'INSTALL PAYLOAD, ARCHITECTURE AND REGISTRATION PASS'
             $backend = Join-Path $dest 'resources/backend/farthing-register.exe'
             & .\scripts\assert-pe-machine.ps1 -Path $backend -Machine $env:PE_MACHINE
@@ -275,7 +280,7 @@ jobs:
               Start-Sleep -Seconds 2
             }
             if ($uninstall) {
-              Run-Setup $uninstall @('/S')
+              Run-Setup $uninstall $uninstallArguments
               for ($i=0; $i -lt 15 -and (Test-Path $appPath); $i++) { Start-Sleep -Seconds 1 }
               if ((Test-Path $appPath) -or @(Entries).Count) { throw 'Uninstall left payload or registration' }
               Write-Host 'UNINSTALL PASS'
