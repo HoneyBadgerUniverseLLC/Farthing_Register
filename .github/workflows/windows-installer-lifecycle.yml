@@ -185,7 +185,13 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           $reg = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*')
-          function Entries { @(Get-ItemProperty $reg -ErrorAction SilentlyContinue | Where-Object DisplayName -eq $product) }
+          # NSIS can register the product with its version in DisplayName.
+          # Match only this product's exact bare or versioned display name.
+          $version = (Get-Content electron/package.json -Raw | ConvertFrom-Json).version
+          $displayNames = @($product, "$product $version")
+          function Entries {
+            @(Get-ItemProperty $reg -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -in $displayNames })
+          }
           function Run-Setup($file,$arguments) {
             $p = Start-Process -FilePath $file -ArgumentList $arguments -PassThru
             if (!$p.WaitForExit(240000)) { throw 'Installer timed out' }
@@ -208,7 +214,11 @@ jobs:
             & .\scripts\assert-pe-machine.ps1 -Path $appPath -Machine $env:PE_MACHINE
             if ((Get-FileHash -LiteralPath $appPath).Hash -ne (Get-FileHash -LiteralPath $expectedApp).Hash) { throw 'Installed application differs from packaged payload' }
             $entries = @(Entries)
-            if ($entries.Count -ne 1) { throw 'Expected exactly one uninstall registration' }
+            if ($entries.Count -ne 1) {
+              Get-ItemProperty $reg -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like "$product*" } | Select-Object DisplayName,DisplayVersion,Publisher,PSPath | Format-Table -AutoSize | Out-String | Write-Host
+              throw "Expected exactly one uninstall registration; found $($entries.Count)"
+            }
+            if ($entries[0].DisplayVersion -ne $version -or $entries[0].Publisher -ne 'Honey Badger Universe LLC') { throw 'Uninstall registration version or publisher mismatch' }
             $uninstall = $entries[0].UninstallString.Trim('"')
             if (!$uninstall.StartsWith("$dest\",[StringComparison]::OrdinalIgnoreCase) -or !(Test-Path -LiteralPath $uninstall -PathType Leaf)) { $uninstall = $null; throw 'Uninstaller path is not inside QA destination' }
             Write-Host 'INSTALL PAYLOAD, ARCHITECTURE AND REGISTRATION PASS'
