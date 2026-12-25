@@ -3,6 +3,8 @@ name: Native Windows installer lifecycle
 on:
   push:
     branches: [qa/windows-installer-lifecycle-20261223]
+  pull_request:
+    branches: [qa/windows-installer-lifecycle-20261223]
 permissions:
   contents: read
 jobs:
@@ -166,12 +168,27 @@ jobs:
           }
           Write-Host "Unsigned synthetic-identity MSIX round trip passed; no install/sign/publish."
 
+      # Keep the application under test pinned; fetch only the QA harness
+      # from this workflow's exact PR/head revision.
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: qa-harness
+          sparse-checkout: |
+            /scripts/resolve-qa-uninstaller.ps1
+            /scripts/test-qa-uninstaller.ps1
+          sparse-checkout-cone-mode: false
+      - name: Test strict NSIS uninstall registration parsing
+        run: .\qa-harness\scripts\test-qa-uninstaller.ps1
+
       - name: Actual native NSIS installer lifecycle
         env:
           PE_MACHINE: ${{ matrix.machine }}
           QA_NODE_ARCH: ${{ matrix.nodearch }}
         run: |
           $ErrorActionPreference = 'Stop'
+          . .\qa-harness\scripts\resolve-qa-uninstaller.ps1
           $product = 'Farthing Register'
           $processNames = @('Farthing Register','farthing-register')
           $installerFiles = @(Get-ChildItem electron/dist -File -Filter "farthing-register-*-$env:QA_NODE_ARCH.exe")
@@ -185,7 +202,13 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           $reg = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*')
-          function Entries { @(Get-ItemProperty $reg -ErrorAction SilentlyContinue | Where-Object DisplayName -eq $product) }
+          # NSIS can register the product with its version in DisplayName.
+          # Match only this product's exact bare or versioned display name.
+          $version = (Get-Content electron/package.json -Raw | ConvertFrom-Json).version
+          $displayNames = @($product, "$product $version")
+          function Entries {
+            @(Get-ItemProperty $reg -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -in $displayNames })
+          }
           function Run-Setup($file,$arguments) {
             $p = Start-Process -FilePath $file -ArgumentList $arguments -PassThru
             if (!$p.WaitForExit(240000)) { throw 'Installer timed out' }
@@ -208,9 +231,14 @@ jobs:
             & .\scripts\assert-pe-machine.ps1 -Path $appPath -Machine $env:PE_MACHINE
             if ((Get-FileHash -LiteralPath $appPath).Hash -ne (Get-FileHash -LiteralPath $expectedApp).Hash) { throw 'Installed application differs from packaged payload' }
             $entries = @(Entries)
-            if ($entries.Count -ne 1) { throw 'Expected exactly one uninstall registration' }
-            $uninstall = $entries[0].UninstallString.Trim('"')
-            if (!$uninstall.StartsWith("$dest\",[StringComparison]::OrdinalIgnoreCase) -or !(Test-Path -LiteralPath $uninstall -PathType Leaf)) { $uninstall = $null; throw 'Uninstaller path is not inside QA destination' }
+            if ($entries.Count -ne 1) {
+              Get-ItemProperty $reg -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like "$product*" } | Select-Object DisplayName,DisplayVersion,Publisher,PSPath | Format-Table -AutoSize | Out-String | Write-Host
+              throw "Expected exactly one uninstall registration; found $($entries.Count)"
+            }
+            if ($entries[0].DisplayVersion -ne $version -or $entries[0].Publisher -ne 'Honey Badger Universe LLC') { throw 'Uninstall registration version or publisher mismatch' }
+            $registration = Resolve-QaUninstaller $entries[0].UninstallString $dest
+            $uninstall = $registration.Path
+            $uninstallArguments = $registration.Arguments
             Write-Host 'INSTALL PAYLOAD, ARCHITECTURE AND REGISTRATION PASS'
             $backend = Join-Path $dest 'resources/backend/farthing-register.exe'
             & .\scripts\assert-pe-machine.ps1 -Path $backend -Machine $env:PE_MACHINE
@@ -236,16 +264,18 @@ jobs:
             if (!$shell.AppActivate($p.Id)) { throw 'Cannot activate exact QA window' }
             $shell.SendKeys('^q')
             if (!$p.WaitForExit(10000)) {
+              # Electron hides on window-close. Select the actual File > Quit
+              # command rather than terminating the process or hiding the window.
+              if (!$shell.AppActivate($p.Id)) { throw 'Cannot reactivate exact QA window' }
               Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-              $root = [System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
-              $file = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'File')))
-              if (!$file) { throw 'File menu inaccessible; GUI normal-close gate not passed' }
-              try { $file.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand() } catch { $file.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
+              $shell.SendKeys('%f')
               Start-Sleep -Milliseconds 500
-              $quit = $null
-              foreach ($name in @('Quit','Exit')) { $quit = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if ($quit) { break } }
-              if (!$quit) { throw 'Quit menu inaccessible' }
-              $quit.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+              $shell.SendKeys('{END}')
+              Start-Sleep -Milliseconds 300
+              $focused = [System.Windows.Automation.AutomationElement]::FocusedElement
+              $name = if ($focused) { ($focused.Current.Name -replace '&','' -split [char]9)[0].Trim() } else { '' }
+              if ($name -notin @('Quit','Exit')) { throw "Quit menu item not focused; normal quit not verified (focused: $name)" }
+              $shell.SendKeys('{ENTER}')
               if (!$p.WaitForExit(30000)) { throw 'Normal quit not verified' }
             }
             for ($i=0; $i -lt 15 -and @(Owned-Processes).Count; $i++) { Start-Sleep -Seconds 1 }
@@ -263,7 +293,7 @@ jobs:
               Start-Sleep -Seconds 2
             }
             if ($uninstall) {
-              Run-Setup $uninstall @('/S')
+              Run-Setup $uninstall $uninstallArguments
               for ($i=0; $i -lt 15 -and (Test-Path $appPath); $i++) { Start-Sleep -Seconds 1 }
               if ((Test-Path $appPath) -or @(Entries).Count) { throw 'Uninstall left payload or registration' }
               Write-Host 'UNINSTALL PASS'

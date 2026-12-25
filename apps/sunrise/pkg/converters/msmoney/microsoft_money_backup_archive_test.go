@@ -5,6 +5,7 @@ package msmoney
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"testing"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/James-HoneyBadger/hb-sunrise/pkg/converters/msmoney/msisam"
+	"github.com/James-HoneyBadger/hb-sunrise/pkg/converters/msmoney/synthetic"
 )
 
 // memoryWriteSeeker backs a cabinet written entirely in memory, so the tests do
@@ -272,4 +274,63 @@ func FuzzUnwrapMicrosoftMoneyDatabase(f *testing.F) {
 			t.Fatalf("a backup was unwrapped to bytes that are not a Money database")
 		}
 	})
+}
+
+func TestExtractMicrosoftMoneyDatabaseFromBackupRejectsTooManyMembers(t *testing.T) {
+	members := map[string][]byte{}
+	order := make([]string, 0, maxMicrosoftMoneyBackupFiles+1)
+
+	for i := 0; i < maxMicrosoftMoneyBackupFiles+1; i++ {
+		name := fmt.Sprintf("member%02d.tmp", i)
+		members[name] = []byte("not a database")
+		order = append(order, name)
+	}
+
+	archive := buildBackupArchive(t, cabinet.MSZIP, members, order)
+
+	_, err := extractMicrosoftMoneyDatabaseFromBackup(newTestContext(), archive)
+	assert.ErrorIs(t, err, ErrBackupFileNotReadable)
+}
+
+func TestExtractMicrosoftMoneyDatabaseFromBackupRejectsTruncatedArchive(t *testing.T) {
+	database := sampleMoneyDatabase(t)
+	archive := buildBackupArchive(t, cabinet.MSZIP, map[string][]byte{
+		"mbf943E.tmp": database,
+	}, []string{"mbf943E.tmp"})
+	require.Greater(t, len(archive), 64)
+
+	_, err := extractMicrosoftMoneyDatabaseFromBackup(newTestContext(), archive[:len(archive)/2])
+	assert.ErrorIs(t, err, ErrBackupFileNotReadable)
+}
+
+func TestExtractMicrosoftMoneyDatabaseFromBackupRejectsCorruptDatabaseMember(t *testing.T) {
+	// The member carries the Money header, so unwrapping finds it, but the
+	// database is truncated; extraction must report an error rather than panic
+	// or fabricate transactions.
+	database := synthetic.MoneyFile()
+	require.Greater(t, len(database), 4096)
+
+	archive := buildBackupArchive(t, cabinet.MSZIP, map[string][]byte{
+		"mbf943E.tmp": database[:4096],
+	}, []string{"mbf943E.tmp"})
+
+	extracted, err := ExtractMicrosoftMoneyData(newTestContext(), archive)
+	assert.Error(t, err)
+	assert.Nil(t, extracted)
+}
+
+func TestExtractMicrosoftMoneyDatabaseFromBackupLargeMemberWithinLimit(t *testing.T) {
+	// A multi-megabyte synthetic database stays inside the documented cap and
+	// round-trips through the in-memory cabinet without truncation.
+	large := make([]byte, 0, 4<<20)
+	large = append(large, sampleMoneyDatabase(t)...)
+	large = append(large, bytes.Repeat([]byte{0x5A}, (4<<20)-len(large))...)
+
+	archive := buildBackupArchive(t, cabinet.MSZIP, map[string][]byte{
+		"mbf943E.tmp": large,
+	}, []string{"mbf943E.tmp"})
+
+	extracted, err := extractMicrosoftMoneyDatabaseFromBackup(newTestContext(), archive)
+	require.NoError(t, err)
+	assert.True(t, bytes.Equal(large, extracted))
 }

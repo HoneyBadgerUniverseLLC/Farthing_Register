@@ -4,7 +4,7 @@
   "errors.go": "e07f3fe4e1c3ae6cc65d1e669d90fac336c8fb13609319585cccb07655cbb277",
   "log.go": "73282da891cbf86c4211385d19c26be56ba23ea62e6b459aec7d2e7b27c1418a",
   "microsoft_money_backup_archive.go": "2f68d51a4f4ebbc43ac6f3e1de9dc0517121b5fd588061b39df427c3b7570ebe",
-  "microsoft_money_backup_archive_test.go": "bfc414df23760793411eb1ea68dc72f4c0e4b0a3ddcd244de3dabcc9e63fe807",
+  "microsoft_money_backup_archive_test.go": "67b0e4aa85b684caa1c3c162376065a4d162a5a9bae6ee73af333c10d9d7ae7c",
   "microsoft_money_data_file_signature.go": "e7c93381db6df58e69854071cb19e83cf4cf88c2ffdf8156c4523573c6aac651",
   "microsoft_money_data_reader.go": "a5907aca1b2c147aa30deda1d70237dba032de7ba15144cc82a5e067e06b85be",
   "microsoft_money_data_reader_test.go": "829d1f7d3c1bea2c740dff2f0d82ed49f60600042a514492b0fd8e17c82462a7",
