@@ -3,6 +3,8 @@ name: Native Windows installer lifecycle
 on:
   push:
     branches: [qa/windows-installer-lifecycle-20261223]
+  pull_request:
+    branches: [qa/windows-installer-lifecycle-20261223]
 permissions:
   contents: read
 jobs:
