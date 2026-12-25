@@ -20,7 +20,7 @@ Large or complex imports may produce duplicates, unresolved transfers, investmen
 
 [Documentation](docs/) | [Security and privacy](SECURITY.md) | [GPL-3.0-or-later](LICENSE)
 
-Copyright (C) 2026 Honey Badger Universe LLC (Honey Ledger contributions). Honey Ledger is an independently developed derivative of [ezBookkeeping](https://github.com/mayswind/ezbookkeeping) by MaysWind (MIT). See [NOTICE](NOTICE) for the original copyright and complete MIT license. Honey Ledger as a combined work remains GPL-3.0-or-later.
+Copyright (C) 2026 Honey Badger Universe LLC (Farthing Register contributions, formerly Honey Ledger). Farthing Register is an independently developed derivative of [ezBookkeeping](https://github.com/mayswind/ezbookkeeping) by MaysWind (MIT). See [NOTICE](NOTICE) for the original copyright and complete MIT license. Farthing Register (formerly Honey Ledger) as a combined work remains GPL-3.0-or-later.
 
 Microsoft Money is a product of Microsoft Corporation. Farthing Register and HB SunRise are independently developed applications and are not affiliated with, endorsed by, or sponsored by Microsoft Corporation. References to Microsoft Money identify compatible file formats only.
 
