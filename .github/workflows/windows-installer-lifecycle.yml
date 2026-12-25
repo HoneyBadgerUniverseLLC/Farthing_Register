@@ -168,8 +168,19 @@ jobs:
           }
           Write-Host "Unsigned synthetic-identity MSIX round trip passed; no install/sign/publish."
 
+      # Keep the application under test pinned; fetch only the QA harness
+      # from this workflow's exact PR/head revision.
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: qa-harness
+          sparse-checkout: |
+            /scripts/resolve-qa-uninstaller.ps1
+            /scripts/test-qa-uninstaller.ps1
+          sparse-checkout-cone-mode: false
       - name: Test strict NSIS uninstall registration parsing
-        run: .\scripts\test-qa-uninstaller.ps1
+        run: .\qa-harness\scripts\test-qa-uninstaller.ps1
 
       - name: Actual native NSIS installer lifecycle
         env:
@@ -177,7 +188,7 @@ jobs:
           QA_NODE_ARCH: ${{ matrix.nodearch }}
         run: |
           $ErrorActionPreference = 'Stop'
-          . .\scripts\resolve-qa-uninstaller.ps1
+          . .\qa-harness\scripts\resolve-qa-uninstaller.ps1
           $product = 'Farthing Register'
           $processNames = @('Farthing Register','farthing-register')
           $installerFiles = @(Get-ChildItem electron/dist -File -Filter "farthing-register-*-$env:QA_NODE_ARCH.exe")
