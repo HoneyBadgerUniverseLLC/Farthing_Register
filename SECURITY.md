@@ -70,7 +70,7 @@ prefer the provenance attestation, or build from source.
 problem.**
 
 1. **Preferred:** open a private advisory at
-   <https://github.com/James-HoneyBadger/honey-ledger/security/advisories/new>.
+   <https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/security/advisories/new>.
    GitHub private vulnerability reporting is enabled for this repository.
 2. **Alternative:** email <james@amiga-fan.net> with a description of the
    issue and reproduction steps.
