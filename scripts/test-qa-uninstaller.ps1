@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2020-2026 Honey Badger Universe LLC
+# SPDX-License-Identifier: GPL-3.0-or-later
 . (Join-Path $PSScriptRoot 'resolve-qa-uninstaller.ps1')
 
 $ErrorActionPreference = 'Stop'
