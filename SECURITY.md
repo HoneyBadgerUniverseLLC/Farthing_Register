@@ -72,7 +72,7 @@ problem.**
 1. **Preferred:** open a private advisory at
    <https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/security/advisories/new>.
    GitHub private vulnerability reporting is enabled for this repository.
-2. **Alternative:** email <james@amiga-fan.net> with a description of the
+2. **Alternative:** email <james@honeybadgeruniverse.com> with a description of the
    issue and reproduction steps.
 
 Please include the affected version, platform, and — where possible — a minimal
