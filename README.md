@@ -2,6 +2,10 @@
 
 # Farthing Register
 
+<!-- hbu-portfolio-badges -->
+[![Ci](https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/HoneyBadgerUniverseLLC/Farthing_Register?include_prereleases)](https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/releases) [![License](https://img.shields.io/github/license/HoneyBadgerUniverseLLC/Farthing_Register)](https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/blob/main/LICENSE)
+<!-- /hbu-portfolio-badges -->
+
 [Project Wiki](https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/wiki)
 
 Farthing Register is an independent, local-first personal finance application for Windows, macOS and Linux. Manage everyday accounts, transactions and spending with local storage, reports, reconciliation statements, backups and multiple currencies. Start fresh or selectively import existing records. The current source and historical builds may still display the Honey Ledger name; the Farthing Register identity is being developed separately.
