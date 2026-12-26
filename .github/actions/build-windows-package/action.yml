@@ -16,17 +16,56 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Download windows-x64 backend file
+    - name: Download v4 reference windows-x64 backend
       uses: actions/download-artifact@v4
       with:
         name: ${{ inputs.backend-artifact-name-prefix }}-windows-x64
-        path: ${{ runner.temp }}\backend
+        path: ${{ runner.temp }}\control-backend
 
-    - name: Download linux-amd64 packaged files
+    - name: Download v4 reference linux-amd64 package
       uses: actions/download-artifact@v4
       with:
         name: ${{ inputs.package-artifact-name-prefix }}-linux-amd64
+        path: ${{ runner.temp }}\control-package
+
+    - name: Download windows-x64 backend file
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: ${{ inputs.backend-artifact-name-prefix }}-windows-x64
+        path: ${{ runner.temp }}\backend
+        digest-mismatch: error
+        skip-decompress: false
+
+    - name: Download linux-amd64 packaged files
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: ${{ inputs.package-artifact-name-prefix }}-linux-amd64
         path: ${{ runner.temp }}\package
+        digest-mismatch: error
+        skip-decompress: false
+
+    - name: Confirm both v8 Windows input files match the v4 reference
+      shell: pwsh
+      env:
+        PACKAGE_FILE_PREFIX: ${{ inputs.package-file-name-prefix }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $pairs = @(
+          @{ Ref = 'control-backend'; Target = 'backend'; File = 'honey-ledger.exe' },
+          @{ Ref = 'control-package'; Target = 'package'; File = "${env:PACKAGE_FILE_PREFIX}-linux-amd64.tar.gz" }
+        )
+        foreach ($pair in $pairs) {
+          $referenceDir = Join-Path $env:RUNNER_TEMP $pair.Ref
+          $candidateDir = Join-Path $env:RUNNER_TEMP $pair.Target
+          $reference = @(Get-ChildItem -LiteralPath $referenceDir -Force)
+          $candidate = @(Get-ChildItem -LiteralPath $candidateDir -Force)
+          if ($reference.Count -ne 1 -or $candidate.Count -ne 1) { throw 'Unexpected input inventory' }
+          if ($reference[0].PSIsContainer -or $candidate[0].PSIsContainer -or $reference[0].Name -cne $pair.File -or $candidate[0].Name -cne $pair.File) { throw 'Unexpected input filename' }
+          $a = (Get-FileHash -LiteralPath $reference[0].FullName -Algorithm SHA256).Hash
+          $b = (Get-FileHash -LiteralPath $candidate[0].FullName -Algorithm SHA256).Hash
+          if ($a -cne $b) { throw "Artifact SHA-256 mismatch: $($pair.File)" }
+          Write-Host "Matched v4 and v8: $($pair.File) SHA256=$b"
+        }
 
     - name: Extract frontend files from linux-amd64 package
       shell: pwsh
@@ -51,6 +90,25 @@ runs:
         7z a -r -tzip -mx9 ..\${{ inputs.package-file-name-prefix }}-windows-x64.zip *
         Pop-Location
         Remove-Item -Recurse -Force honey-ledger
+
+    - name: Validate Windows archive and staged backend
+      shell: pwsh
+      env:
+        PACKAGE_FILE_PREFIX: ${{ inputs.package-file-name-prefix }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $archive = "${env:PACKAGE_FILE_PREFIX}-windows-x64.zip"
+        7z t $archive
+        if ($LASTEXITCODE -ne 0) { throw 'Windows package integrity test failed' }
+        $dest = Join-Path $env:RUNNER_TEMP 'validate-windows-zip'
+        Expand-Archive -LiteralPath $archive -DestinationPath $dest
+        foreach ($file in @('honey-ledger.exe','public/desktop.html','LICENSE','NOTICE')) {
+          if (-not (Test-Path -LiteralPath (Join-Path $dest $file) -PathType Leaf)) { throw "Missing required file: $file" }
+        }
+        $built = (Get-FileHash -LiteralPath (Join-Path $dest 'honey-ledger.exe') -Algorithm SHA256).Hash
+        $source = (Get-FileHash -LiteralPath (Join-Path $env:RUNNER_TEMP 'backend/honey-ledger.exe') -Algorithm SHA256).Hash
+        if ($built -cne $source) { throw 'Windows ZIP backend changed during assembly' }
+        Write-Host "Windows ZIP integrity and backend SHA-256 verified"
 
     - name: Upload windows artifact
       uses: actions/upload-artifact@v4
