@@ -268,7 +268,7 @@ Describe:
 
 Never report a vulnerability in a public issue. Follow the process in
 [SECURITY.md](../SECURITY.md): open a private advisory or email
-<james@amiga-fan.net>.
+<james@honeybadgeruniverse.com>.
 
 ---
 
