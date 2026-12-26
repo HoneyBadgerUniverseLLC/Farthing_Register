@@ -17,14 +17,16 @@ runs:
   using: "composite"
   steps:
     - name: Download windows-x64 backend file
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
+        digest-mismatch: error
         name: ${{ inputs.backend-artifact-name-prefix }}-windows-x64
         path: ${{ runner.temp }}\backend
 
     - name: Download linux-amd64 packaged files
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
+        digest-mismatch: error
         name: ${{ inputs.package-artifact-name-prefix }}-linux-amd64
         path: ${{ runner.temp }}\package
 
