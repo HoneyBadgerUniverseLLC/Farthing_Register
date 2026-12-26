@@ -1,0 +1,271 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Artifact v8 qualification (no publishing)
+
+env:
+  # Newest supported Go release line; must build the go directive in go.mod.
+  GO_VERSION: "1.27.5"
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - "qualification/artifact-v8-20261226"
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      build-unix-time: ${{ steps.variable.outputs.build_unix_time }}
+      build-date: ${{ steps.variable.outputs.build_date }}
+      honey_ledger_package_file_name_prefix: ${{ steps.variable.outputs.honey_ledger_package_file_name_prefix }}
+      honey_ledger_package_artifact_name_prefix: ${{ steps.variable.outputs.honey_ledger_package_artifact_name_prefix }}
+      honey_ledger_backend_artifact_name_prefix: ${{ steps.variable.outputs.honey_ledger_backend_artifact_name_prefix }}
+      honey_ledger_electron_artifact_name_prefix: ${{ steps.variable.outputs.honey_ledger_electron_artifact_name_prefix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up variables
+        id: variable
+        run: |
+          echo "build_unix_time=$(date '+%s')" >> "$GITHUB_OUTPUT"
+          echo "build_date=$(date '+%Y%m%d')" >> "$GITHUB_OUTPUT"
+          echo "honey_ledger_package_file_name_prefix=honey-ledger-qualification-${{ github.run_id }}" >> "$GITHUB_OUTPUT"
+          echo "honey_ledger_package_artifact_name_prefix=honey-ledger-build-release-package-${{ github.run_id }}" >> "$GITHUB_OUTPUT"
+          echo "honey_ledger_backend_artifact_name_prefix=honey-ledger-build-release-backend-${{ github.run_id }}" >> "$GITHUB_OUTPUT"
+          echo "honey_ledger_electron_artifact_name_prefix=honey-ledger-build-release-electron-${{ github.run_id }}" >> "$GITHUB_OUTPUT"
+
+  build-linux-package:
+    runs-on: ubuntu-24.04
+    needs:
+      - setup
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/build-linux-package
+        with:
+          release-build: "0"
+          build-unix-time: ${{ needs.setup.outputs.build-unix-time }}
+          build-date: ${{ needs.setup.outputs.build-date }}
+          check-3rd-api: ${{ vars.CHECK_3RD_API }}
+          skip-tests: ""
+          platform-name: linux-amd64
+          package-file-name-prefix: ${{ needs.setup.outputs.honey_ledger_package_file_name_prefix }}
+          package-artifact-name-prefix: ${{ needs.setup.outputs.honey_ledger_package_artifact_name_prefix }}
+
+  build-windows-backend:
+    needs:
+      - setup
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/build-windows-backend
+        with:
+          release-build: "0"
+          build-unix-time: ${{ needs.setup.outputs.build-unix-time }}
+          build-date: ${{ needs.setup.outputs.build-date }}
+          check-3rd-api: ${{ vars.CHECK_3RD_API }}
+          skip-tests: ""
+          backend-artifact-name-prefix: ${{ needs.setup.outputs.honey_ledger_backend_artifact_name_prefix }}
+
+  build-windows-package:
+    needs:
+      - setup
+      - build-windows-backend
+      - build-linux-package
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/build-windows-package
+        with:
+          package-file-name-prefix: ${{ needs.setup.outputs.honey_ledger_package_file_name_prefix }}
+          package-artifact-name-prefix: ${{ needs.setup.outputs.honey_ledger_package_artifact_name_prefix }}
+          backend-artifact-name-prefix: ${{ needs.setup.outputs.honey_ledger_backend_artifact_name_prefix }}
+
+  build-money-extractor:
+    runs-on: ubuntu-latest
+    needs:
+      - setup
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Build HB Money Extractor
+        run: ./scripts/build-money-extractor.sh dist-extractor
+
+      - name: Upload extractor artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: money-extractor
+          path: dist-extractor/*
+          if-no-files-found: error
+
+  verify-openapi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Verify generated OpenAPI and TypeScript models
+        run: go run ./cmd/openapi --check
+
+      - name: Test the generator
+        run: go test ./cmd/openapi
+
+  build-electron:
+    needs:
+      - setup
+    uses: ./.github/workflows/build-electron.yml
+    with:
+      release-build: "0"
+      build-unix-time: ${{ needs.setup.outputs.build-unix-time }}
+      build-date: ${{ needs.setup.outputs.build-date }}
+      artifact-prefix: ${{ needs.setup.outputs.honey_ledger_electron_artifact_name_prefix }}
+      check-3rd-api: ${{ vars.CHECK_3RD_API }}
+      skip-tests: ""
+
+  qualify-assembly:
+    runs-on: ubuntu-latest
+    needs: [setup, build-linux-package, build-windows-package, build-electron, build-money-extractor, verify-openapi]
+    steps:
+      - name: Download all packaged files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ${{ needs.setup.outputs.honey_ledger_package_artifact_name_prefix }}-*
+          merge-multiple: true
+          path: release-files
+          digest-mismatch: error
+      - name: Download HB Money Extractor
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: money-extractor
+          path: release-files
+          digest-mismatch: error
+      - name: Download Electron packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ${{ needs.setup.outputs.honey_ledger_electron_artifact_name_prefix }}-*
+          merge-multiple: true
+          path: release-files
+          digest-mismatch: error
+      - name: Download package references separately
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ${{ needs.setup.outputs.honey_ledger_package_artifact_name_prefix }}-*
+          path: reference-packages
+          digest-mismatch: error
+      - name: Download extractor reference separately
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: money-extractor
+          path: reference-extractor
+          digest-mismatch: error
+      - name: Download Electron references separately
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ${{ needs.setup.outputs.honey_ledger_electron_artifact_name_prefix }}-*
+          path: reference-electron
+          digest-mismatch: error
+      - name: Verify complete artifact inventory, detect collisions and compare bytes
+        env:
+          PACKAGE_PREFIX: ${{ needs.setup.outputs.honey_ledger_package_artifact_name_prefix }}
+          FILE_PREFIX: ${{ needs.setup.outputs.honey_ledger_package_file_name_prefix }}
+          ELECTRON_PREFIX: ${{ needs.setup.outputs.honey_ledger_electron_artifact_name_prefix }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, os, tarfile, zipfile
+          p = os.environ['PACKAGE_PREFIX']
+          e = os.environ['ELECTRON_PREFIX']
+          f = os.environ['FILE_PREFIX']
+          def files(directory):
+              entries = list(Path(directory).iterdir())
+              assert entries and all(x.is_file() and not x.is_symlink() for x in entries), directory
+              return {x.name: x for x in entries}
+          assert {x.name for x in Path('reference-packages').iterdir()} == {p+'-linux-amd64',p+'-windows-x64'}
+          assert {x.name for x in Path('reference-electron').iterdir()} == {e+'-linux',e+'-macos',e+'-windows'}
+          linux = files('reference-packages/'+p+'-linux-amd64')
+          windows = files('reference-packages/'+p+'-windows-x64')
+          extractor = files('reference-extractor')
+          elinux = files('reference-electron/'+e+'-linux')
+          emac = files('reference-electron/'+e+'-macos')
+          ewin = files('reference-electron/'+e+'-windows')
+          assert set(linux) == {f+'-linux-amd64.tar.gz'}
+          assert set(windows) == {f+'-windows-x64.zip'}
+          assert set(extractor) == {'hb-money-extractor-linux-amd64','hb-money-extractor-linux-arm64','hb-money-extractor-windows-amd64.exe','hb-money-extractor-darwin-amd64','hb-money-extractor-darwin-arm64'}
+          assert len([x for x in elinux if x.endswith('.AppImage')]) == 1
+          assert len([x for x in elinux if x.endswith('.deb')]) == 1
+          assert 'latest-linux.yml' in elinux
+          assert len([x for x in emac if x.endswith('.dmg')]) == 1
+          assert len([x for x in ewin if x.endswith('.exe')]) == 1
+          assert 'latest-mac.yml' not in emac and 'latest.yml' not in ewin
+          with tarfile.open(next(iter(linux.values()))) as z:
+              assert len(z.getmembers()) > 0
+          with zipfile.ZipFile(next(iter(windows.values()))) as z:
+              assert z.testzip() is None
+          refs = {}
+          for group in (linux,windows,extractor,elinux,emac,ewin):
+              for filename, path in group.items():
+                  assert filename not in refs, f'duplicate output: {filename}'
+                  refs[filename] = path
+          merged = files('release-files')
+          assert set(merged) == set(refs), f'output difference: {set(merged)^set(refs)}'
+          def digest(path):
+              with path.open('rb') as fp:
+                  return hashlib.file_digest(fp, 'sha256').hexdigest()
+          for name in sorted(refs):
+              assert digest(merged[name]) == digest(refs[name]), f'byte mismatch: {name}'
+              print(digest(merged[name]), name)
+          PY
+      - name: Install Minisign for disposable signing test
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends minisign
+      - name: Sign and verify complete assembly using disposable test key
+        run: |
+          set -euo pipefail
+          umask 077
+          keydir=$(mktemp -d)
+          trap 'rm -rf "$keydir"' EXIT
+          minisign -G -W -p "$keydir/test.pub" -s "$keydir/test.key"
+          for artifact in release-files/*; do
+            minisign -S -W -s "$keydir/test.key" -m "$artifact" -c "HBU qualification only"
+            minisign -V -p "$keydir/test.pub" -m "$artifact"
+          done
+          first=$(find release-files -maxdepth 1 -type f ! -name '*.minisig' -print -quit)
+          cp "$first" "$keydir/tampered"
+          cp "$first.minisig" "$keydir/tampered.minisig"
+          printf '\ntampered\n' >> "$keydir/tampered"
+          if minisign -V -p "$keydir/test.pub" -m "$keydir/tampered"; then
+            echo 'ERROR: signature verification accepted changed file'
+            exit 1
+          fi
+          echo 'Tampering correctly rejected; no release created'
