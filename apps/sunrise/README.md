@@ -2,6 +2,8 @@
 
 # HB SunRise
 
+[Project Wiki](https://github.com/HoneyBadgerUniverseLLC/HB_SunRise/wiki)
+
 HB SunRise is an independent, offline financial data recovery, file format conversion, export and analysis toolkit. The free, open-source standard edition for Windows, macOS and Linux reads supported Microsoft Money data files and backups, extracts records for review, and converts them to supported export formats. It is useful on its own; Farthing Register is an optional companion, not a requirement.
 
 ## What it does
