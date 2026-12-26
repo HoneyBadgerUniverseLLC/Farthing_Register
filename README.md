@@ -10,7 +10,7 @@ Supported Microsoft Money `.mny` files and `.mbf` backups can be read directly w
 
 Large or complex imports may produce duplicates, unresolved transfers, investment discrepancies or missed records. Retain originals, back up the target ledger, preview and review imported rows, and reconcile totals. The current register does not provide full investment accounting. See the [FAQ](docs/FAQ.md) and [roadmap](docs/ROADMAP.md).
 
-[HB SunRise](https://github.com/HoneyBadgerUniverseLLC/HB_SunRise) is a separate, optional offline application for financial data recovery, conversion, export and analysis. Neither application requires the other. See the [migration guide](docs/USER_GUIDE.md#migrating-from-microsoft-money-or-quicken) for supported formats and import limitations.
+[HB SunRise](https://github.com/HoneyBadgerUniverseLLC/HB_SunRise) is a separate, optional offline application for financial data recovery, conversion, export and analysis. Neither application requires the other. The copy under `apps/sunrise/` is a pinned mirror; changes to SunRise belong in its authoritative upstream repository, not in this directory. See the [migration guide](docs/USER_GUIDE.md#migrating-from-microsoft-money-or-quicken) for supported formats and import limitations.
 
 [Downloads](https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/releases) | [Installation](docs/INSTALLATION.md) | [User guide](docs/USER_GUIDE.md)
 

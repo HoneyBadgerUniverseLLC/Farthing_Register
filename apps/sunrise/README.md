@@ -23,6 +23,8 @@ The free GPL-licensed GitHub edition and the separate Mac App Store distribution
 
 ## Development and license
 
-This directory is Farthing Register’s synchronized copy of the authoritative [HB SunRise project](https://github.com/HoneyBadgerUniverseLLC/HB_SunRise). Functional changes start in HB SunRise; the shared Money decoder must remain synchronized.
+This repository is the authoritative SunRise development source. [Farthing Register (formerly Honey Ledger)](https://github.com/HoneyBadgerUniverseLLC/Farthing_Register/tree/main/apps/sunrise) incorporates a synchronized copy. All functional changes start here, and the shared Money decoder must remain synchronized.
 
 [User guide](docs/USER_GUIDE.md) | [FAQ](docs/FAQ.md) | [Roadmap](docs/ROADMAP.md) | [Building from source](docs/BUILDING_HB_SUNRISE.md) | [Money file format](docs/MONEY_FILE_FORMAT.md) | [Shared decoder maintenance](docs/MONEY_ENGINE_PARITY.md) | [GPL-3.0-or-later](LICENSE) | [Attribution](NOTICE-HB.md)
+
+Maintained by Honey Badger Universe LLC. Existing copyright, license grants and third-party notices remain in effect.
