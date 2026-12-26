@@ -161,20 +161,20 @@ jobs:
       MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
     steps:
       - name: Download all packaged files
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: ${{ needs.setup.outputs.honey_ledger_package_artifact_name_prefix }}-*
           merge-multiple: true
           path: release-files
 
       - name: Download HB Money Extractor
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: money-extractor
           path: release-files
 
       - name: Download Electron packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: ${{ needs.setup.outputs.honey_ledger_electron_artifact_name_prefix }}-*
           merge-multiple: true
