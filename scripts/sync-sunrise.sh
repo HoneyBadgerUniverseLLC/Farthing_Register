@@ -9,7 +9,11 @@ sha="${2:-$(cat apps/sunrise.upstream)}"
 git fetch --no-tags https://github.com/HoneyBadgerUniverseLLC/HB_SunRise.git "$sha"
 upstream_tree=$(git rev-parse "$sha^{tree}")
 if [[ "$mode" == verify ]]; then
-    test "$(git rev-parse HEAD:apps/sunrise)" = "$upstream_tree"
+    actual_tree=$(git rev-parse HEAD:apps/sunrise)
+    if [[ "$actual_tree" != "$upstream_tree" ]]; then
+        echo "SunRise mirror differs from pinned upstream $sha: expected tree $upstream_tree, found $actual_tree. Restore the exact upstream snapshot; do not edit apps/sunrise directly." >&2
+        exit 1
+    fi
     python3 scripts/check-money-engine.py --peer apps/sunrise
     echo "Verified exact SunRise tree at $sha"
     exit 0
