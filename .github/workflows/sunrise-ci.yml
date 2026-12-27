@@ -5,6 +5,7 @@ name: SunRise CI
 
 on:
   push:
+    branches: [main]
     paths:
       - "apps/sunrise/**"
       - ".github/workflows/sunrise-ci.yml"
@@ -20,6 +21,11 @@ permissions:
 defaults:
   run:
     working-directory: apps/sunrise
+
+concurrency:
+  # Cancel stale PR validation; never cancel a main, scheduled or manual run.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
