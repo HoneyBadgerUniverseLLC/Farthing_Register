@@ -79,7 +79,7 @@ runs:
 
     - name: Upload windows backend artifact
       if: ${{ inputs.upload-artifact == 'true' }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ${{ inputs.backend-artifact-name-prefix }}-windows-x64
         path: honey-ledger.exe

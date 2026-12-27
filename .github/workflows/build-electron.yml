@@ -115,7 +115,7 @@ jobs:
           npx electron-builder --linux --publish never
 
       - name: Upload Electron packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.artifact-prefix }}-linux
           path: |
@@ -197,7 +197,7 @@ jobs:
           RELEASE_BUILD: ${{ inputs.release-build }}
 
       - name: Upload Electron packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.artifact-prefix }}-macos
           path: |
@@ -253,7 +253,7 @@ jobs:
           if ($feeds.Count -ne 0) { throw "Unexpected Windows embedded update feed" }
 
       - name: Upload Electron packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.artifact-prefix }}-windows
           path: |

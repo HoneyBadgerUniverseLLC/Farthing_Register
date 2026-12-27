@@ -106,7 +106,7 @@ jobs:
         run: ./scripts/build-money-extractor.sh dist-extractor
 
       - name: Upload extractor artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: money-extractor
           path: dist-extractor/*
@@ -161,20 +161,20 @@ jobs:
       MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
     steps:
       - name: Download all packaged files
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: ${{ needs.setup.outputs.honey_ledger_package_artifact_name_prefix }}-*
           merge-multiple: true
           path: release-files
 
       - name: Download HB Money Extractor
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: money-extractor
           path: release-files
 
       - name: Download Electron packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: ${{ needs.setup.outputs.honey_ledger_electron_artifact_name_prefix }}-*
           merge-multiple: true
@@ -208,12 +208,12 @@ jobs:
           rm -f "$key_file"
 
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: release-files/*
 
       - name: Publish Release ${{ github.ref_name }}
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: ${{ github.ref_name }}
           tag_name: ${{ github.ref_name }}
