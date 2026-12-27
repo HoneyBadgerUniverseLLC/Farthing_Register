@@ -17,13 +17,13 @@ runs:
   using: "composite"
   steps:
     - name: Download windows-x64 backend file
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         name: ${{ inputs.backend-artifact-name-prefix }}-windows-x64
         path: ${{ runner.temp }}\backend
 
     - name: Download linux-amd64 packaged files
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         name: ${{ inputs.package-artifact-name-prefix }}-linux-amd64
         path: ${{ runner.temp }}\package
@@ -53,7 +53,7 @@ runs:
         Remove-Item -Recurse -Force honey-ledger
 
     - name: Upload windows artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ${{ inputs.package-artifact-name-prefix }}-windows-x64
         path: ${{ inputs.package-file-name-prefix }}-windows-x64.zip
